@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import threading
 import unittest
 import urllib.request
@@ -23,6 +24,7 @@ from analytical_model import (  # noqa: E402
 from rocksdb_runner import (  # noqa: E402
     find_working_version_bin,
     find_working_version_mt_bin,
+    generate_synthetic_workload,
     run_live_knobs_comparison,
     run_live_multithread,
     run_live_rocksdb_comparison,
@@ -78,6 +80,18 @@ class AnalyticalModelTests(unittest.TestCase):
         self.assertEqual(sim["timeline"][5]["adapt_buffer"], "InSkip-L")
         spec = build_tectonic_spec()
         self.assertEqual(len(spec["sections"][0]["groups"]), 7)
+
+    def test_custom_mix_reaches_rocksdb_workload(self) -> None:
+        phases = [
+            {"name": "P1", "writes": 1.0, "pqs": 0.0, "rqs": 0.0, "ops": 300},
+            {"name": "P2", "writes": 0.57, "pqs": 0.01, "rqs": 0.42, "ops": 500},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "workload.txt"
+            self.assertEqual(generate_synthetic_workload(path, phases), [300, 800])
+            ops = [line.split()[0] for line in path.read_text().splitlines()][300:]
+        self.assertEqual([ops.count(o) for o in ("I", "Q", "SC")], [285, 5, 210])
+        self.assertLess(max(len(run) for run in "".join("w" if o == "I" else " " for o in ops).split()), 10)
 
     def test_handbook_flags_anti_patterns(self) -> None:
         diag = diagnose_handbook({

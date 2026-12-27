@@ -394,6 +394,7 @@
 
     /* 3 Horizontal Step Headers */
     .hsteps {
+      scroll-margin-top: 72px;
       list-style: none;
       margin: 0;
       padding: 0;
@@ -505,6 +506,107 @@
       .igs {
         grid-template-columns: minmax(0, 1fr);
       }
+    }
+
+    .mix {
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      padding: 10px 14px 12px;
+      margin-bottom: 14px;
+    }
+
+    .mix-row {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr) repeat(4, 84px) 28px;
+      gap: 10px;
+      align-items: center;
+      padding: 4px 0;
+      font-size: 0.94rem;
+    }
+
+    .mix-head {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .mix-head i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 5px;
+    }
+
+    .mix-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--muted);
+    }
+
+    .mix-name b {
+      color: var(--text);
+      margin-right: 4px;
+    }
+
+    .mix-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--ui-soft);
+    }
+
+    .mix-bar span {
+      transition: width 0.15s;
+    }
+
+    .mix-w { background: #375a8c; }
+    .mix-pq { background: #8fa6c8; }
+    .mix-rq { background: #c9b99a; }
+
+    .mix-row input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 5px 7px;
+      border: 1px solid var(--ui-border);
+      border-radius: 5px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .mix-del {
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .mix-del:hover { color: var(--text); }
+
+    .mix-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .mix-row {
+        grid-template-columns: 30px repeat(4, minmax(0, 1fr)) 24px;
+        gap: 6px;
+      }
+      .mix-bar, .mix-bar-h, .mix-name span { display: none; }
+      .mix-head { font-size: 0.78rem; }
     }
 
     .pane-foot {
@@ -1727,23 +1829,37 @@
         <div class="step-pane open" id="pane-work">
           <div class="igs">
             <div class="ig">
-              <span class="ig-lbl" onmousemove="showTip(event,'Select a multi-phase shifting workload or single-regime mix.')" onmouseout="hideTip()" style="cursor:help;">Preset Mix</span>
+              <span class="ig-lbl" onmousemove="showTip(event,'Load a preset, then change any number below.')" onmouseout="hideTip()" style="cursor:help;">Start from</span>
               <select id="inPreset" autocomplete="off">
                 <option value="setup7" selected>7-Phase Shifting Workload</option>
+                <option value="write_only">Write-Only (100% W)</option>
                 <option value="write_heavy">Write-Intensive (95% W / 5% PQ)</option>
                 <option value="pq_heavy">PQ-Intensive (10% W / 90% PQ)</option>
                 <option value="rq_heavy">RQ-Intensive (10% W / 90% RQ)</option>
                 <option value="mixed_p3">Updates + 2% PQ (P3 Workload)</option>
+                <option value="custom">Custom</option>
               </select>
             </div>
             <div class="ig">
-              <span class="ig-lbl"># Entries (<span class="math"><i>N</i></span>)</span>
+              <span class="ig-lbl"># Operations (<span class="math"><i>N</i></span>)</span>
               <input id="inN" type="number" value="80000000" min="100000" step="1000000" autocomplete="off" />
             </div>
             <div class="ig">
               <span class="ig-lbl">Entry Size (<span class="math"><i>E</i></span>)</span>
               <input id="inE" type="number" value="128" min="8" max="4096" step="8" autocomplete="off" />
               <span class="ig-unit">B</span>
+            </div>
+          </div>
+          <div class="mix" id="mixEditor">
+            <div class="mix-row mix-head">
+              <span></span><span class="mix-bar-h">Operation mix</span>
+              <span><i class="mix-w"></i>Writes %</span><span><i class="mix-pq"></i>PQ %</span><span><i class="mix-rq"></i>RQ %</span>
+              <span onmousemove="showTip(event,'Relative number of operations: a phase of length 8 runs 8 times as many operations as a phase of length 1.')" onmouseout="hideTip()" style="cursor:help;">Length</span><span></span>
+            </div>
+            <div id="mixRows"></div>
+            <div class="mix-foot">
+              <button id="btnAddPhase" class="btn btn-outline" type="button" style="font-size:0.86rem;padding:5px 11px;">+ Add phase</button>
+              <span>PQ = point query, RQ = range query. Each phase always adds up to 100%.</span>
             </div>
           </div>
           <div class="pane-foot">
@@ -1758,7 +1874,7 @@
         <!-- STEP 2: BUFFERS & LSM TUNING -->
         <div class="step-pane" id="pane-tune">
           <div class="workbench-bar" style="margin-bottom:10px;">
-            <span style="font-size:0.92rem;color:var(--muted);">These settings apply to all four buffers.</span>
+            <span style="font-size:0.92rem;color:var(--muted);">These settings apply to all four buffers. &dagger; = not in stock RocksDB.</span>
             <button class="ctrl-chevron" type="button" onclick="toggleCtrlExtra('advtune', this)">Advanced Knobs (X, T, Alloc, Model, WAL, Threads) &#9662;</button>
           </div>
 
@@ -1783,8 +1899,8 @@
           <div id="extra-advtune" class="ctrl-extra" style="border-top:none;padding-top:0;">
             <div class="igs">
               <div class="btn-group-2" style="margin-bottom:0;">
-                <button id="btnAllocStatic" class="btn-policy active" type="button" style="flex:1.5;font-size:0.86rem;">Static (<span class="math"><i>count</i> = <i>K</i><sup><i>vec</i></sup></span>)</button>
-                <button id="btnAllocDynamic" class="btn-policy" type="button" style="flex:1;font-size:0.86rem;">Dynamic</button>
+                <button id="btnAllocStatic" class="btn-policy active" type="button" style="flex:1.5;font-size:0.86rem;">Static vector (<span class="math"><i>count</i> = <i>K</i><sup><i>vec</i></sup></span>)</button>
+                <button id="btnAllocDynamic" class="btn-policy" type="button" style="flex:1;font-size:0.86rem;">Dynamic vector</button>
                 <input id="inAlloc" type="hidden" value="static" autocomplete="off" />
               </div>
               <div class="ig">
@@ -1794,7 +1910,7 @@
                   <option value="calibrated" selected>Calibrated RocksDB</option>
                 </select>
               </div>
-              <div class="ig"><span class="ig-lbl">Meta <span class="math"><i>c</i></span></span><input id="inC" type="number" value="13.5" min="0" max="64" step="0.5" autocomplete="off" /><span class="ig-unit">B</span></div>
+              <div class="ig"><span class="ig-lbl">Metadata&nbsp;<span class="math"><i>c</i></span></span><input id="inC" type="number" value="13.5" min="0" max="64" step="0.5" autocomplete="off" /><span class="ig-unit">B</span></div>
               <div class="ig"><span class="ig-lbl">Prefix Len (<span class="math"><i>X</i></span>)</span><input id="inX" type="number" value="6" min="1" max="8" step="1" autocomplete="off" /><span class="ig-unit">chars</span></div>
               <div class="ig">
                 <span class="ig-lbl"><code>total_seek_order</code></span>
@@ -1878,6 +1994,7 @@
             <div><div id="heroChart"></div>
             </div>
             <div class="hero-legend" id="heroLegend"></div>
+            <p id="watchLine" style="margin:8px 0 0;font-size:0.96rem;color:var(--muted);"></p>
           </div>
 
           <div id="statsSection" class="res-stats" style="margin-top:16px;">
@@ -2043,7 +2160,21 @@
       { buf: "ART", fid: 11, fl: 31, p1: "314.2k / 6.9", p2: "9.4k / 220", p3: "144.9k / 132", p4: "7.1k / 728", p5: "309.6k / 3.7", p6: "2.1k / 1946", p7: "312.6k / 4.0" },
     ];
 
+    /* Workload composition. Each phase holds whole percentages (w + pq + rq = 100) and a relative length.
+       upd marks a phase whose writes include updates in the RocksDB run. */
+    const MAX_PHASES = 7;
+    const onePhase = (name, w, pq, rq) => [{ name, w, pq, rq, len: 1 }];
+    const WORKLOAD_PRESETS = {
+      setup7: PHASES_7.map((p, i) => ({ name: p.name, w: Math.round(p.w * 100), pq: Math.round(p.pq * 100), rq: Math.round(p.rq * 100), len: i === 0 ? 8 : 1, upd: p.id === "P3" })),
+      write_only: onePhase("Write Batch", 100, 0, 0),
+      write_heavy: onePhase("Write Batch", 95, 5, 0),
+      pq_heavy: onePhase("PQ Batch", 10, 90, 0),
+      rq_heavy: onePhase("RQ Batch", 10, 0, 90),
+      mixed_p3: onePhase("Updates+2%PQ", 98, 2, 0),
+    };
+
     const state = {
+      phases: WORKLOAD_PRESETS.setup7.map(p => ({ ...p })),
       mode: "comparative",
       runMode: "sim",
       backendLive: false,
@@ -2090,7 +2221,7 @@
         if (wrap) wrap.style.display = showWrap ? "block" : "none";
         if (anaWrap) anaWrap.style.display = (state.runMode === "sim" && state.hasEvaluated) ? "block" : "none";
         if (opts.scroll) {
-          const pane = document.getElementById("pane-res");
+          const pane = document.querySelector(".hsteps");
           if (pane) pane.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }
@@ -2181,9 +2312,9 @@
 
     /* Guided tour: each entry loads one DEMO_SCENARIOS preset. */
     const TOUR = [
-      { sc: 6, title: "Switching Buffers under a Shifting Workload", ref: "7-phase workload" },
-      { sc: 1, title: "Choosing a Buffer under a Memory Constraint", ref: "Buffer size M = 0.25 MB" },
-      { sc: 4, title: "Prioritizing Writes with low_pri", ref: "low_pri = 0 vs. 1" },
+      { sc: 6, title: "Switching Buffers under a Shifting Workload", ref: "7-phase workload", look: "the best buffer changes from phase to phase, and Adapt switches to follow it." },
+      { sc: 1, title: "Choosing a Buffer under a Memory Constraint", ref: "Buffer size M = 0.25 MB", look: "at 0.25 MB the bucket array alone is larger than the buffer, so hash-hybrids hold no entries and writes stall. V-Qscan fits the most entries." },
+      { sc: 4, title: "Prioritizing Writes with low_pri", ref: "low_pri = 0; then set it to 1 in step 2", look: "with low_pri = 0 writes are faster, but levels L1 to L3 overfill. Set low_pri = 1 and the compaction debt disappears while writes slow down." },
     ];
     function renderTour() {
       const el = document.getElementById("tourGrid");
@@ -2247,12 +2378,63 @@
       };
     }
 
-    function getPhasesForPreset(preset) {
-      if (preset === "setup7") return PHASES_7;
-      if (preset === "write_heavy") return Array.from({ length: 7 }, (_, i) => ({ id: `B${i + 1}`, name: "Write Batch", w: 0.95, pq: 0.05, rq: 0.00 }));
-      if (preset === "pq_heavy") return Array.from({ length: 7 }, (_, i) => ({ id: `B${i + 1}`, name: "PQ Batch", w: 0.10, pq: 0.90, rq: 0.00 }));
-      if (preset === "rq_heavy") return Array.from({ length: 7 }, (_, i) => ({ id: `B${i + 1}`, name: "RQ Batch", w: 0.10, pq: 0.00, rq: 0.90 }));
-      return Array.from({ length: 7 }, (_, i) => ({ id: `B${i + 1}`, name: "Updates+2%PQ", w: 0.98, pq: 0.02, rq: 0.00 }));
+    // Phases as the model and RocksDB consume them. A single-phase workload is split into seven equal batches so its timeline can still be plotted.
+    function getPhases() {
+      const single = state.phases.length === 1;
+      const src = single ? Array.from({ length: 7 }, () => state.phases[0]) : state.phases;
+      return src.map((p, i) => ({
+        id: `${single ? "B" : "P"}${i + 1}`,
+        name: p.name || `${p.w}W-${p.pq}PQ-${p.rq}RQ`,
+        w: p.w / 100, pq: p.pq / 100, rq: p.rq / 100, len: p.len, upd: Boolean(p.upd),
+      }));
+    }
+
+    // Set one share; the shares the user has not touched recently absorb the difference, so the mix always totals 100%.
+    function setMix(p, key, value) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+      const recent = p.recent || [];
+      const others = ["w", "pq", "rq"].filter(k => k !== key).sort((a, b) => {
+        const ra = recent.indexOf(a), rb = recent.indexOf(b);
+        if (ra !== rb) return ra === -1 ? -1 : (rb === -1 ? 1 : rb - ra);
+        return p[b] - p[a];
+      });
+      let rest = 100 - v - p[others[1]];
+      if (rest < 0) { p[others[1]] += rest; rest = 0; }
+      p[others[0]] = rest;
+      p[key] = v;
+      p.recent = [key, ...recent.filter(k => k !== key)];
+      p.name = ""; p.upd = false;
+    }
+
+    function syncMixRows() {
+      document.querySelectorAll("#mixRows .mix-row").forEach((row, i) => {
+        const p = state.phases[i];
+        row.querySelector(".mix-name").innerHTML = `<b>P${i + 1}</b><span>${p.name}</span>`;
+        row.querySelectorAll(".mix-bar span").forEach(b => { b.style.width = `${p[b.dataset.k]}%`; });
+        row.querySelectorAll("input").forEach(inp => { inp.value = p[inp.dataset.k]; });
+      });
+    }
+
+    function renderMixRows() {
+      const num = (k, label, i, min, max) => `<input type="number" data-k="${k}" min="${min}" max="${max}" step="1" autocomplete="off" aria-label="P${i + 1} ${label}" />`;
+      document.getElementById("mixRows").innerHTML = state.phases.map((_, i) => `<div class="mix-row" data-i="${i}">
+        <span class="mix-name"></span>
+        <div class="mix-bar"><span class="mix-w" data-k="w"></span><span class="mix-pq" data-k="pq"></span><span class="mix-rq" data-k="rq"></span></div>
+        ${num("w", "writes %", i, 0, 100)}${num("pq", "point queries %", i, 0, 100)}${num("rq", "range queries %", i, 0, 100)}${num("len", "length", i, 1, 20)}
+        ${state.phases.length > 1 ? `<button type="button" class="mix-del" aria-label="Remove P${i + 1}">&times;</button>` : "<span></span>"}
+      </div>`).join("");
+      document.getElementById("btnAddPhase").disabled = state.phases.length >= MAX_PHASES;
+      syncMixRows();
+    }
+
+    function loadPreset(name) {
+      document.getElementById("inPreset").value = name;
+      if (WORKLOAD_PRESETS[name]) state.phases = WORKLOAD_PRESETS[name].map(p => ({ ...p }));
+      renderMixRows();
+    }
+
+    function specPhases() {
+      return getPhases().map(p => ({ name: `${p.id}_${p.name}`, writes: p.w, pqs: p.pq, rqs: p.rq, ops: 10000 * p.len }));
     }
 
     function calcBufCap(bid, mBytes, eBytes, hBuckets, fMode = "analytical", cBytes = 8) {
@@ -2296,74 +2478,70 @@
       const fMode = globalCfg.fMode || "analytical";
       const cBytes = globalCfg.cBytes;
       const prog = state.colProgress[colIdx] / 100;
-      const phases = getPhasesForPreset(globalCfg.preset);
-      const phaseIdx = Math.min(6, Math.floor(prog * 6.999));
+      const phases = getPhases(), lastPh = phases.length - 1;
+      const phaseIdx = Math.min(lastPh, Math.floor(prog * (phases.length - 0.001)));
       const ph = phases[phaseIdx];
 
-      function calcOpLatUs(id, kCap, mBytes, hBuckets, xLen, phObj) {
-        const { w, pq, rq } = phObj;
-        const kk = Math.max(4, kCap > 0 ? kCap : 256);
-        const effBuckets = Math.max(1, Math.min(hBuckets, Math.pow(128, xLen)));
-        const kappa = Math.max(1.0, kk / effBuckets);
-        const logK = Math.log2(kk);
-        const logKap = Math.log2(Math.max(2, kappa));
+      // Mean cost (us) of each operation: the Table 2 complexity of the buffer times machine constants that all
+      // buffers share, so buffers differ only by their data structure. The constants are round numbers of the
+      // magnitude seen in Mind the Buffer (Fig. 7, 8, 11); they are not fitted per buffer.
+      const COST = {
+        put: 0.8, get: 0.4,       // fixed path of a write / a query
+        hash: 0.3,                // hash the prefix and reach the bucket
+        near: 0.06, far: 0.085,   // one search step, with keys inline / behind a pointer
+        node: 0.03,               // follow one linked-list node
+        copy: 0.0007,             // copy one entry pointer into a snapshot
+        shift: 0.0001,            // move one pointer to keep a vector sorted
+        scan: 0.008, sort: 0.04,  // check one entry / one sort step (K log K of them)
+        next: 0.2,                // return one entry of a range
+        flush: 100000,            // fixed cost of a flush, shared by the K entries it writes
+      };
+      function calcOpLatUs(id, kCap, hBuckets, xLen) {
+        const c = COST, k = Math.max(2, kCap), logK = Math.log2(k), keyLen = 8;
+        const kappa = Math.max(1, k / Math.max(1, Math.min(hBuckets, Math.pow(128, xLen)))), logKap = Math.log2(kappa);
         const sel = Math.max(1e-6, parseFloat(document.getElementById("inSel").value) || 0.001);
-        const singleBucket = (globalCfg.seek === "total" && globalCfg.cpl >= xLen);
-        const rqSnapScale = Math.min(1.0, 0.005 + sel * 4.5);
-        let insUs = 1.2, pqUs = 2.5, rqUs = 3.5, p99Us = 450;
-        if (id === "V-Qsort") {
-          insUs = alloc === "dynamic" ? 0.94 : 0.87;
-          pqUs = Math.max(2.0, (kk * logK) * 0.00062);
-          rqUs = Math.max(8.0, (kk * logK) * 0.00068 * rqSnapScale + kk * sel * 0.08);
-          p99Us = (pq > 0 || rq > 0) ? Math.max(pqUs, rqUs) * 4.5 : (alloc === "dynamic" ? 14.0 : 8.4);
-        } else if (id === "V-Qscan") {
-          insUs = alloc === "dynamic" ? 0.94 : 0.87;
-          pqUs = Math.max(1.5, (kk * 0.5) * 0.00018);
-          rqUs = Math.max(8.0, (kk * logK) * 0.00068 * rqSnapScale + kk * sel * 0.08);
-          p99Us = rq > 0 ? rqUs * 1.8 : (pq > 0.2 ? pqUs * 140 : (alloc === "dynamic" ? 13.0 : 8.1));
-        } else if (id === "V-Sorted") {
-          insUs = Math.max(1.8, (kk * 0.25) * 0.000045 + logK * 0.05);
-          pqUs = Math.max(1.5, logK * 0.26); rqUs = Math.max(2.0, kk * sel * 0.04 + logK * 0.2);
-          p99Us = w > 0.5 ? insUs * 600 : 580;
-        } else if (id === "Link-L") {
-          insUs = Math.max(4.0, (kk * 0.5) * 0.00015); pqUs = insUs * 1.1; rqUs = insUs * 1.4; p99Us = insUs * 400;
-        } else if (id === "Skip-L") {
-          insUs = Math.max(0.98, logK * 0.064); pqUs = Math.max(1.3, logK * 0.14); rqUs = pqUs + kk * sel * 0.020; p99Us = 640;
-        } else if (id === "InSkip-L") {
-          insUs = Math.max(0.92, logK * 0.056); pqUs = Math.max(1.2, logK * 0.125); rqUs = pqUs * 0.95 + kk * sel * 0.016;
-          p99Us = rq > 0.5 ? rqUs * 1100 : (pq > 0.5 ? pqUs * 1400 : 570);
-        } else if (id === "Hash-SL") {
-          insUs = kCap === 0 ? 18.0 : Math.max(1.05, logKap * 0.58 + 0.2); pqUs = Math.max(1.05, logKap * 0.45);
-          rqUs = singleBucket ? pqUs * 1.3 : Math.max(6.0, (kk * logK) * 0.0005 * rqSnapScale); p99Us = rq > 0.5 ? rqUs * 450 : 720;
-        } else if (id === "Hash-LL") {
-          insUs = kCap === 0 ? 18.0 : Math.max(0.98, kappa * 0.14 + 0.95); pqUs = Math.max(0.95, kappa * 0.12 + 0.78);
-          rqUs = singleBucket ? pqUs * 1.3 : Math.max(6.0, (kk * logK) * 0.0005 * rqSnapScale);
-          p99Us = rq > 0.5 ? rqUs * 450 : (pq > 0.5 ? pqUs * 950 : 545);
-        } else if (id === "Hash-V") {
-          insUs = kCap === 0 ? 16.0 : ((alloc === "dynamic" ? 1.02 : 0.95) + 0.015 * Math.min(kappa, 64));
-          pqUs = Math.max(0.95, 0.75 + kappa * 0.16);
-          rqUs = singleBucket ? pqUs * 1.2 : Math.max(6.0, (kk * logK) * 0.00048 * rqSnapScale); p99Us = rq > 0.5 ? rqUs * 420 : 490;
-        } else if (id === "B+-tree") {
-          insUs = Math.max(0.95, logK * 0.062); pqUs = Math.max(1.3, logK * 0.135); rqUs = pqUs + kk * sel * 0.038; p99Us = rq > 0.5 ? rqUs * 1050 : 610;
-        } else if (id === "ART") {
-          insUs = 1.24; pqUs = 2.65; rqUs = pqUs + kk * sel * 0.055; p99Us = rq > 0.5 ? rqUs * 1000 : 630;
+        // A range whose bounds share the whole prefix stays inside one bucket.
+        const onePrefix = globalCfg.seek === "total" && globalCfg.cpl >= xLen;
+        const read = c.next * (onePrefix ? Math.min(kappa, k * sel) : k * sel);
+        const snapshot = c.copy * k, sorted = snapshot + c.sort * k * logK;
+        const ordered = (step, n) => ({ insUs: c.put + step * n, pqUs: c.get + step * n, rqUs: c.get + step * n + read });
+        const hashed = (put, get) => ({ insUs: c.put + c.hash + put, pqUs: c.get + c.hash + get, rqUs: c.get + c.hash + get + (onePrefix ? 0 : snapshot) + read });
+        const grow = alloc === "dynamic" ? 1.1 : 1;
+        switch (id) {
+          case "V-Qsort": return { insUs: c.put * grow, pqUs: c.get + sorted, rqUs: c.get + sorted + read };
+          case "V-Qscan": return { insUs: c.put * grow, pqUs: c.get + snapshot + c.scan * k, rqUs: c.get + sorted + read };
+          case "V-Sorted": return { insUs: c.put + c.shift * k, pqUs: c.get + snapshot + c.near * logK, rqUs: c.get + snapshot + c.near * logK + read };
+          case "Link-L": return ordered(c.node, k / 2);
+          case "Skip-L": case "B+-tree": return ordered(c.far, logK);
+          case "ART": return ordered(c.far, keyLen);
+          case "Hash-SL": return hashed(c.far * logKap, c.far * logKap);
+          case "Hash-LL": return hashed(c.node * kappa / 2, c.node * kappa / 2);
+          case "Hash-V": return hashed(c.shift * kappa, c.copy * kappa + c.near * logKap);
+          default: return ordered(c.near, logK);
         }
-        return { insUs, pqUs, rqUs, p99Us };
       }
 
-      function applyEnvLats(id, rawLats, debtVal) {
-        const bm = BUF_BY_ID[id] || BUF_BY_ID["InSkip-L"];
-        const walFactor = globalCfg.wal === 1 ? 1.0 : (1.0 / 0.78);
-        const lpWriteFactor = lp === 1 ? (1.0 / 0.85) : 1.0;
-        const slopeT = bm.fixed === "hash" ? 0.035 : 0.085;
-        const tWriteFactor = Math.max(0.65, 1.0 + slopeT * (globalCfg.T - 6));
-        const dCap = Math.min(3.5, Math.max(0, debtVal || 0));
+      // LSM knobs scale the write cost by the rounded averages of Mind the Buffer (Section 5.3 and Fig. 22A).
+      function applyEnvLats(kCap, raw, debtVal) {
+        const knobs = (globalCfg.wal === 1 ? 1 : 1.1) * (lp === 1 ? 1.2 : 1) * (1 + 0.1 * (globalCfg.T - 6))
+          * (globalCfg.dev === "HDD" ? 4 : (globalCfg.dev === "NVMe" ? 1 / 1.2 : 1));
+        const d = Math.min(3.5, Math.max(0, debtVal || 0));
         return {
-          insUs: rawLats.insUs * walFactor * lpWriteFactor * tWriteFactor,
-          pqUs: rawLats.pqUs * (1.0 + 0.008 * dCap),
-          rqUs: rawLats.rqUs * (1.0 + 0.14 * dCap),
-          p99Us: rawLats.p99Us * (1.0 + 0.08 * dCap),
+          cpuInsUs: raw.insUs * knobs,
+          insUs: (raw.insUs + COST.flush / Math.max(1, kCap)) * knobs,
+          pqUs: raw.pqUs * (1 + 0.01 * d),
+          rqUs: raw.rqUs * (1 + 0.15 * d),
         };
+      }
+
+      // 99th percentile of the operation mix, with each operation type exponentially distributed around its mean.
+      function mixP99(parts) {
+        const live = parts.filter(([share]) => share > 0);
+        if (!live.length) return 0;
+        const over = t => live.reduce((a, [share, mean]) => a + share * Math.exp(-t / mean), 0);
+        let lo = 0, hi = 40 * Math.max(...live.map(([, mean]) => mean));
+        for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (over(mid) > 0.01) lo = mid; else hi = mid; }
+        return hi;
       }
 
       const ADAPT_CANDIDATES = ["InSkip-L", "V-Qscan", "Hash-LL", "Hash-SL", "Hash-V"];
@@ -2404,41 +2582,47 @@
       const effBuckets = Math.max(1, Math.min(H, Math.pow(128, X)));
       const kappa = BUF_BY_ID[activeBuf].fixed === "hash" ? (K > 0 ? K / effBuckets : 0) : null;
 
-      const phWeights = globalCfg.preset === "setup7" ? [8, 1, 1, 1, 1, 1, 1] : [1, 1, 1, 1, 1, 1, 1];
+      const phWeights = phases.map(p => p.len);
       const phWriteRaw = phases.map((phObj, i) => phObj.w * phWeights[i]);
       const totalPhW = Math.max(0.01, phWriteRaw.reduce((a, b) => a + b, 0));
       const avgWriteFrac = phWriteRaw.reduce((a, b) => a + b, 0) / phWeights.reduce((a, b) => a + b, 0);
 
-      function runDiscreteLsmSim(targetProgress01) {
-        const totalWBytes = globalCfg.N * avgWriteFrac * E * targetProgress01;
+      // Replays all writes of the workload in 220 steps and stops after the given fraction of them.
+      function runDiscreteLsmSim(stopFrac) {
+        const totalWBytes = globalCfg.N * avgWriteFrac * E;
         const geomSum = [0, 1, 2, 3].reduce((s, i) => s + Math.pow(globalCfg.T, i), 0);
-        const baseCapInfo = calcBufCap(activeBuf, M, E, H, fMode, cBytes);
-        const flushBytesBase = Math.max(4096, baseCapInfo.k * E);
+        const flushBytesBase = Math.max(E, calcBufCap(cState.buf, M, E, H, fMode, cBytes).k * E);
         const L1Cap = Math.max(flushBytesBase * 0.65, (globalCfg.N * E) / Math.max(1, geomSum));
         const caps = [4 * M, L1Cap, L1Cap * globalCfg.T, L1Cap * Math.pow(globalCfg.T, 2), L1Cap * Math.pow(globalCfg.T, 3)];
         const lv = [0, 0, 0, 0, 0];
-        let l0Files = 0, flushes = 0, compactions = 0, dataMoved = totalWBytes;
-        const epochs = 220, chunk = totalWBytes / epochs;
+        const debtNow = () => [1, 2, 3].reduce((s, i) => s + Math.max(0, lv[i] - caps[i]), 0) / 1e9;
+        let l0Files = 0, flushes = 0, flushPages = 0, compactions = 0, dataMoved = 0;
+        const epochs = 220, stop = stopFrac * epochs;
         const phaseSnaps = [];
         let cumW = 0, nextBreakIdx = 0;
         const phBreaks = phWriteRaw.map(pw => { cumW += pw; return (cumW / totalPhW) * epochs; });
+        // A workload that never fills the buffer writes nothing to disk.
+        const snap = () => flushes < 1 ? { flushes: 0, dataGB: 0, debtGB: 0 }
+          : { flushes: Math.floor(flushes + 1e-6), dataGB: Number((dataMoved / 1e9).toFixed(2)), debtGB: Number(debtNow().toFixed(3)) };
 
-        for (let ep = 0; ep < epochs; ep++) {
-          const pIdxNow = Math.min(6, phBreaks.findIndex(b => (ep + 1) <= b));
-          const curPhaseObj = phases[pIdxNow === -1 ? 6 : pIdxNow];
+        for (let ep = 0; ep < stop && totalWBytes > 0; ep++) {
+          const chunk = (totalWBytes / epochs) * Math.min(1, stop - ep);
+          const pIdxNow = phBreaks.findIndex(b => (ep + 1) <= b + 1e-9);
+          const curPhaseObj = phases[pIdxNow === -1 ? lastPh : pIdxNow];
           const epBuf = cState.buf === "Adapt" ? adaptPick(curPhaseObj) : cState.buf;
           const capEp = calcBufCap(epBuf, M, E, H, fMode, cBytes);
-          const fbEp = Math.max(4096, capEp.k * E);
-          const dNowSim = (Math.max(0, lv[1] - caps[1]) + Math.max(0, lv[2] - caps[2]) + Math.max(0, lv[3] - caps[3])) / 1e9;
-          const envEp = applyEnvLats(epBuf, calcOpLatUs(epBuf, capEp.k, M, H, X, curPhaseObj), dNowSim);
-          const effInsRate = (1.0 / envEp.insUs) * (capEp.k === 0 ? 0.25 : 1.0);
-          const insPressure = 0.12 + 0.88 * Math.min(1.5, effInsRate);
+          const fbEp = Math.max(E, capEp.k * E);
+          const envEp = applyEnvLats(capEp.k, calcOpLatUs(epBuf, capEp.k, H, X), 0);
+          // Faster ingestion leaves compaction further behind, levelling off as in Fig. 15A, where most buffers end up close together.
+          const rate = 1.0 / envEp.insUs, insPressure = 0.6 * rate / (rate + 0.03);
           const flushRatio = Math.min(1.0, fbEp / M);
           const l0Trigger = 2.0 + 1.5 * (1.0 - flushRatio);
 
           lv[0] += chunk;
+          dataMoved += chunk;
           const flEp = chunk / fbEp;
           flushes += flEp;
+          flushPages += flEp * Math.ceil(fbEp / 4096);
           l0Files += flEp;
           if (l0Files >= l0Trigger) {
             const nTrig = Math.max(1, Math.floor(l0Files / l0Trigger));
@@ -2449,7 +2633,7 @@
             l0Files = Math.max(0, l0Files - nTrig * l0Trigger * drainPerTrig);
             lv[1] += moved;
             dataMoved += moved * (1.2 + 0.8 * Math.min(2.4, M / fbEp));
-            compactions += Math.max(1, Math.round(flEp / 4.0));
+            compactions += moved / (4 * fbEp);
           }
           const depthDecays = [0, 0.65, 2.25, 10.5];
           for (let i = 1; i <= 3; i++) {
@@ -2459,64 +2643,56 @@
               const compFrac = lp === 1 ? 0.96 : Math.min(0.85, (0.14 / (insPressure * depthDecays[i])) * compScale);
               const mv = excess * compFrac;
               lv[i] -= mv; lv[i + 1] += mv;
-              dataMoved += mv * (1.0 + 0.55 * globalCfg.T * Math.min(2.0, M / fbEp));
-              compactions += Math.max(1, Math.round(mv / Math.max(1, M)));
+              dataMoved += mv * (1.0 + 0.25 * globalCfg.T * Math.min(2.0, M / fbEp));
+              compactions += mv / (4 * M); // a compaction merges about four files, RocksDB's L0 trigger
             }
           }
           while (nextBreakIdx < phases.length && (ep + 1) >= Math.floor(phBreaks[nextBreakIdx])) {
-            const dNow = (Math.max(0, lv[1] - caps[1]) + Math.max(0, lv[2] - caps[2]) + Math.max(0, lv[3] - caps[3])) / 1e9;
-            phaseSnaps.push({ flushes: Math.max(1, Math.round(flushes)), dataGB: Number((dataMoved / 1e9).toFixed(2)), debtGB: Number(dNow.toFixed(3)) });
+            phaseSnaps.push(snap());
             nextBreakIdx++;
           }
         }
-        while (phaseSnaps.length < phases.length) {
-          const dNow = (Math.max(0, lv[1] - caps[1]) + Math.max(0, lv[2] - caps[2]) + Math.max(0, lv[3] - caps[3])) / 1e9;
-          phaseSnaps.push({ flushes: Math.max(1, Math.round(flushes)), dataGB: Number((dataMoved / 1e9).toFixed(2)), debtGB: Number(dNow.toFixed(3)) });
-        }
-        const debtGB = (Math.max(0, lv[1] - caps[1]) + Math.max(0, lv[2] - caps[2]) + Math.max(0, lv[3] - caps[3])) / 1e9;
-        const levels = {
-          L0: Number((lv[0] / caps[0]).toFixed(2)), L1: Number((lv[1] / caps[1]).toFixed(2)),
-          L2: Number((lv[2] / caps[2]).toFixed(2)), L3: Number((lv[3] / caps[3]).toFixed(2)),
-          L4: Number((lv[4] / caps[4]).toFixed(2)),
-        };
-        return { flushes: Math.max(1, Math.round(flushes)), compactions, dataMovedGB: dataMoved / 1e9, debtGB, levels, phaseSnaps };
+        while (phaseSnaps.length < phases.length) phaseSnaps.push(snap());
+        const onDisk = flushes >= 1;
+        const fill = i => onDisk ? Number((lv[i] / caps[i]).toFixed(2)) : 0;
+        const { flushes: nFl, dataGB: dataMovedGB, debtGB } = snap();
+        return { flushes: nFl, flushIOs: onDisk ? Math.round(flushPages) : 0, fillFrac: flushes - Math.floor(flushes), compactions: onDisk ? Math.round(compactions) : 0, dataMovedGB, debtGB,
+          levels: { L0: fill(0), L1: fill(1), L2: fill(2), L3: fill(3), L4: fill(4) }, phaseSnaps };
       }
 
-      const simCur = runDiscreteLsmSim(Math.max(0.02, prog));
-      const simFull = prog >= 0.99 ? simCur : runDiscreteLsmSim(1.0);
-      const { flushes, compactions, dataMovedGB, debtGB, levels } = simCur;
+      // The timeline gives every phase equal width, so turn the position into the share of writes done by then.
+      const inPhase = Math.min(1, prog * phases.length - phaseIdx);
+      const writesDone = (phWriteRaw.slice(0, phaseIdx).reduce((a, b) => a + b, 0) + phWriteRaw[phaseIdx] * inPhase) / totalPhW;
+      const simCur = runDiscreteLsmSim(writesDone);
+      const simFull = writesDone >= 1 ? simCur : runDiscreteLsmSim(1);
+      const { flushes, flushIOs, fillFrac, compactions, dataMovedGB, debtGB, levels } = simCur;
 
-      const hwMult = globalCfg.dev === "HDD" ? 0.123 : (globalCfg.dev === "NVMe" ? 2.35 : 1.0);
-      const thrBoost = id => {
-        if (globalCfg.threads <= 1) return 1.0;
-        const bm = BUF_BY_ID[id];
-        const scale16 = id === "InSkip-L" ? 6.74 : (id === "Skip-L" ? 5.66 : (id === "B+-tree" ? 5.54 : (id === "ART" ? 4.51 : (id === "V-Sorted" ? 0.45 : (bm && bm.fixed === "hash" ? 1.0 : 3.95)))));
-        return 1 + (scale16 - 1) * (Math.log2(globalCfg.threads) / 4);
-      };
+      // Speedup from 1 to 16 threads (Fig. 18A for writes, 18B for reads); hash-hybrids are not thread-safe (Section 3.7).
+      const SCALE16 = { "InSkip-L": [6.74, 2.77], "Skip-L": [5.66, 2.9], "B+-tree": [5.54, 2.9], "ART": [4.51, 3.3], "V-Sorted": [0.45, 5.17], "V-Qsort": [3.95, 13.87], "V-Qscan": [3.93, 8.5] };
+      const speedup = (id, op) => 1 + ((SCALE16[id] || [1, 1])[op] - 1) * (Math.log2(globalCfg.threads) / 4);
+      const sig = v => Number(v.toPrecision(v >= 100 ? 4 : 3));
       const series = phases.map((phItem, idx) => {
         const id = cState.buf === "Adapt" ? adaptPick(phItem) : cState.buf;
         const capP = calcBufCap(id, M, E, H, fMode, cBytes);
         const snap = simFull.phaseSnaps[idx];
-        const lats = applyEnvLats(id, calcOpLatUs(id, capP.k, M, H, X, phItem), snap.debtGB);
+        const lats = applyEnvLats(capP.k, calcOpLatUs(id, capP.k, H, X), snap.debtGB);
         const { w, pq, rq } = phItem;
-        const meanLatUs = (w * lats.insUs) + (pq * lats.pqUs) + (rq * lats.rqUs);
-        const opTput = (1.0 / Math.max(0.25, meanLatUs)) * hwMult * thrBoost(id) * (capP.k === 0 ? 0.08 : 1.0);
+        const usPerOp = w * lats.insUs / speedup(id, 0) + (pq * lats.pqUs + rq * lats.rqUs) / speedup(id, 1);
+        // Growing a dynamic vector raises the slowest writes by 1.2x (Fig. 10A).
+        // A flush delays one write in K, so it only reaches the 99th percentile when K < 100 (compare Fig. 16A and 16F).
+        const tailIns = (capP.k < 100 ? lats.insUs : lats.cpuInsUs) * (alloc === "dynamic" && (id.startsWith("V-Qs") || id === "Hash-V") ? 1.2 : 1);
         return {
-          label: phItem.id, tput: Number(Math.max(0.001, opTput).toFixed(3)), flushes: snap.flushes,
+          label: phItem.id, tput: sig(1 / usPerOp), flushes: snap.flushes,
           ohPct: Number(capP.oh.toFixed(1)), dataGB: snap.dataGB,
-          pqUs: Number(lats.pqUs.toFixed(1)), rqUs: Number(lats.rqUs.toFixed(1)),
-          debtGB: snap.debtGB, p99Us: Number(lats.p99Us.toFixed(1)), picked: id,
+          pqUs: sig(lats.pqUs), rqUs: sig(lats.rqUs),
+          debtGB: snap.debtGB, p99Us: sig(mixP99([[w, tailIns], [pq, lats.pqUs], [rq, lats.rqUs]])), picked: id,
         };
       });
       const cur = series[phaseIdx];
-      const B_per_page = Math.max(1, 4096 / E);
-      const nwBytes = globalCfg.N * avgWriteFrac * E * Math.max(0.02, prog);
-      const flushIOs = K > 0 ? Math.round((nwBytes * B_per_page) / (K * E)) : null;
-      const adaptSwitches = cState.buf === "Adapt" ? series.reduce((acc, s, i) => acc + (i > 0 && s.picked !== series[i - 1].picked ? 1 : 0), 0) : 0;
-      return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, H, X, T: globalCfg.T, lp, alloc, K, ohPct, kappa, flushIOs, flushes, compactions, dataMovedGB, levels, debtGB, cur, series, adaptSwitches };
+      return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, H, X, T: globalCfg.T, lp, alloc, K, ohPct, kappa, flushes, flushIOs, fillFrac, compactions, dataMovedGB, levels, debtGB, cur, series };
     }
 
-        function drawMiniBufferSvg(model, fillPct = 50) {
+    function drawMiniBufferSvg(model, fillPct = 50) {
           const W = 250, H = 74, id = model.activeBuf, col = model.color;
           const prog = state.colProgress[model.colIdx] || 0;
           const tick = Math.round(prog / 5) + Math.floor((model.flushes || 0) * 0.1);
@@ -2741,6 +2917,7 @@
         }
         function globalCfgSeek() { return document.getElementById("inSeek").value; }
 
+        function fmtMops(v) { return (v >= 0.01 ? v.toFixed(3) : v.toFixed(Math.min(8, 2 - Math.floor(Math.log10(v))))) + " Mops/s"; }
         function fmtCount(k) { return k >= 1e6 ? (k / 1e6).toFixed(1) + "M" : (k >= 1e3 ? Math.round(k / 1e3) + "K" : String(k)); }
 
         function renderAll() {
@@ -2753,8 +2930,10 @@
           });
 
           // Always keep Step 1/2/4 headers, Step 2 Buffer selectors, and Tectonic spec in sync
-          const presetLbl = document.getElementById("inPreset").options[document.getElementById("inPreset").selectedIndex].text.split(" (")[0];
-          document.getElementById("hs-work-sum").textContent = `${presetLbl} • E=${cfg.E}B`;
+          const presetSel = document.getElementById("inPreset"), p0 = state.phases[0];
+          const workLbl = presetSel.value !== "custom" ? presetSel.options[presetSel.selectedIndex].text.split(" (")[0]
+            : (state.phases.length > 1 ? `Custom, ${state.phases.length} phases` : `Custom, ${p0.w}% W / ${p0.pq}% PQ / ${p0.rq}% RQ`);
+          document.getElementById("hs-work-sum").textContent = `${workLbl} • E=${cfg.E}B`;
           document.getElementById("hs-tune-sum").textContent = `${models.map(m => m.selected).join(", ")} • ${cfg.M_mb} MB, lp=${cfg.lp}`;
           document.getElementById("hs-res-sum").textContent = state.runMode === "sim"
             ? (state.hasEvaluated ? `${models[0].activePhase.id} • ${state.progress}%` : "Analytical sweep")
@@ -2767,19 +2946,7 @@
             }).join("");
           }
 
-          const tec = {
-            character_set: "alphanumeric",
-            sections: [{
-              groups: getPhasesForPreset(cfg.preset).map(ph => {
-                const g = { name: `${ph.id}_${ph.name}`, ops: 10000 };
-                if (ph.w > 0) g.inserts = { op_count: Math.round(10000 * ph.w), key: { uniform: { len: 16 } }, val: { uniform: { len: Math.max(8, cfg.E - 16) } } };
-                if (ph.pq > 0) g.point_queries = { op_count: Math.round(10000 * ph.pq), selection: { uniform: { min: 0, max: 1 } } };
-                if (ph.rq > 0) g.range_queries = { op_count: Math.round(10000 * ph.rq), selectivity: 0.001, selection: { uniform: { min: 0, max: 1 } } };
-                return g;
-              })
-            }]
-          };
-          document.getElementById("tectonicPre").textContent = JSON.stringify(tec, null, 2);
+          document.getElementById("tectonicPre").textContent = JSON.stringify(buildTectonicSpecClient(specPhases(), cfg.E), null, 2);
 
           if (!state.hasEvaluated) return;
 
@@ -2793,10 +2960,9 @@
             const opts = BUFFER_LIST.map(b => `<option value="${b.id}" ${b.id === m.selected ? 'selected' : ''}>${b.id}${b.isNew ? ' †' : ''}</option>`).join("");
             const activeBadge = m.selected === "Adapt" ? `<span style="font-size:0.92rem;background:#fff;border:1px solid ${m.color}55;padding:1px 6px;border-radius:3px;">&rarr; ${m.activeBuf}</span>` : "";
             const opB = getOpBadge(m);
-            const tFrac = state.colProgress[m.colIdx] / 100;
-            const fillPct = m.K === 0 ? 100 : (tFrac === 0 ? 0 : Math.round((0.18 + (tFrac * Math.max(1, m.flushes) * 0.73) % 0.82) * 100));
+            const fillPct = m.K === 0 ? 100 : Math.round(m.fillFrac * 100);
             const adaptRibbon = m.selected === "Adapt"
-              ? `<div class="adapt-strip">${m.series.map((s, idx) => `<span class="adapt-chip ${idx === m.phaseIdx ? 'now' : ''}" style="background:${chipBg(s.picked)};color:#2f3b48;" title="${s.label}: ${s.picked}">${s.label}<br>${ABBR[s.picked] || s.picked}</span>`).join("")}</div>` : "";
+              ? `<div class="adapt-strip" style="grid-template-columns:repeat(${m.series.length},minmax(0,1fr));">${m.series.map((s, idx) => `<span class="adapt-chip ${idx === m.phaseIdx ? 'now' : ''}" style="background:${chipBg(s.picked)};color:#2f3b48;" title="${s.label}: ${s.picked}">${s.label}<br>${ABBR[s.picked] || s.picked}</span>`).join("")}</div>` : "";
             window.__colTips[m.colIdx] = `<strong>${m.selected}${m.selected === "Adapt" ? " (" + m.activeBuf + ")" : ""}</strong><br>Op: <b>${opB.txt}</b><br>Capacity K: <b>${m.K.toLocaleString()}</b> (${m.ohPct.toFixed(1)}% OH)<br>Fill: ${fillPct}% &bull; Flushes: <b>${m.flushes.toLocaleString()}</b>` + (m.kappa !== null ? `<br>&kappa; = ${m.kappa.toFixed(2)} entries/bucket` : "");
             window.__lsmTips[m.colIdx] = `<strong>LSM Shape (T=${cfg.T}, low_pri=${m.lp})</strong><br>Debt: <b>${m.debtGB.toFixed(3)} GB</b><br>L0: ${m.levels.L0}x &bull; L1: ${m.levels.L1}x &bull; L2: ${m.levels.L2}x &bull; L3: ${m.levels.L3}x &bull; L4: ${m.levels.L4}x`;
             return `
@@ -2807,42 +2973,43 @@
           ${drawMiniBufferSvg(m, fillPct)}
         </div>
         <div class="viz-box" onmousemove="showTip(event,window.__lsmTips[${m.colIdx}])" onmouseout="hideTip()" style="cursor:help;">
-          <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">compaction debt ${m.debtGB < 0.01 ? '&asymp; 0' : m.debtGB.toFixed(2)} GB</span></div>${drawLsmBushSvg(m)}
+          <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">${m.K === 0 && m.flushes > 0 ? 'writes stalled' : `compaction debt ${m.debtGB < 0.01 ? '&asymp; 0' : m.debtGB.toFixed(2)} GB`}</span></div>${drawLsmBushSvg(m)}
         </div>
         <div class="col-details open">
           <div class="col-mini-scrub"><span>t=${state.colProgress[m.colIdx]}%</span><input type="range" min="0" max="100" value="${state.colProgress[m.colIdx]}" style="accent-color:${m.color};" oninput="setColProg(${m.colIdx}, this.value)" /></div>
           ${adaptRibbon}
-          <div class="op-meta-row"><span class="op-pill ${opB.cls}">${opB.txt}</span><span style="color:#52606d;font-weight:700;white-space:nowrap;">Fill ${fillPct}% &bull; ${m.flushes.toLocaleString()} flushes</span></div>
+          <div class="op-meta-row"><span class="op-pill ${opB.cls}">${opB.txt}</span><span style="color:#52606d;font-weight:700;white-space:nowrap;">Fill ${fillPct}% &bull; ${m.K === 0 && m.flushes > 0 ? 'flush after every write' : `${m.flushes.toLocaleString()} flushes`}</span></div>
           <div class="fill-track"><div class="fill-bar" style="width:${fillPct}%;background:${m.K === 0 ? '#dc2626' : m.color};"></div></div>
         </div>
       </div>`;
           }).join("");
 
+          const blocked = m => m.K === 0 && m.flushes > 0 ? "Blocked" : "";
           const metricDefs = [
-            [true, "Buffer Capacity (<span class=\"math\"><i>K</i><sup><i>i</i></sup></span>)", "<span class=\"math\">Vec: <i>M</i>/(<i>E</i>+<i>p</i>+<i>c</i>) | Link: <i>M</i>/(<i>E</i>+2<i>p</i>+<i>c</i>) | Skip: <i>M</i>/(<i>E</i>+<i>p</i>(2+E[<i>l</i>&minus;1])+<i>c</i>) | InSkip: (<i>M</i>&minus;<i>splice</i>)/(<i>E</i>+<i>p</i>(1+E[<i>l</i>&minus;1])+<i>c</i>) | Hash: (<i>M</i>&minus;<i>H</i>&middot;<i>p</i>)/entry | B+-tree: <i>M</i>/(<i>E</i>+<i>c</i>+(17<i>p</i>+8)/8+(33<i>p</i>+16)/128) | ART: <i>M</i>/(<i>E</i>+28+4<i>p</i>+<i>c</i>)</span>", m => m.K.toLocaleString(), "max"],
+            [true, "Buffer Capacity (<span class=\"math\"><i>K</i><sup><i>i</i></sup></span>)", "<span class=\"math\">Vec: <i>M</i>/(<i>E</i>+<i>p</i>+<i>c</i>) | Link: <i>M</i>/(<i>E</i>+2<i>p</i>+<i>c</i>) | Skip: <i>M</i>/(<i>E</i>+<i>p</i>(2+E[<i>l</i>&minus;1])+<i>c</i>) | InSkip: (<i>M</i>&minus;<i>splice</i>)/(<i>E</i>+<i>p</i>(1+E[<i>l</i>&minus;1])+<i>c</i>) | Hash: (<i>M</i>&minus;<i>H</i>&middot;<i>p</i>)/entry | B+-tree: <i>M</i>/(<i>E</i>+<i>c</i>+(17<i>p</i>+8)/8+(33<i>p</i>+16)/128) | ART: <i>M</i>/(<i>E</i>+28+4<i>p</i>+<i>c</i>)</span><br>Calibrated RocksDB adds the padding that RocksDB puts around each entry", m => m.K.toLocaleString(), "max"],
             [true, "Metadata Overhead (%)", "<span class=\"math\">Overhead = <i>M</i> &minus; (<i>K</i><sup>*</sup> &middot; <i>E</i>); Overhead% = 100 &middot; (<i>M</i> &minus; <i>K</i><sup>*</sup> &middot; <i>E</i>) / <i>M</i></span>", m => m.ohPct.toFixed(1) + "%", "min"],
             [false, "Entries / Bucket (<span class=\"math\">&kappa;</span>)", "<span class=\"math\">&kappa; = <i>K</i><sup><i>i</i></sup> / min(<i>H</i>, <i>D</i><sup><i>X</i></sup>) with <i>D</i> = 128 ASCII domain (hash-hybrids)</span>", m => m.kappa === null ? "n/a" : m.kappa.toFixed(2), null],
             [false, "Active Buffer Type", "<span class=\"math\">Live data structure at <i>t</i>%: <i>C</i>(<i>b</i>) = <i>P</i>&middot;<i>f</i><sub><i>P</i></sub> + <i>G</i>&middot;<i>f</i><sub><i>G</i></sub> + <i>S</i>&middot;<i>f</i><sub><i>S</i></sub></span>", m => m.activeBuf, null],
-            [true, "Estimated Flushes (at <span class=\"math\"><i>t</i></span>%)", "<span class=\"math\">Flush count = <i>N</i><sub><i>w</i></sub> / <i>K</i><sup><i>i</i></sup> &mdash; small <i>K</i><sup><i>i</i></sup> leads to frequent flushes</span>", m => m.flushes.toLocaleString(), "min"],
-            [false, "Model Flush I/Os (4 KB)", "<span class=\"math\"># flush I/Os = (<i>N</i><sub><i>w</i></sub> &middot; <i>E</i> &middot; <i>B</i>) / (<i>M</i> &minus; Overhead) where <i>B</i> = 4096 / <i>E</i> entries/page</span>", m => m.flushIOs === null ? "Blocked" : m.flushIOs.toLocaleString(), "min"],
-            [false, "Compactions Triggered", "L0 &rarr; L<sub><i>i</i></sub> merge cycles triggered by flushed SSTable file count", m => m.compactions.toLocaleString(), "min"],
-            [false, "Data Movement (GB)", "Total I/O bytes rewritten during flush &amp; compaction cascades", m => m.dataMovedGB.toFixed(1) + " GB", "min"],
-            [false, "Compaction Debt (GB)", "Excess overfill across L1–L3 when <code>low_pri=0</code> vs in-shape <code>low_pri=1</code>", m => m.debtGB.toFixed(3) + " GB", "min"],
-            [true, "Current Throughput", "Estimated phase throughput (Mops/s) scaled by device &amp; threads", m => m.cur.tput.toFixed(3) + " Mops/s", "max"],
-            [false, "Point Query Latency", "<span class=\"math\">PQ lookup cost: sorted snapshot vs <i>O</i>(log &kappa;) vs <i>O</i>(log<sub><i>b</i></sub> &delta;)</span>", m => m.cur.pqUs + " &mu;s", "min"],
-            [false, "Range Query Latency", "Short/Long scan cost (ordered leaf/level-0 chain vs bucket snapshot)", m => m.cur.rqUs + " &mu;s", "min"],
-            [true, "Tail <span class=\"math\"><i>p</i><sub>99</sub></span> Latency", "Per-op tail latency (snapshot sort + dynamic resize + Belly stalls)", m => m.cur.p99Us + " &mu;s", "min"],
+            [true, "Estimated Flushes (at <span class=\"math\"><i>t</i></span>%)", "<span class=\"math\">Flush count = <i>N</i><sub><i>w</i></sub> / <i>K</i><sup><i>i</i></sup> &mdash; small <i>K</i><sup><i>i</i></sup> leads to frequent flushes</span>", m => blocked(m) || m.flushes.toLocaleString(), "min"],
+            [false, "Flush I/Os (4 KB pages)", "<span class=\"math\">Pages written by flushes = flushes &middot; &lceil;<i>K</i><sup><i>i</i></sup> &middot; <i>E</i> / 4 KB&rceil;</span>. Close across buffers until <i>K</i> becomes very small", m => blocked(m) || m.flushIOs.toLocaleString(), "min"],
+            [false, "Compactions Triggered", "One compaction per four files: sum over levels of (data merged into the next level) / (4<i>M</i>)", m => blocked(m) || m.compactions.toLocaleString(), "min"],
+            [false, "Data Movement (GB)", "Flushed data + data merged into the next level &times; (1 + overlap). The overlap grows with <i>T</i> / 4 and with smaller files", m => blocked(m) || m.dataMovedGB.toFixed(1) + " GB", "min"],
+            [false, "Compaction Debt (GB)", "Sum over L1 to L3 of max(0, level size &minus; level capacity). Each level holds <i>T</i> times the one above", m => blocked(m) || m.debtGB.toFixed(2) + " GB", Math.max(...models.map(m => m.debtGB)) < 0.05 ? null : "min"],
+            [true, "Current Throughput", "1 / (<i>w</i> &middot; <i>t</i><sub>write</sub> + <i>pq</i> &middot; <i>t</i><sub>PQ</sub> + <i>rq</i> &middot; <i>t</i><sub>RQ</sub>)<br><i>t</i><sub>write</sub> = (work in the buffer + 100 ms / <i>K</i> for flushing) &times; knobs<br>Work in the buffer, in &mu;s: V-Qsort and V-Qscan 0.8, V-Sorted 0.8 + 0.0001<i>K</i>, Hash-V 1.1 + 0.0001&kappa;, others 0.4 + their point query<br>Disk reads are not included", m => blocked(m) || fmtMops(m.cur.tput), "max"],
+            [false, "Point Query Latency", "In a full buffer, in &mu;s:<br>V-Qsort: 0.4 + 0.0007<i>K</i> + 0.04<i>K</i> log<sub>2</sub> <i>K</i><br>V-Qscan: 0.4 + 0.0007<i>K</i> + 0.008<i>K</i><br>V-Sorted: 0.4 + 0.0007<i>K</i> + 0.06 log<sub>2</sub> <i>K</i><br>InSkip-L: 0.4 + 0.06 log<sub>2</sub> <i>K</i><br>Skip-L, B+-tree: 0.4 + 0.085 log<sub>2</sub> <i>K</i><br>ART: 0.4 + 0.085 &times; 8 key bytes<br>Link-L: 0.4 + 0.015<i>K</i><br>Hash-SL: 0.7 + 0.085 log<sub>2</sub> &kappa;<br>Hash-LL: 0.7 + 0.015&kappa;<br>Hash-V: 0.7 + 0.0007&kappa; + 0.06 log<sub>2</sub> &kappa;", m => blocked(m) || m.cur.pqUs.toLocaleString() + " &mu;s", "min"],
+            [false, "Range Query Latency", "Reach the first key + 0.2 &mu;s &times; entries returned (<i>s</i> &middot; <i>K</i>).<br>V-Qsort and V-Qscan sort a copy first. Hash-hybrids copy all entries, unless the range stays inside one bucket", m => blocked(m) || m.cur.rqUs.toLocaleString() + " &mu;s", "min"],
+            [true, "Tail <span class=\"math\"><i>p</i><sub>99</sub></span> Latency", "The time <i>t</i> that only 1% of operations exceed: sum of share &middot; e<sup>&minus;<i>t</i> / mean</sup> over writes, PQs and RQs = 1%", m => blocked(m) || m.cur.p99Us.toLocaleString() + " &mu;s", "min"],
           ];
           const visibleMetrics = state.showAllMetrics ? metricDefs : metricDefs.filter(d => d[0]);
           window.__metricTips = visibleMetrics.map(d => d[2]);
-          let tbl = `<thead><tr><th>Metric &amp; Formula Tooltip</th>${models.map((m, i) => `<th style="border-top:4px solid ${m.color};">Col ${i + 1}: ${m.selected}</th>`).join("")}</tr></thead><tbody>`;
+          let tbl = `<thead><tr><th>Metric</th>${models.map((m, i) => `<th style="border-top:4px solid ${m.color};">Col ${i + 1}: ${m.selected}</th>`).join("")}</tr></thead><tbody>`;
           visibleMetrics.forEach(([_core, label, _formula, fn, opt], mIdx) => {
             const valStrs = models.map(m => fn(m));
             const rawNums = valStrs.map(s => (s === "Blocked" ? (opt === "min" ? Infinity : -Infinity) : parseFloat(String(s).replace(/,/g, ""))));
             const finiteNums = rawNums.filter(v => Number.isFinite(v));
             const bestVal = finiteNums.length ? (opt === "max" ? Math.max(...finiteNums) : (opt === "min" ? Math.min(...finiteNums) : null)) : null;
             const allWorst = rawNums.some(v => !Number.isFinite(v)) ? (opt === "min" ? Infinity : -Infinity) : (finiteNums.length ? (opt === "max" ? Math.min(...finiteNums) : (opt === "min" ? Math.max(...finiteNums) : null)) : null);
-            tbl += `<tr><td>${label} <span class="tip" onmousemove="showTip(event,window.__metricTips[${mIdx}])" onmouseout="hideTip()">?</span></td>`;
+            tbl += `<tr><td style="cursor:help;" onmousemove="showTip(event,window.__metricTips[${mIdx}])" onmouseout="hideTip()">${label} <span class="tip">?</span></td>`;
             models.forEach((m, i) => {
               const valStr = valStrs[i];
               const cls = (opt && bestVal !== null && bestVal !== allWorst && rawNums[i] === bestVal) ? "cell-best" : ((opt && allWorst !== null && bestVal !== allWorst && rawNums[i] === allWorst) ? "cell-bad" : "");
@@ -2869,21 +3036,21 @@
           const chart4 = drawChartFrame("4. Cumulative Data Movement", xPh, mkS(s => s.dataGB), " GB", false, null, apIdx, "workload phase", "data movement (GB)");
           const chart5 = drawChartFrame("5. Point Query Latency (log)", xPh, mkS(s => s.pqUs), " &mu;s", true, null, apIdx, "workload phase", "PQ latency (&mu;s)");
           const chart6 = drawChartFrame("6. Range Query Latency (log)", xPh, mkS(s => s.rqUs), " &mu;s", true, null, apIdx, "workload phase", "RQ latency (&mu;s)");
-          const chart7 = drawChartFrame("7. Compaction Debt", xPh, mkS(s => s.debtGB), " GB", false, null, apIdx, "workload phase", "compaction debt (GB)");
+          const chart7 = drawChartFrame("7. Compaction Debt", xPh, mkS(s => s.debtGB), " GB", false, Math.max(0.2, ...models.flatMap(m => m.series.map(s => s.debtGB))), apIdx, "workload phase", "compaction debt (GB)");
           const chart8 = drawChartFrame("8. <span class=\"math\"><i>p</i><sub>99</sub></span> Tail Latency (log)", xPh, mkS(s => s.p99Us), " &mu;s", true, null, apIdx, "workload phase", "ops p99 latency (&mu;s)");
           const chart9 = drawChartFrame("9. Model Sweep: Overhead vs <span class=\"math\"><i>M</i></span>", ["64K", "256K", "1M", "4M", "16M", "64M", "256M", "1G"],
               models.map(m => ({
-                name: m.label || m.selected, color: m.color, dash: m.dup ? "5,3" : "", vals: [64, 256, 1024, 4096, 16384, 65536, 262144, 1048576].map(kb =>
+                name: m.label || m.selected, color: m.color, dash: (m.dup || m.selected === "Adapt") ? "5,3" : "", vals: [64, 256, 1024, 4096, 16384, 65536, 262144, 1048576].map(kb =>
                   Number(calcBufCap(m.activeBuf, kb * 1024, cfg.E, m.H, cfg.fMode, cfg.cBytes).oh.toFixed(1)))
               })), "%", false, 100, null, "buffer size (M)", "metadata overhead (%)");
           const chart10 = drawChartFrame(`10. Model Sweep: Overhead vs <span class="math"><i>E</i> (<i>M</i>=${cfg.M_mb} MB)</span>`, ["8B", "16B", "32B", "64B", "128B", "256B", "512B", "1K", "2K"],
               models.map(m => ({
-                name: m.label || m.selected, color: m.color, dash: m.dup ? "5,3" : "", vals: [8, 16, 32, 64, 128, 256, 512, 1024, 2048].map(eb =>
+                name: m.label || m.selected, color: m.color, dash: (m.dup || m.selected === "Adapt") ? "5,3" : "", vals: [8, 16, 32, 64, 128, 256, 512, 1024, 2048].map(eb =>
                   Number(calcBufCap(m.activeBuf, m.M_mb * 1024 * 1024, eb, m.H, cfg.fMode, cfg.cBytes).oh.toFixed(1)))
               })), "%", false, 100, null, "entry size (B)", "metadata overhead (%)");
           const chart11 = drawChartFrame("11. Hash Capacity vs Buckets <span class=\"math\"><i>H</i></span>", ["1k", "10k", "100k", "500k", "1M"],
               models.map(m => ({
-                name: m.label || m.selected, color: m.color, dash: m.dup ? "5,3" : "", vals: [1000, 10000, 100000, 500000, 1000000].map(h => {
+                name: m.label || m.selected, color: m.color, dash: (m.dup || m.selected === "Adapt") ? "5,3" : "", vals: [1000, 10000, 100000, 500000, 1000000].map(h => {
                   const k = calcBufCap(m.activeBuf, m.M_mb * 1024 * 1024, cfg.E, h, cfg.fMode, cfg.cBytes).k;
                   return Number(((k * cfg.E) / (1024 * 1024)).toFixed(1));
                 })
@@ -2892,13 +3059,20 @@
               models.map(m => {
                 const bm = BUF_BY_ID[m.activeBuf];
                 const base = m.activeBuf === "InSkip-L" ? 6.74 : (m.activeBuf === "Skip-L" ? 5.66 : (m.activeBuf === "B+-tree" ? 5.54 : (m.activeBuf === "ART" ? 4.51 : (m.activeBuf === "V-Sorted" ? 0.45 : (bm.fixed === "hash" ? 1.0 : 3.95)))));
-                return { name: m.label || m.selected, color: m.color, dash: m.dup ? "5,3" : "", vals: [1, 2, 4, 8, 16].map(t => Number((1 + (base - 1) * (Math.log2(t) / 4)).toFixed(2))) };
+                return { name: m.label || m.selected, color: m.color, dash: (m.dup || m.selected === "Adapt") ? "5,3" : "", vals: [1, 2, 4, 8, 16].map(t => Number((1 + (base - 1) * (Math.log2(t) / 4)).toFixed(2))) };
               }), "&times;", false, null, null, "# threads", "speedup (&times;)");
 
           document.getElementById("heroLegend").innerHTML = models.map(m => `<div class="hl-i"><span class="hl-sw" style="background:${m.color};"></span>${m.label}${m.selected === "Adapt" ? ` <span style="color:var(--muted);font-weight:500;">&rarr; ${m.activeBuf}</span>` : ""}</div>`).join("");
-          document.getElementById("heroChart").innerHTML = drawChartFrame("Throughput in each workload phase (higher is better)", xPh, mkS(s => s.tput), " Mops/s", false, null, apIdx, "workload phase", "throughput (Mops/s)", { W: 760, H: 220 });
-          document.getElementById("plotsGridCore3").innerHTML = [chart3, chart7, chart8].join("");
+          const sc = TOUR.find(t => t.sc === state.activeScenario);
+          document.getElementById("watchLine").innerHTML = (sc ? `<b style="color:var(--text);">Look for:</b> ${sc.look} ` : "") + "The model counts work in the buffer and flushing, not disk reads.";
+          document.getElementById("heroChart").innerHTML = drawChartFrame(`Throughput ${state.phases.length === 1 ? "over the workload" : "in each workload phase"} (higher is better)`, xPh, mkS(s => s.tput), " Mops/s", false, null, apIdx, state.phases.length === 1 ? "workload batch (B1 to B7 have the same mix)" : "workload phase", "throughput (Mops/s)", { W: 760, H: 220 });
+          document.getElementById("plotsGridCore3").innerHTML = [chart3, chart7, chart8].map(c => c.replace(/<h5>\d+\. /, "<h5>")).join("");
           document.getElementById("plotsGrid").innerHTML = [chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8, chart9, chart10, chart11, chart12].join("");
+        }
+
+        function resetKnobs(c) {
+          const v = { inN: 80000000, inM: c.M, inE: 128, inH: 100000, inX: 6, inT: 6, inSeek: "prefix", inCpl: 6, inDevWal: "SSD|1", inThreads: 1, inSel: 0.001, inC: 13.5, inFormulaMode: "calibrated" };
+          for (const id in v) document.getElementById(id).value = v[id];
         }
 
         window.loadScenario = (idx, opts = {}) => {
@@ -2908,8 +3082,8 @@
           if (scSel) scSel.value = String(idx);
           const c = DEMO_SCENARIOS[idx];
           state.mode = "comparative";
-          document.getElementById("inPreset").value = c.preset;
-          document.getElementById("inM").value = c.M;
+          loadPreset(c.preset);
+          resetKnobs(c);
           document.getElementById("inE").value = c.E;
           document.getElementById("inH").value = c.H;
           document.getElementById("inX").value = c.X;
@@ -2943,7 +3117,7 @@
           if (state.runMode !== "sim") setRunMode("sim");
           loadScenario(TOUR[i].sc);
           startPlayFromZero();
-          const pane = document.getElementById("pane-res");
+          const pane = document.querySelector(".hsteps");
           if (pane) pane.scrollIntoView({ behavior: "smooth", block: "start" });
         };
         window.exploreFree = () => {
@@ -2972,7 +3146,33 @@
         document.getElementById("btnAllocStatic").addEventListener("click", () => { clearScenarioActive(); setAllocMode("static"); renderAll(); });
         document.getElementById("btnAllocDynamic").addEventListener("click", () => { clearScenarioActive(); setAllocMode("dynamic"); renderAll(); });
 
-        ["inPreset", "inN", "inE", "inM", "inH", "inX", "inSeek", "inT", "inDevWal", "inThreads", "inSel", "inCpl", "inC"].forEach(id => {
+        const onMixEdit = () => { clearScenarioActive(); document.getElementById("inPreset").value = "custom"; renderAll(); };
+        document.getElementById("inPreset").addEventListener("change", e => { clearScenarioActive(); loadPreset(e.target.value); renderAll(); });
+        document.getElementById("mixRows").addEventListener("change", e => {
+          const row = e.target.closest(".mix-row"), k = e.target.dataset.k;
+          if (!row || !k) return;
+          const p = state.phases[Number(row.dataset.i)];
+          if (e.target.value.trim() !== "") {
+            if (k === "len") p.len = Math.max(1, Math.min(20, Math.round(Number(e.target.value) || 1)));
+            else setMix(p, k, e.target.value);
+          }
+          syncMixRows();
+          onMixEdit();
+        });
+        document.getElementById("mixRows").addEventListener("click", e => {
+          if (!e.target.closest(".mix-del")) return;
+          state.phases.splice(Number(e.target.closest(".mix-row").dataset.i), 1);
+          renderMixRows();
+          onMixEdit();
+        });
+        document.getElementById("btnAddPhase").addEventListener("click", () => {
+          if (state.phases.length >= MAX_PHASES) return;
+          state.phases.push({ name: "", w: 50, pq: 50, rq: 0, len: 1 });
+          renderMixRows();
+          onMixEdit();
+        });
+
+        ["inN", "inE", "inM", "inH", "inX", "inSeek", "inT", "inDevWal", "inThreads", "inSel", "inCpl", "inC"].forEach(id => {
           document.getElementById(id).addEventListener("change", () => { clearScenarioActive(); renderAll(); });
           document.getElementById(id).addEventListener("input", () => { clearScenarioActive(); renderAll(); });
         });
@@ -2980,8 +3180,8 @@
           document.getElementById("inC").value = e.target.value === "calibrated" ? "13.5" : "8";
           renderAll();
         });
-        document.getElementById("btnLp0").addEventListener("click", () => { clearScenarioActive(); state.low_pri = 0; document.getElementById("btnLp0").classList.add("active"); document.getElementById("btnLp1").classList.remove("active"); renderAll(); });
-        document.getElementById("btnLp1").addEventListener("click", () => { clearScenarioActive(); state.low_pri = 1; document.getElementById("btnLp1").classList.add("active"); document.getElementById("btnLp0").classList.remove("active"); renderAll(); });
+        document.getElementById("btnLp0").addEventListener("click", () => { if (state.activeScenario !== 4) clearScenarioActive(); state.low_pri = 0; document.getElementById("btnLp0").classList.add("active"); document.getElementById("btnLp1").classList.remove("active"); renderAll(); });
+        document.getElementById("btnLp1").addEventListener("click", () => { if (state.activeScenario !== 4) clearScenarioActive(); state.low_pri = 1; document.getElementById("btnLp1").classList.add("active"); document.getElementById("btnLp0").classList.remove("active"); renderAll(); });
 
         window.setLowPri = v => {
           state.low_pri = v;
@@ -3076,20 +3276,20 @@
         ${mkLeg(["V-Qsort", "V-Qscan", "Skip-L", "B+-tree", "Hash-SL"])}
         ${drawChartFrame("Relative Throughput vs. Skip-L", ["Write", "PQ", "RQ"], [
           { name: "V-Qsort", color: cMap["V-Qsort"], vals: [1.47, 0.18, 0.65] },
-          { name: "V-Qscan", color: cMap["V-Qscan"], vals: [1.47, 0.61, 0.68] },
+          { name: "V-Qscan", color: cMap["V-Qscan"], vals: [1.37, 0.61, 0.68] },
           { name: "InSkip-L / Skip-L", color: cMap["Skip-L"], vals: [1.00, 1.00, 1.00] },
-          { name: "ART / B+-tree", color: cMap["B+-tree"], vals: [1.00, 1.09, 1.04] },
-          { name: "Hash-SL", color: cMap["Hash-SL"], vals: [0.55, 1.13, 1.27] },
+          { name: "B+-tree", color: cMap["B+-tree"], vals: [1.29, 1.08, 0.97] },
+          { name: "Hash-SL", color: cMap["Hash-SL"], vals: [0.51, 1.02, 1.17] },
         ], "&times;", false, null, null, "operation type", "rel. throughput (&times;)")}
         <p style="font-size:0.96rem;color:var(--muted);margin:6px 0 0;"><code>Hash-SL</code> triggers <b>16&times;</b> more flushes and <b>2&times;</b> data movement vs. <code>V-Qsort</code>; <code>V-Sorted</code> incurs highest insert tail (~10 &mu;s).</p>
       </div>
       <div class="white-card">
         <h3>128 MB In-Memory Throughput &amp; PQ Bottleneck</h3>
         ${drawMiniHBarSvg([
-          ["V-Qsort PQ (99% sort)", 5.29, "5.29 ms", cMap["V-Qsort"]],
-          ["V-Qscan PQ (rev scan)", 0.054, "0.054 ms (88× faster)", cMap["V-Qscan"]],
-          ["V-Sorted PQ (binary)", 0.005, "0.005 ms (500× faster)", cMap["V-Sorted"]],
-        ], 5.29)}
+          ["V-Qsort PQ (99% sort)", 530, "530 ms", cMap["V-Qsort"]],
+          ["V-Qscan PQ (linear scan)", 6.3, "6.3 ms (up to 88× faster)", cMap["V-Qscan"]],
+          ["V-Sorted PQ (copy + binary)", 0.5, "0.5 ms (up to 500× faster)", cMap["V-Sorted"]],
+        ], 530)}
         <div style="display:grid;gap:6px;font-size:0.98rem;margin-top:8px;">
           <div><strong>Allocation &amp; Snapshot Reuse:</strong> Dynamic resize triggers <b>1.2&times; <span class="math"><i>p</i><sub>100</sub></span> write spikes</b>; stateful vector reuses sorted PQ snapshots for <b>5&times; faster consecutive PQs</b>.</div>
           <div><strong>Sequential vs. Mixed (128 MB):</strong> <code>V-Qsort/V-Qscan</code> lead writes (<b>2.3&times;</b> over <code>InSkip-L</code>); hash-hybrids lead PQs (<b>2&times;</b>); <code>ART</code> beats <code>Skip-L</code> by <b>&gt;30%</b>; <code>InSkip-L</code> leads RQs (<b>1.3&times;</b> over hash).</div>
@@ -3102,19 +3302,18 @@
     ${mkLeg(["B+-tree", "ART", "InSkip-L", "Hash-LL", "Hash-V", "Hash-SL"])}
     <div class="grid-2">
       <div style="min-width:0;">${drawChartFrame("Mean Usable Capacity vs. Buckets <span class=\"math\"><i>H</i> (<i>X</i>=6)</span>", ["1k", "200k", "400k", "600k", "800k", "1M"], [
-        { name: "B+-tree", color: cMap["B+-tree"], vals: [82, 82, 82, 82, 82, 82] },
-        { name: "ART", color: cMap["ART"], vals: [72, 72, 72, 72, 72, 72] },
+        { name: "B+-tree", color: cMap["B+-tree"], vals: [83, 83, 83, 83, 83, 83] },
+        { name: "ART", color: cMap["ART"], vals: [73, 73, 73, 73, 73, 73] },
         { name: "InSkip-L", color: cMap["InSkip-L"], vals: [78, 78, 78, 78, 78, 78] },
-        { name: "Hash-LL", color: cMap["Hash-LL"], vals: [77, 76, 75, 74, 73, 72] },
-        { name: "Hash-V", color: cMap["Hash-V"], vals: [78, 74, 70, 66, 62, 59] },
-        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [64, 57, 51, 46, 41, 37] },
+        { name: "Hash-LL", color: cMap["Hash-LL"], vals: [78, 76, 74, 73, 73, 72] },
+        { name: "Hash-V", color: cMap["Hash-V"], vals: [86, 77, 72, 68, 66, 64] },
+        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [79, 63, 55, 50, 48, 46] },
       ], "%", false, 100, null, "bucket count (H)", "mean capacity (%)")}</div>
-      <div style="min-width:0;">${drawChartFrame("Throughput Scaling vs. Prefix Length <span class=\"math\"><i>X</i> (<i>H</i>=100k)</span>", ["1", "2", "3", "4", "5", "6", "7", "8"], [
-        { name: "Hash-V", color: cMap["Hash-V"], vals: [0.50, 0.85, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00] },
-        { name: "Hash-LL", color: cMap["Hash-LL"], vals: [0.46, 0.80, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96] },
-        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [0.42, 0.72, 0.86, 0.86, 0.86, 0.86, 0.86, 0.86] },
-        { name: "InSkip-L", color: cMap["InSkip-L"], vals: [0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52] },
-      ], "&times;", false, null, null, "prefix length (X)", "rel. throughput (&times;)")}</div>
+      <div style="min-width:0;">${drawChartFrame("Insert Throughput vs. Prefix Length <span class=\"math\"><i>X</i> (<i>H</i>=100k)</span>", ["1", "2", "3", "4", "5", "6", "7", "8"], [
+        { name: "Hash-V", color: cMap["Hash-V"], vals: [0.42, 0.71, 0.86, 0.85, 0.86, 0.85, 0.85, 0.85] },
+        { name: "Hash-LL", color: cMap["Hash-LL"], vals: [0.01, 0.23, 0.83, 0.84, 0.90, 0.88, 0.87, 0.89] },
+        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [0.33, 0.53, 0.75, 0.74, 0.76, 0.68, 0.75, 0.77] },
+      ], " Mops/s", false, null, null, "prefix length (X)", "insert throughput (Mops/s)")}</div>
       <p style="grid-column:1 / -1;font-size:0.86rem;color:var(--muted);margin:0;">At <b><span class="math"><i>H</i> = 1M</span></b> buckets, <code>Hash-SL</code> loses <b>42%</b> mean capacity (vs. &minus;25% <code>Hash-V</code>, &minus;7% <code>Hash-LL</code>). Increasing <b><span class="math"><i>X</i></span></b> doubles throughput until saturation at <b><span class="math"><i>X</i> = 3</span></b> (<span class="math">62<sup>3</sup> = 238k &gt; <i>H</i></span>); <code>total_seek_order</code> gives <b>2&times;</b> faster short-RQs than <code>InSkip-L</code> when common prefix &ge; <span class="math"><i>X</i></span>.</p>
     </div>`;
 
@@ -3124,7 +3323,7 @@
     ${mkLeg(["V-Qsort", "V-Qscan", "InSkip-L", "Skip-L", "Hash-SL", "B+-tree"])}
     <div style="margin-bottom:12px;">${drawChartFrame("YCSB A–F Throughput Comparison", ["YCSB-A", "YCSB-B", "YCSB-C", "YCSB-D", "YCSB-E", "YCSB-F"], [
       "V-Qsort", "V-Qscan", "InSkip-L", "Skip-L", "Hash-SL", "B+-tree"
-    ].map(b => ({ name: b, color: cMap[b], vals: ycsbMap[b] })), " Kops/s", false, null, null, "YCSB workload", "throughput (Kops/s)")}</div>
+    ].map(b => ({ name: b, color: cMap[b], vals: ycsbMap[b] })), " Kops/s", false, null, null, "YCSB workload", "throughput (Kops/s)", { W: 760, H: 220 })}</div>
     <div class="grid-2">
       <div class="white-card">
         <h3>YCSB A–F Throughput (Kops/s)</h3>
@@ -3142,7 +3341,7 @@
       </div>
     </div>
     <div class="white-card" style="margin-top:12px;">
-      <h3>Operations Complexity per Buffer (&dagger; = implemented / proposed)</h3>
+      <h3>Operations Complexity per Buffer (&dagger; = not in stock RocksDB)</h3>
       <table class="comp-table">
         <thead><tr><th>Buffer</th><th>Put</th><th>Get</th><th>Short-scan</th><th>Long-scan</th></tr></thead>
         <tbody>${TABLE2_COMPLEXITY.map(([b, nw, p, g, sq, lq]) => `<tr><td>${nw ? '&dagger; ' : ''}${b}</td><td><span class="math">${p}</span></td><td><span class="math">${g}</span></td><td><span class="math">${sq}</span></td><td><span class="math">${lq}</span></td></tr>`).join("")}</tbody>
@@ -3167,15 +3366,15 @@
         { name: "V-Sorted", color: cMap["V-Sorted"], vals: scaleCurve(5.17) },
         { name: "InSkip-L", color: cMap["InSkip-L"], vals: scaleCurve(2.77) },
       ], "&times;", false, null, null, "# threads", "speedup (&times;)")}</div>
-      <div style="min-width:0;">${drawChartFrame("Data Scale Relative Throughput (1 &rarr; 16 GB)", ["1G", "2G", "4G", "8G", "16G"], [
-        { name: "V-Qsort", color: cMap["V-Qsort"], vals: [1.00, 0.87, 0.75, 0.65, 0.565] },
-        { name: "InSkip-L", color: cMap["InSkip-L"], vals: [0.68, 0.60, 0.52, 0.46, 0.402] },
-        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [0.45, 0.38, 0.31, 0.26, 0.216] },
-      ], "&times;", false, null, null, "data size (GB)", "norm. throughput (&times;)")}</div>
+      <div style="min-width:0;">${drawChartFrame("Insert Throughput vs. Data Size (1 &rarr; 16 GB)", ["1G", "2G", "4G", "8G", "16G"], [
+        { name: "V-Qsort", color: cMap["V-Qsort"], vals: [158, 143, 97, 92, 89] },
+        { name: "InSkip-L", color: cMap["InSkip-L"], vals: [127, 115, 82, 81, 80] },
+        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [58, 53, 39, 41, 34] },
+      ], " Kops/s", false, null, null, "data size (GB)", "throughput (Kops/s)")}</div>
       <div style="min-width:0;">${drawChartFrame("Storage Hardware PQ Throughput (log)", ["HDD", "SSD", "NVMe"], [
-        { name: "Hash-V (PQ)", color: cMap["Hash-V"], vals: [110, 890, 9550] },
-        { name: "InSkip-L (PQ)", color: cMap["InSkip-L"], vals: [95, 760, 7200] },
-        { name: "V-Qsort (PQ)", color: cMap["V-Qsort"], vals: [58, 180, 500] },
+        { name: "Hash-V (PQ)", color: cMap["Hash-V"], vals: [120, 1650, 3650] },
+        { name: "InSkip-L (PQ)", color: cMap["InSkip-L"], vals: [105, 1600, 4000] },
+        { name: "V-Qsort (PQ)", color: cMap["V-Qsort"], vals: [63, 185, 191] },
       ], " ops/s", true, null, null, "storage device", "PQ throughput (ops/s)")}</div>
       <p style="grid-column:1 / -1;font-size:0.86rem;color:var(--muted);margin:0;"><strong>Threads:</strong> Lock-free/optimistic buffers scale writes up to <b>6.74&times;</b> (<code>InSkip-L</code>), while <code>V-Qsort</code> leads reads at <b>13.87&times;</b>. <strong>Hardware:</strong> HDD is <b>8.1&times;</b> slower than SSD; moving to PCIe NVMe shifts the bottleneck from disk to CPU, widening the PQ gap of <code>Hash-V</code> vs. <code>V-Qsort</code> from <b>1.9&times;</b> (HDD) to <b>19.1&times;</b> (NVMe).</p>
     </div>`;
@@ -3185,12 +3384,13 @@
     <div style="margin-bottom:12px;">${drawChartFrame("7-Phase Tail <span class=\"math\"><i>p</i><sub>99</sub></span> Latency (log): Adapt vs InSkip-L", PHASES_7.map(p => p.id), [
       { name: "Adapt", color: cMap["Adapt"], vals: PHASES_7.map(p => p.aP99) },
       { name: "InSkip-L", color: cMap["InSkip-L"], vals: PHASES_7.map(p => p.sP99) },
-    ], " &mu;s", true, null, null, "workload phase", "ops p99 latency (&mu;s)")}</div>
+    ], " &mu;s", true, null, null, "workload phase", "ops p99 latency (&mu;s)", { W: 760, H: 220 })}</div>
     <div class="white-card">
-      <h3>7-Phase Shifting RocksDB v10.10.1 Evaluation (<span class="math"><i>M</i> = 256 KB, <i>H</i> = 1,000, <i>X</i> = 5</span>)</h3>
+      <h3><span>7-Phase Shifting RocksDB v10.10.1 Evaluation (<span class="math"><i>M</i> = 256 KB, <i>H</i> = 1,000, <i>X</i> = 5</span>)</span></h3>
+      <div style="font-size:0.86rem;color:var(--muted);margin-bottom:6px;">Each phase cell shows throughput (ops/s) / <span class="math"><i>p</i><sub>99</sub></span> latency (&mu;s).</div>
       <table class="comp-table">
-        <thead><tr><th>Buffer</th><th>Fl</th><th>P1 Load</th><th>P2 PQ</th><th>P3 Upd+2%PQ</th><th>P4 PQ</th><th>P5 Ins+Del</th><th>P6 Short-RQ</th><th>P7 Re-Ingest</th></tr></thead>
-        <tbody>${REAL_43K.map((r, i) => `<tr class="${i === 0 ? 'cell-best' : ''}"><td title="RocksDB C++ memtable_factory ID (-m ${r.fid})">${r.buf}</td><td>${r.fl}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.p4}</td><td>${r.p5}</td><td>${r.p6}</td><td>${r.p7}</td></tr>`).join("")}</tbody>
+        <thead><tr><th>Buffer</th><th>Flushes</th><th>P1 Load</th><th>P2 PQ</th><th>P3 Upd+2%PQ</th><th>P4 PQ</th><th>P5 Ins+Del</th><th>P6 Short-RQ</th><th>P7 Re-Ingest</th></tr></thead>
+        <tbody>${REAL_43K.map(r => `<tr><td title="RocksDB C++ memtable_factory ID (-m ${r.fid})">${r.buf}</td><td>${r.fl}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.p4}</td><td>${r.p5}</td><td>${r.p6}</td><td>${r.p7}</td></tr>`).join("")}</tbody>
       </table>
       <div style="font-size:0.86rem;color:var(--muted);margin-top:8px;"><strong>Large-Scale 7-Phase <span class="math"><i>p</i><sub>99</sub></span> Latency (&mu;s) &mdash; Adapt vs InSkip-L:</strong> ${PHASES_7.map(p => `${p.id}: <b>${p.aP99}</b> vs ${p.sP99}`).join(" &bull; ")}</div>
     </div>`;
@@ -3203,7 +3403,7 @@
           const wrap = document.getElementById("workloadSpecWrap");
           if (wrap.style.display === "block") { wrap.style.display = "none"; return; }
           const cfg = getGlobalCfg();
-          const phasesPayload = getPhasesForPreset(cfg.preset).map(p => ({ name: `${p.id}_${p.name}`, writes: p.w, pqs: p.pq, rqs: p.rq, ops: 10000 }));
+          const phasesPayload = specPhases();
           let spec;
           try {
             spec = state.backendLive
@@ -3228,13 +3428,16 @@
           const liveH = isQuick
             ? Math.max(64, Math.min(cfg.H, 1024))
             : Math.max(64, Math.min(cfg.H, Math.floor((liveM * 1024 * 1024 * 0.4) / 8)));
-          const phases = getPhasesForPreset(cfg.preset).map(p => ({
+          // Spread a fixed operation budget over the phases by length, in hundreds so that every percentage is exact.
+          const livePhases = getPhases(), totalLen = livePhases.reduce((a, p) => a + p.len, 0);
+          const opBudget = isQuick ? 4500 : 23000;
+          const phases = livePhases.map(p => ({
             name: `${p.id}_${p.name}`,
             writes: p.w,
             pqs: p.pq,
             rqs: p.rq,
-            allow_updates: p.id === "P3",
-            ops: isQuick ? (p.id === "P1" ? 1500 : 500) : (p.id === "P1" ? 8000 : 2500),
+            allow_updates: p.upd,
+            ops: Math.max(100, Math.round((opBudget * p.len) / totalLen / 100) * 100),
           }));
           btn.disabled = true; btn.textContent = "Running RocksDB C++...";
           area.innerHTML = `<p>Executing <code>working_version</code> (${isQuick ? "Quick Run" : "Full Run"}) across <b>${bufs.join(", ")}</b> (M=${liveM} MB, H=${liveH.toLocaleString()}, X=${cfg.X}, E=${cfg.E}B)...</p>`;
@@ -3260,7 +3463,7 @@
 
             // Generate 3 live Experimental SVG plots directly from RocksDB C++ telemetry
             const liveLegend = `<div class="legend-bar" style="margin:8px 0 10px;border:1px solid var(--border);padding:5px 10px;">` +
-              res.results.map((r, i) => `<span class="leg-item"><span class="leg-sw" style="background:${bufColor(r.buffer)}"></span>${r.buffer}</span>`).join("") + `</div>`;
+              res.results.map((r, i) => `<span class="leg-item"><span class="leg-swatch" style="background:${bufColor(r.buffer)}"></span>${r.buffer}</span>`).join("") + `</div>`;
             const liveChartTput = drawChartFrame(
               "Experimental Phase Throughput (RocksDB C++)",
               phaseCols,
@@ -3276,15 +3479,15 @@
             const maxEntriesFlush = Math.max(1, ...res.results.map(r => r.avg_flush_entries || 0));
             const liveCapCard = `<div class="plot-frame"><h5>Experimental Entries / Flush &amp; Flushes</h5>` +
               drawMiniHBarSvg(
-                res.results.map((r, i) => [r.buffer, r.avg_flush_entries || 0, `${r.avg_flush_entries} K (${r.flushes} fl)`, bufColor(r.buffer)]),
+                res.results.map((r, i) => [r.buffer, r.avg_flush_entries || 0, `${r.avg_flush_entries} (${r.flushes} flushes)`, bufColor(r.buffer)]),
                 maxEntriesFlush
               ) +
               `<div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Measured flush capacity &amp; flush count from <code>workload.log</code>.</div></div>`;
 
-            area.innerHTML = `<div style="color:var(--text);font-weight:700;margin-bottom:6px;">Completed ${res.total_ops.toLocaleString()} ops via <code>${res.binary}</code> (lp=${cfg.lp}, wal=${cfg.wal ? 0 : 1}, T=${cfg.T})${capNote}</div>${adaptTrace}` +
+            area.innerHTML = `<div style="color:var(--text);font-weight:700;margin-bottom:6px;">Completed ${res.total_ops.toLocaleString()} ops via <code>${res.binary}</code> (lp=${cfg.lp}, wal=${cfg.wal ? 0 : 1}, T=${cfg.T})${capNote}${res.preload_ops ? ` <span style="color:var(--muted);font-weight:400;">The first phase has no writes, so ${res.preload_ops.toLocaleString()} entries were loaded before it (not timed).</span>` : ""}</div>${adaptTrace}` +
               liveLegend +
               `<div class="plots-grid-3" style="margin-bottom:14px;">${liveChartTput}${liveChartP99}${liveCapCard}</div>` +
-              `<table class="booktabs"><thead><tr><th>Buffer</th><th>Elapsed</th><th>Flushes</th><th>Avg K/Flush</th><th>Avg Kops/s</th>${phaseHdrs}</tr></thead><tbody>` +
+              `<table class="booktabs"><thead><tr><th>Buffer</th><th>Elapsed</th><th>Flushes</th><th>Entries / flush</th><th>Avg Kops/s</th>${phaseHdrs}</tr></thead><tbody>` +
               res.results.map(r => {
                 const avgK = r.phases.length ? (r.phases.reduce((a, b) => a + b.throughput_kops, 0) / r.phases.length).toFixed(1) : "n/a";
                 const phaseCells = r.phases.map(p => `<td>${p.throughput_kops}k / ${p.p99_us}&mu;s</td>`).join("");
@@ -3356,13 +3559,13 @@
         // SECTION 4: COMPACTIONARY-STYLE SELECTED TAKEAWAYS (10 HANDBOOK RULES)
         // =========================================================================
         const TAKEAWAYS = [
-          { id: 1, title: "V-Qscan is preferred for write-intensive workloads (+47% over Skip-L)", bars: [["V-Qscan", 96, "+47% ins"], ["InSkip-L", 68, "1.0× base"], ["Hash-SL", 38, "−45% ins"]], cfg: { preset: "write_heavy", M: 64, lp: 0, alloc: "static", b: ["InSkip-L", "V-Qscan", "V-Sorted", "Hash-SL"] } },
+          { id: 1, title: "V-Qscan is preferred for write-intensive workloads (+47% over Skip-L)", bars: [["V-Qscan", 96, "+47% ins"], ["Skip-L", 65, "1.0× base"], ["Hash-SL", 38, "−45% ins"]], cfg: { preset: "write_only", M: 2, lp: 0, alloc: "static", b: ["Skip-L", "V-Qscan", "InSkip-L", "Hash-SL"] } },
           { id: 2, title: "Use vector-variants under memory constraints (~14.4% OH vs 36–100% Hash)", bars: [["V-Qscan (256 KB)", 14.7, "14.7% OH"], ["InSkip-L (256 KB)", 22.9, "22.9% OH"], ["Hash-SL (256 KB)", 100, "100% OH"]], cfg: { preset: "setup7", M: 0.25, lp: 0, alloc: "static", b: ["InSkip-L", "V-Qscan", "Hash-V", "Hash-SL"] } },
-          { id: 3, title: "Vector-variants cut flushes (up to 16&times; fewer than Hash-SL) &amp; halve data movement", bars: [["V-Qsort", 43, "95 GB DM"], ["InSkip-L", 52, "115 GB DM"], ["Hash-SL", 100, "221 GB DM"]], cfg: { preset: "write_heavy", M: 64, lp: 0, alloc: "static", b: ["InSkip-L", "V-Qsort", "V-Qscan", "Hash-SL"] } },
+          { id: 3, title: "Vector-variants cut flushes (up to 16&times; fewer than Hash-SL) &amp; halve data movement", bars: [["V-Qsort", 43, "95 GB DM"], ["InSkip-L", 52, "115 GB DM"], ["Hash-SL", 100, "221 GB DM"]], cfg: { preset: "write_only", M: 2, lp: 0, alloc: "static", b: ["InSkip-L", "V-Qsort", "V-Qscan", "Hash-SL"] } },
           { id: 4, title: "InSkip-L for frequently shifting / less predictable workloads (static)", bars: [["InSkip-L RQ", 95, "Fastest RQ"], ["B+-tree RQ", 82, "Balanced"], ["Hash-V RQ", 45, "Snap Sort"]], cfg: { preset: "rq_heavy", M: 64, lp: 1, alloc: "static", b: ["InSkip-L", "B+-tree", "Hash-V", "V-Qsort"] } },
           { id: 5, title: "Use Hash-V when RAM is sufficient for PQ + short Prefixed-RQs (21.8% OH)", bars: [["Hash-V", 92, "21.8% OH"], ["Hash-LL", 86, "24.1% OH"], ["InSkip-L", 60, "0.5× PQ"]], cfg: { preset: "pq_heavy", M: 64, lp: 1, alloc: "static", b: ["InSkip-L", "Hash-V", "Hash-LL", "Hash-SL"] } },
-          { id: 6, title: "Avoid V-Qsort when PQs or RQs occur (5.29 ms sorting bottleneck; up to 705&times; slower at 128 MB)", bars: [["V-Sorted", 6, "5 µs"], ["V-Qscan", 18, "54 µs"], ["V-Qsort", 100, "5.29 ms"]], cfg: { preset: "mixed_p3", M: 128, lp: 0, alloc: "static", b: ["V-Qsort", "V-Qscan", "InSkip-L", "Adapt"] } },
-          { id: 7, title: "Set <span class=\"math\"><i>count</i> = <i>K</i><sup><i>vec</i></sup></span> (Static Allocation) to eliminate 1.2&times; <span class=\"math\"><i>p</i><sub>100</sub></span> resize latency spikes", bars: [["Static Vec", 60, "1.0× p100"], ["Dynamic Vec", 95, "1.2× p100"]], cfg: { preset: "write_heavy", M: 64, lp: 0, alloc: "dynamic", b: ["V-Qsort", "V-Qscan", "InSkip-L", "ART"] } },
+          { id: 6, title: "Avoid V-Qsort when PQs or RQs occur (sorting takes 529 ms per PQ; up to 705&times; slower at 128 MB)", bars: [["V-Sorted", 1, "0.5 ms"], ["V-Qscan", 2, "6.3 ms"], ["V-Qsort", 100, "530 ms"]], cfg: { preset: "mixed_p3", M: 128, lp: 0, alloc: "static", b: ["V-Qsort", "V-Qscan", "InSkip-L", "Adapt"] } },
+          { id: 7, title: "Set <span class=\"math\"><i>count</i> = <i>K</i><sup><i>vec</i></sup></span> (Static Allocation) to eliminate 1.2&times; <span class=\"math\"><i>p</i><sub>100</sub></span> resize latency spikes", bars: [["Static Vec", 60, "1.0× p100"], ["Dynamic Vec", 95, "1.2× p100"]], cfg: { preset: "write_only", M: 64, lp: 0, alloc: "static", b: ["V-Qsort", "V-Qscan", "InSkip-L", "ART"] } },
           { id: 8, title: "Set <code>low_pri=1</code> to eliminate Belly LSM debt (2.50 GB &rarr; 0.006 GB across L1–L3)", bars: [["low_pri=1", 4, "0.006 GB"], ["low_pri=0", 98, "2.50 GB"]], cfg: { preset: "setup7", M: 64, lp: 1, alloc: "static", b: ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"] } },
           { id: 9, title: "Larger <span class=\"math\"><i>M</i></span> cuts stalls (&minus;97%) &amp; node latency, trading off 13&times; larger compactions", bars: [["M=128 MB", 8, "−97% stalls"], ["M=2 MB", 96, "High stalls"]], cfg: { preset: "setup7", M: 128, lp: 1, alloc: "static", b: ["InSkip-L", "Hash-LL", "B+-tree", "ART"] } },
           { id: 10, title: "Under shifting workloads, Adapt switches dynamically per phase with 0 &mu;s switch stall", bars: [["Adapt", 98, "0 µs sw"], ["InSkip-L", 76, "Static"], ["V-Qsort", 34, "Sort Overhead"]], cfg: { preset: "setup7", M: 64, lp: 0, alloc: "static", b: ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"] } },
@@ -3371,8 +3574,12 @@
           clearScenarioActive();
           const c = TAKEAWAYS[idx].cfg;
           state.mode = "comparative";
-          document.getElementById("inPreset").value = c.preset;
-          document.getElementById("inM").value = c.M;
+          loadPreset(c.preset);
+          resetKnobs(c);
+          stopPlay();
+          state.progress = 100;
+          document.getElementById("globalProg").value = 100;
+          state.colProgress = [100, 100, 100, 100];
           setAllocMode(c.alloc);
           state.low_pri = c.lp;
           document.getElementById("btnLp0").classList.toggle("active", c.lp === 0);

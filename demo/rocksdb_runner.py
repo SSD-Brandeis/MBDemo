@@ -16,6 +16,9 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 
+# Entries loaded, untimed, when the first phase has no writes and would otherwise query an empty tree.
+PRELOAD_OPS = 1000
+
 DEFAULT_BIN_CANDIDATES = [
     os.environ.get("MTB_BIN", ""),
     "/home/cc/LSMMemoryProfiling/bin/working_version",
@@ -76,12 +79,13 @@ def generate_synthetic_workload(path: Path, phases: List[Dict[str, Any]], entry_
             pq = float(ph.get("pqs", 0.0))
             rq = float(ph.get("rqs", 0.0))
             s = max(1e-9, w + pq + rq)
-            w_cut = w / s
-            pq_cut = (w + pq) / s
+            w_cut = round(100 * w / s)
+            pq_cut = round(100 * (w + pq) / s)
 
             for i in range(ops):
-                frac = (i % 100) / 100.0
-                if frac < w_cut or not live_keys:
+                # 37 is coprime to 100: every 100 operations hold the exact mix, interleaved rather than in runs.
+                slot = (i * 37) % 100
+                if slot < w_cut or not live_keys:
                     if key_counter > 50 and (i % 5 == 0) and ph.get("allow_updates", False):
                         k = live_keys[(i * 37) % len(live_keys)]
                         f.write(f"U {k} {val_str}\n")
@@ -90,7 +94,7 @@ def generate_synthetic_workload(path: Path, phases: List[Dict[str, Any]], entry_
                         live_keys.append(k)
                         key_counter += 1
                         f.write(f"I {k} {val_str}\n")
-                elif frac < pq_cut:
+                elif slot < pq_cut:
                     k = live_keys[(i * 131 + 7) % len(live_keys)]
                     f.write(f"Q {k}\n")
                 else:
@@ -217,6 +221,9 @@ def run_live_rocksdb_comparison(
         }
 
     scaled_phases = [{**ph, "ops": min(int(ph.get("ops", 5000)), 60000)} for ph in phases[:7]]
+    preload = bool(scaled_phases) and float(scaled_phases[0].get("writes", 1.0)) <= 0
+    if preload:
+        scaled_phases.insert(0, {"name": "Load", "writes": 1.0, "pqs": 0.0, "rqs": 0.0, "ops": PRELOAD_OPS})
 
     results = []
     with tempfile.TemporaryDirectory(prefix="mtb_demo_") as tmpdir:
@@ -265,6 +272,8 @@ def run_live_rocksdb_comparison(
 
             wlog_info = parse_workload_log(run_dir / "workload.log")
             phase_stats = parse_stats_log(run_dir / "stats.log", boundaries, phase_names)
+            if preload:
+                phase_stats = phase_stats[1:]
             adapt_seq = parse_adapt_selections(run_dir / "db" / "LOG") if buf == "Adapt" else []
 
             results.append({
@@ -284,7 +293,8 @@ def run_live_rocksdb_comparison(
     return {
         "available": True,
         "binary": bin_path,
-        "total_ops": boundaries[-1] if boundaries else 0,
+        "total_ops": (boundaries[-1] if boundaries else 0) - (PRELOAD_OPS if preload else 0),
+        "preload_ops": PRELOAD_OPS if preload else 0,
         "results": results,
     }
 
