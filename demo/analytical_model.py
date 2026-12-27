@@ -161,7 +161,6 @@ def analyze_lsm_knobs(
     disable_wal: int = 1,
     buffer_mb: float = 64.0,
     size_ratio: int = 6,
-    hardware: str = "SSD",
 ) -> Dict[str, Any]:
     """Model level fullness and compaction debt for InSkip-L from Fig. 15A–E & §5.3."""
     if low_pri == 0 and disable_wal == 1:
@@ -185,13 +184,12 @@ def analyze_lsm_knobs(
         write_gain = 0.91
         rq_penalty = 0.00
 
-    hw_scale = {"HDD": 0.12, "SSD": 1.0, "NVMe": 2.45}.get(hardware, 1.0)
     size_ratio_penalty = 1.0 - 0.045 * max(0, size_ratio - 2)
     stall_reduction_pct = round(min(97.0, 97.0 * (math.log2(max(2.0, buffer_mb)) - 1.0) / 6.0), 1)
     compaction_tail_mult = round(1.0 + 12.0 * (buffer_mb - 2.0) / 126.0, 2)
 
-    base_ins_kops = 140.0 * hw_scale * write_gain * size_ratio_penalty
-    base_pq_kops = (1.6 if hardware == "SSD" else (0.19 if hardware == "HDD" else 14.5)) * (1.0 - 0.4 * rq_penalty)
+    base_ins_kops = 140.0 * write_gain * size_ratio_penalty
+    base_pq_kops = 1.6 * (1.0 - 0.4 * rq_penalty)
 
     return {
         "knobs": {
@@ -199,7 +197,6 @@ def analyze_lsm_knobs(
             "disable_wal": disable_wal,
             "buffer_mb": buffer_mb,
             "size_ratio": size_ratio,
-            "hardware": hardware,
         },
         "level_fullness": levels,
         "compaction_debt_gb": debt_gb,
@@ -277,6 +274,7 @@ def build_tectonic_spec(
     phases: List[Dict[str, Any]] | None = None,
     entry_bytes: int = 128,
     key_bytes: int = 16,
+    selectivity: float = 0.001,
 ) -> Dict[str, Any]:
     """Generate a Tectonic-compatible multi-phase workload JSON specification."""
     phases = phases or DEFAULT_SEVEN_PHASES
@@ -307,7 +305,7 @@ def build_tectonic_spec(
         if n_rq > 0:
             group["range_queries"] = {
                 "op_count": n_rq,
-                "selectivity": 0.001,
+                "selectivity": selectivity,
                 "selection": {"uniform": {"min": 0, "max": 1}},
             }
         groups.append(group)

@@ -101,7 +101,6 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 disable_wal=int(data.get("disable_wal", 1)),
                 buffer_mb=float(data.get("buffer_mb", 64)),
                 size_ratio=int(data.get("size_ratio", 6)),
-                hardware=str(data.get("hardware", "SSD")),
             )
             self._send_json(res)
         elif self.path == "/api/simulate/shifting":
@@ -116,6 +115,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
             res = build_tectonic_spec(
                 phases=data.get("phases"),
                 entry_bytes=int(data.get("entry_bytes", 128)),
+                selectivity=float(data.get("selectivity", 0.001)),
             )
             self._send_json(res)
         elif self.path == "/api/handbook/diagnose":
@@ -133,6 +133,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 size_ratio=int(data.get("size_ratio", 6)),
                 preallocation_entries=int(data.get("preallocation_entries", 0)),
                 common_prefix_len=int(data.get("common_prefix_len", 0)),
+                selectivity=float(data.get("selectivity", 0.001)),
             )
             self._send_json(res)
         elif self.path == "/api/run/knobs":

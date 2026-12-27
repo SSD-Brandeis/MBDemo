@@ -63,7 +63,7 @@ BUFFER_FACTORY_IDS: Dict[str, int] = {
 }
 
 
-def generate_synthetic_workload(path: Path, phases: List[Dict[str, Any]], entry_bytes: int = 128) -> List[int]:
+def generate_synthetic_workload(path: Path, phases: List[Dict[str, Any]], entry_bytes: int = 128, selectivity: float = 0.001) -> List[int]:
     """Generate a compact KVBench/Tectonic-compatible workload.txt for interactive live demo runs."""
     val_len = max(8, entry_bytes - 16)
     val_str = "v" * val_len
@@ -99,7 +99,7 @@ def generate_synthetic_workload(path: Path, phases: List[Dict[str, Any]], entry_
                     f.write(f"Q {k}\n")
                 else:
                     k_start = live_keys[(i * 73) % len(live_keys)]
-                    f.write(f"SC {k_start} 16\n")
+                    f.write(f"SC {k_start} {max(1, round(selectivity * len(live_keys)))}\n")
                 total_ops += 1
             boundaries.append(total_ops)
     return boundaries
@@ -211,6 +211,7 @@ def run_live_rocksdb_comparison(
     size_ratio: int = 6,
     preallocation_entries: int = 0,
     common_prefix_len: int = 0,
+    selectivity: float = 0.001,
 ) -> Dict[str, Any]:
     """Execute compiled `working_version` across requested buffers in isolated temp dirs."""
     bin_path = find_working_version_bin()
@@ -229,7 +230,7 @@ def run_live_rocksdb_comparison(
     with tempfile.TemporaryDirectory(prefix="mtb_demo_") as tmpdir:
         tmp = Path(tmpdir)
         workload_path = tmp / "workload.txt"
-        boundaries = generate_synthetic_workload(workload_path, scaled_phases, entry_bytes=entry_bytes)
+        boundaries = generate_synthetic_workload(workload_path, scaled_phases, entry_bytes=entry_bytes, selectivity=selectivity)
         phase_names = [ph.get("name", f"P{i+1}") for i, ph in enumerate(scaled_phases)]
         boundaries_arg = ",".join(str(b) for b in boundaries[:-1])
         names_arg = ",".join(p.replace(",", " ") for p in phase_names)
