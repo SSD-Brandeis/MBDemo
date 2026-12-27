@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+mtb_demo_*/
+*.md
+!README.md
+*.pdf
+
+# Private material: never push
+paper/
+reference-demo-paper/
+CLAUDE.md
+.claude/
+MindTheBuffer.pdf
+*_GUIDE.md
+.DS_Store
