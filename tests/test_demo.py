@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import threading
@@ -14,12 +15,12 @@ from pathlib import Path
 DEMO_DIR = Path(__file__).resolve().parent.parent / "demo"
 sys.path.insert(0, str(DEMO_DIR))
 
+import build_results  # noqa: E402
 from analytical_model import (  # noqa: E402
     DEFAULT_SEVEN_PHASES,
     adapt_select_buffer,
     build_tectonic_spec,
     compute_buffer_capacities,
-    diagnose_handbook,
 )
 from rocksdb_runner import (  # noqa: E402
     find_working_version_bin,
@@ -77,19 +78,22 @@ class AnalyticalModelTests(unittest.TestCase):
         self.assertEqual([ops.count(o) for o in ("I", "Q", "SC")], [285, 5, 210])
         self.assertLess(max(len(run) for run in "".join("w" if o == "I" else " " for o in ops).split()), 10)
 
-    def test_handbook_flags_anti_patterns(self) -> None:
-        diag = diagnose_handbook({
-            "buffer": "V-Qsort",
-            "buffer_mb": 64,
-            "write_pct": 70,
-            "pq_pct": 20,
-            "rq_pct": 10,
-            "allocation": "dynamic",
-            "shifting": True,
-        })
-        self.assertEqual(diag["recommended_buffer"], "Adapt")
-        self.assertGreaterEqual(len(diag["findings"]), 3)
-        self.assertEqual(len(diag["handbook_rules"]), 10)
+
+class ShownNumbersTests(unittest.TestCase):
+    """The page may show only computed numbers and numbers from the result files of finished runs."""
+
+    def test_saved_results_come_from_the_result_files(self) -> None:
+        self.assertEqual(build_results.RESULTS_JS.read_text(encoding="utf-8"), build_results.build())
+
+    def test_page_has_no_typed_in_measurements(self) -> None:
+        page = (build_results.DEMO_DIR / "static" / "index.html").read_text(encoding="utf-8")
+        num = r"-?\d+(?:\.\d+)?"
+        # A data series: a list of numbers that is not an axis or a progress value.
+        series = re.findall(rf"(?:vals|data|values)\"?\s*:\s*\[\s*{num}\s*,[^\]]*\]|\"[^\"\n]+\"\s*:\s*\[\s*{num}\s*(?:,\s*{num}\s*)+\]", page)
+        self.assertEqual(series, [])
+        # A figure with the unit of a measurement, such as "530 ms" or "2.3&times; faster".
+        figures = re.findall(rf"{num}\s*(?:[KM]ops|&mu;s|\u00b5s|ms\b|(?:&times;|\u00d7|x|%) (?:faster|slower|more|fewer|less)).{{0,40}}", page)
+        self.assertEqual(figures, [])
 
 
 class LiveRocksDBAndServerTests(unittest.TestCase):

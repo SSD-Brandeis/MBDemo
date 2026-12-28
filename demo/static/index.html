@@ -686,14 +686,6 @@
       border-top: 1px solid var(--line);
     }
 
-    .view-pane {
-      display: none;
-    }
-
-    .view-pane.open {
-      display: block;
-    }
-
     .plots-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1238,28 +1230,6 @@
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
 
-    table.comp-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    table.comp-table th,
-    table.comp-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #dfe6f0;
-      text-align: center;
-    }
-
-    table.comp-table th:first-child,
-    table.comp-table td:first-child {
-      text-align: left;
-      font-weight: 700;
-      color: var(--text);
-      background: #ffffff;
-      white-space: nowrap;
-    }
-
     #statsTable th:first-child,
     #statsTable td:first-child {
       min-width: 200px;
@@ -1384,43 +1354,6 @@
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
     }
 
-    .exp-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .exp-btn {
-      padding: 6px 12px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .exp-btn.active {
-      background: var(--ui-soft);
-      color: var(--ui-strong);
-      border-color: var(--ui);
-    }
-
-    .exp-pane {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-    }
-
-    .exp-pane.active {
-      display: block;
-    }
-
     .grid-2 {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1452,55 +1385,6 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-    }
-
-    .takeaways-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    @media (max-width: 860px) {
-      .takeaways-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .takeaway-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-      transition: box-shadow 0.15s, border-color 0.15s;
-    }
-
-    .takeaway-card:hover {
-      border-color: var(--ui);
-      box-shadow: 0 4px 12px rgba(46, 134, 193, 0.12);
-    }
-
-    .takeaway-thumb {
-      border: 3px solid #dfe6f0;
-      border-radius: 8px;
-      padding: 6px;
-      background: #ffffff;
-    }
-
-    .takeaway-caption {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.9rem;
-    }
-
-    .bulb {
-      font-size: 1.15rem;
-      line-height: 1;
     }
 
     pre.codebox {
@@ -1974,8 +1858,8 @@
               <span>Measured on RocksDB</span>
               <span id="liveBtnGroup" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <select id="liveRunProfile" autocomplete="off" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.94rem;font-weight:600;color:var(--text);background:#fff;">
-                  <option value="quick" selected>1. Quick Run (64 KB, ~2s)</option>
-                  <option value="full">2. Full Run (256 KB, ~10s)</option>
+                  <option value="quick" selected>1. Quick Run (64 KB)</option>
+                  <option value="full">2. Full Run (256 KB)</option>
                 </select>
                 <button class="btn btn-teal" id="btnRunLiveCols" type="button">Run 4 Columns</button>
                 <button class="btn btn-outline" id="btnRunKnobsLive" type="button">Run lp=0 vs 1</button>
@@ -2024,39 +1908,14 @@
 
           <!-- Calm View Switcher below Results -->
           <div class="res-views">
-            <div class="seg" role="group" aria-label="Result view">
-              <button type="button" class="res-vbtn" data-view="view-core3" aria-pressed="true" onclick="switchResView('view-core3')">Analytical plots</button>
-              <button type="button" class="res-vbtn" data-view="view-guide" aria-pressed="false" onclick="switchResView('view-guide')">Guidelines</button>
-              <button type="button" class="res-vbtn" data-view="view-bench" aria-pressed="false" onclick="switchResView('view-bench')">Paper results</button>
-            </div>
+            <h3 style="margin:0;font-size:1.05rem;">Analytical plots</h3>
             <div class="legend-bar" id="plotsLegend" style="margin-bottom:0;border:1px solid var(--border);padding:5px 10px;"></div>
           </div>
 
-          <div id="view-core3" class="view-pane open">
+          <div>
             <div class="plots-grid-3" id="plotsGridCore3"></div>
           </div>
 
-          <div id="view-bench" class="view-pane">
-            <div class="exp-tabs" id="expTabNav">
-              <button class="exp-btn active" data-exp="e-fig6">Memory Footprint &amp; Overhead</button>
-              <button class="exp-btn" data-exp="e-s1s3">Access Trade-offs &amp; Tails</button>
-              <button class="exp-btn" data-exp="e-s4">Prefix-Hash Tuning (H, X)</button>
-              <button class="exp-btn" data-exp="e-t234">Complexity, Updates &amp; YCSB</button>
-              <button class="exp-btn" data-exp="e-s68">Concurrency, Scale &amp; Hardware</button>
-              <button class="exp-btn" data-exp="e-s7">7-Phase Shifting &amp; Adapt</button>
-            </div>
-            <div id="e-fig6" class="exp-pane active"></div>
-            <div id="e-s1s3" class="exp-pane"></div>
-            <div id="e-s4" class="exp-pane"></div>
-            <div id="e-t234" class="exp-pane"></div>
-            <div id="e-s68" class="exp-pane"></div>
-            <div id="e-s7" class="exp-pane"></div>
-          </div>
-
-          <div id="view-guide" class="view-pane">
-              <p style="margin:0 0 10px;font-size:0.96rem;color:var(--muted);">Numbers on these cards are measured results from Mind the Buffer. Load a card to see its analytical plots.</p>
-            <div class="takeaways-grid" id="takeawaysGrid"></div>
-          </div>
           </div><!-- /#analyticalResultsWrap -->
           </div><!-- /#resContentWrap -->
         </div>
@@ -2066,7 +1925,7 @@
 
   <script src="results.js"></script>
   <script>
-    /* One fixed color per buffer, used everywhere (columns, plots, legends, paper figures, takeaways).
+    /* One fixed color per buffer, used everywhere (columns, plots, legends).
        Reserved elsewhere: green/amber/red = status only; steel blue = navigation; teal = Run actions. */
     const BUF_COLORS = {
       "InSkip-L": "#7E57C2", "Skip-L": "#B39DDB",
@@ -2096,84 +1955,15 @@
     ];
     const BUF_BY_ID = Object.fromEntries(BUFFER_LIST.map(b => [b.id, b]));
 
-    // Measured metadata overhead curves across buffer sizes and entry sizes
-    const MEASURED_OH_VS_M = {
-      labels: ["64K", "256K", "1M", "4M", "16M", "64M", "256M", "1G"],
-      "V-Qsort": [13.9, 14.7, 14.6, 14.4, 14.4, 14.4, 14.4, 14.4],
-      "B+-tree": [16.9, 17.4, 17.6, 17.6, 17.6, 17.6, 17.6, 17.6],
-      "InSkip-L": [21.4, 22.9, 22.2, 22.0, 22.0, 22.0, 22.0, 22.0],
-      "Hash-LL": [99.8, 100.0, 81.9, 37.0, 27.2, 24.1, 22.5, 22.2],
-      "Skip-L": [25.1, 26.7, 26.1, 25.9, 25.9, 25.9, 25.9, 25.9],
-      "ART": [30.9, 30.8, 29.5, 25.6, 27.5, 28.1, 25.3, 27.5],
-      "Hash-V": [99.8, 100.0, 85.3, 48.2, 34.4, 21.8, 16.3, 14.9],
-      "Hash-SL": [99.8, 100.0, 89.8, 63.4, 52.6, 36.1, 24.5, 21.5],
-    };
-    const MEASURED_OH_VS_E = {
-      labels: ["8B", "16B", "32B", "64B", "128B", "256B", "512B", "1K", "2K"],
-      "V-Qsort": [74.1, 53.1, 36.4, 22.5, 14.4, 9.1, 13.8, 3.0, 1.5],
-      "B+-tree": [78.6, 60.6, 43.6, 28.4, 17.6, 10.6, 13.1, 20.3, 20.3],
-      "Hash-V": [75.1, 55.4, 39.4, 26.2, 18.1, 13.8, 15.7, 6.4, 4.1],
-      "InSkip-L": [80.6, 67.6, 51.2, 34.8, 22.0, 12.7, 12.7, 2.7, 1.4],
-      "Hash-LL": [85.1, 67.5, 51.1, 35.5, 23.1, 14.5, 13.2, 4.7, 2.7],
-      "Skip-L": [85.7, 73.0, 57.6, 40.7, 25.9, 18.9, 12.7, 5.2, 2.7],
-      "ART": [82.9, 68.0, 54.1, 40.0, 27.5, 18.0, 16.7, 22.1, 20.8],
-      "Hash-SL": [83.1, 69.1, 54.1, 39.5, 28.5, 22.5, 19.2, 10.9, 7.0],
-    };
-    const UPDATE_WORKLOAD_METRICS = [
-      { buf: "V-Qsort", dm: [95, 96, 92, 91, 87], fc: [4803, 4803, 4803, 4803, 4803], cc: [4704, 4845, 4236, 4210, 3764] },
-      { buf: "V-Qscan", dm: [95, 94, 93, 90, 87], fc: [4803, 4803, 4803, 4803, 4803], cc: [4676, 4444, 4386, 4021, 3599] },
-      { buf: "InSkip-L", dm: [115, 112, 110, 109, 106], fc: [6266, 6266, 6266, 6266, 6266], cc: [5151, 4898, 4632, 4518, 4052] },
-      { buf: "Skip-L", dm: [140, 140, 138, 136, 139], fc: [15074, 15074, 15074, 15074, 15074], cc: [5950, 5752, 5468, 5142, 4957] },
-      { buf: "Hash-LL", dm: [200, 197, 193, 189, 185], fc: [26230, 26232, 26230, 26232, 26231], cc: [6865, 6726, 6368, 6085, 5826] },
-      { buf: "Hash-SL", dm: [221, 220, 216, 215, 211], fc: [77173, 77172, 77170, 77169, 77169], cc: [11432, 11204, 11011, 10900, 10558] },
-      { buf: "Hash-V", dm: [208, 207, 205, 199, 194], fc: [42805, 42804, 42803, 42803, 42803], cc: [8635, 8176, 7965, 7829, 7230] },
-      { buf: "B+-tree", dm: [93, 103, 101, 99, 97], fc: [4923, 5407, 5407, 5407, 5407], cc: [4342, 4802, 4593, 4347, 4183] },
-      { buf: "ART", dm: [116, 127, 124, 123, 119], fc: [6744, 7407, 7407, 7408, 7408], cc: [4736, 5295, 4891, 4681, 4244] },
-    ];
-    const YCSB_TABLE4 = [
-      ["V-Qsort", [3.13, 1.69, 7.60, 4.75, 1.36, 0.26]],
-      ["V-Qscan", [22.90, 13.89, 8.10, 7.24, 1.35, 0.19]],
-      ["InSkip-L", [26.19, 16.28, 8.13, 7.67, 1.60, 0.25]],
-      ["Skip-L", [26.50, 16.59, 8.25, 7.68, 1.56, 0.29]],
-      ["Hash-LL", [21.71, 13.93, 7.64, 7.42, 0.64, 0.84]],
-      ["Hash-SL", [23.16, 14.60, 7.56, 7.50, 1.31, 0.89]],
-      ["Hash-V", [23.73, 14.70, 7.44, 7.46, 0.64, 0.50]],
-      ["B+-tree", [21.62, 12.50, 5.98, 5.84, 0.14, 0.29]],
-      ["ART", [20.10, 11.59, 6.00, 5.68, 0.14, 0.30]],
-    ];
-    const TABLE2_COMPLEXITY = [
-      ["V-Qsort", false, "<i>O</i>(1)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup> log <i>K</i><sup><i>vec</i></sup>)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup> log <i>K</i><sup><i>vec</i></sup>)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup> log <i>K</i><sup><i>vec</i></sup>)"],
-      ["V-Qscan", true, "<i>O</i>(1)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup>)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup> log <i>K</i><sup><i>vec</i></sup>)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup> log <i>K</i><sup><i>vec</i></sup>)"],
-      ["V-Sorted", true, "<i>O</i>(<i>K</i><sup><i>vec</i></sup>)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup>)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup>)", "<i>O</i>(<i>K</i><sup><i>vec</i></sup>)"],
-      ["Link-L", true, "<i>O</i>(<i>K</i><sup><i>link</i></sup>)", "<i>O</i>(<i>K</i><sup><i>link</i></sup>)", "<i>O</i>(<i>K</i><sup><i>link</i></sup>)", "<i>O</i>(<i>K</i><sup><i>link</i></sup>)"],
-      ["Skip-L", true, "<i>O</i>(log <i>K</i><sup><i>skip</i></sup>)", "<i>O</i>(log <i>K</i><sup><i>skip</i></sup>)", "<i>O</i>(log <i>K</i><sup><i>skip</i></sup>)", "<i>O</i>(log <i>K</i><sup><i>skip</i></sup>)"],
-      ["InSkip-L", false, "<i>O</i>(log<sub><i>b</i></sub> &delta;)", "<i>O</i>(log<sub><i>b</i></sub> &delta;)", "<i>O</i>(log<sub><i>b</i></sub> &delta;)", "<i>O</i>(log<sub><i>b</i></sub> &delta;)"],
-      ["Hash-SL", false, "<i>O</i>(log &kappa;)", "<i>O</i>(log &kappa;)", "<i>O</i>(log &kappa;)", "<i>O</i>(<i>K</i><sup><i>hskip</i></sup>)"],
-      ["Hash-LL", false, "<i>O</i>(&kappa;)", "<i>O</i>(&kappa;)", "<i>O</i>(&kappa;)", "<i>O</i>(<i>K</i><sup><i>hlink</i></sup>)"],
-      ["Hash-V", true, "<i>O</i>(&kappa;)", "<i>O</i>(log &kappa;)", "<i>O</i>(log &kappa;)", "<i>O</i>(<i>K</i><sup><i>hvec</i></sup>)"],
-      ["B+-tree", true, "<i>O</i>(log <i>K</i><sup><i>tr</i></sup>)", "<i>O</i>(log <i>K</i><sup><i>tr</i></sup>)", "<i>O</i>(log <i>K</i><sup><i>tr</i></sup> + <i>K</i><sup><i>tr</i></sup> &middot; <i>s</i>)", "<i>O</i>(log <i>K</i><sup><i>tr</i></sup> + <i>K</i><sup><i>tr</i></sup> &middot; <i>s</i>)"],
-      ["ART", true, "<i>O</i>(<i>k</i>)", "<i>O</i>(<i>k</i>)", "<i>O</i>(<i>k</i> + <i>K</i><sup><i>art</i></sup> &middot; <i>s</i>)", "<i>O</i>(<i>k</i> + <i>K</i><sup><i>art</i></sup> &middot; <i>s</i>)"],
-    ];
     const PHASES_7 = [
-      { id: "P1", name: "Load data", w: 1.00, pq: 0.00, rq: 0.00, aP99: 1074.45, sP99: 1080.31 },
-      { id: "P2", name: "Point queries", w: 0.01, pq: 0.99, rq: 0.00, aP99: 1572.37, sP99: 5305.18 },
-      { id: "P3", name: "Updates", w: 0.98, pq: 0.02, rq: 0.00, aP99: 1386.93, sP99: 570.12 },
-      { id: "P4", name: "Point queries", w: 0.01, pq: 0.99, rq: 0.00, aP99: 544.79, sP99: 257.89 },
-      { id: "P5", name: "Inserts, deletes", w: 1.00, pq: 0.00, rq: 0.00, aP99: 8.08, sP99: 11.82 },
-      { id: "P6", name: "Range queries", w: 0.01, pq: 0.00, rq: 0.99, aP99: 13282.87, sP99: 11863.14 },
-      { id: "P7", name: "Inserts", w: 1.00, pq: 0.00, rq: 0.00, aP99: 1156.09, sP99: 552.55 },
+      { id: "P1", name: "Load data", w: 1.00, pq: 0.00, rq: 0.00 },
+      { id: "P2", name: "Point queries", w: 0.01, pq: 0.99, rq: 0.00 },
+      { id: "P3", name: "Updates", w: 0.98, pq: 0.02, rq: 0.00 },
+      { id: "P4", name: "Point queries", w: 0.01, pq: 0.99, rq: 0.00 },
+      { id: "P5", name: "Inserts, deletes", w: 1.00, pq: 0.00, rq: 0.00 },
+      { id: "P6", name: "Range queries", w: 0.01, pq: 0.00, rq: 0.99 },
+      { id: "P7", name: "Inserts", w: 1.00, pq: 0.00, rq: 0.00 },
     ];
-    const REAL_43K = [
-      { buf: "Adapt", fid: 10, fl: 27, p1: "370.9k / 5.8", p2: "9.2k / 245", p3: "143.4k / 124", p4: "8.7k / 239", p5: "313.1k / 4.7", p6: "1.2k / 2139", p7: "299.7k / 6.3" },
-      { buf: "InSkip-L", fid: 1, fl: 27, p1: "269.5k / 6.5", p2: "9.7k / 210", p3: "131.6k / 121", p4: "8.9k / 232", p5: "254.9k / 6.6", p6: "1.2k / 2207", p7: "277.7k / 4.8" },
-      { buf: "V-Qscan", fid: 5, fl: 26, p1: "327.8k / 5.4", p2: "9.3k / 241", p3: "123.2k / 149", p4: "8.9k / 224", p5: "286.3k / 3.3", p6: "1.4k / 2159", p7: "304.3k / 4.2" },
-      { buf: "V-Qsort", fid: 2, fl: 26, p1: "341.4k / 5.4", p2: "9.2k / 239", p3: "72.2k / 239", p4: "9.0k / 215", p5: "276.0k / 4.3", p6: "1.2k / 2572", p7: "301.1k / 3.9" },
-      { buf: "Hash-LL", fid: 4, fl: 29, p1: "324.2k / 5.9", p2: "9.5k / 233", p3: "139.3k / 124", p4: "8.6k / 242", p5: "303.8k / 4.9", p6: "1.0k / 2441", p7: "290.7k / 5.7" },
-      { buf: "Hash-V", fid: 9, fl: 26, p1: "339.6k / 5.6", p2: "9.7k / 236", p3: "151.6k / 122", p4: "8.7k / 253", p5: "360.4k / 5.3", p6: "1.4k / 2441", p7: "319.7k / 4.7" },
-      { buf: "B+-tree", fid: 12, fl: 26, p1: "256.6k / 7.1", p2: "9.5k / 237", p3: "125.5k / 124", p4: "8.8k / 223", p5: "261.8k / 6.1", p6: "1.4k / 2406", p7: "248.5k / 7.9" },
-      { buf: "ART", fid: 11, fl: 31, p1: "314.2k / 6.9", p2: "9.4k / 220", p3: "144.9k / 132", p4: "7.1k / 728", p5: "309.6k / 3.7", p6: "2.1k / 1946", p7: "312.6k / 4.0" },
-    ];
-
     /* Workload composition. Each phase holds whole percentages (w + pq + rq = 100) and a relative length:
        the 7-phase workload loads 8M entries in P1 and runs 1M operations in each later phase; all other phases are equal.
        upd marks a phase whose writes include updates in the RocksDB run. */
@@ -2198,7 +1988,6 @@
       backendLive: false,
       hasEvaluated: false,
       activeStep: "work",
-      resView: "view-core3",
       low_pri: 1,
       progress: 100,
       colProgress: [100, 100, 100, 100],
@@ -2294,13 +2083,6 @@
       }
     };
 
-    window.switchResView = viewId => {
-      state.resView = viewId;
-      document.querySelectorAll(".res-vbtn").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === viewId ? "true" : "false"));
-      document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("open", p.id === viewId));
-      const leg = document.getElementById("plotsLegend");
-      if (leg) leg.style.display = viewId === "view-core3" ? "grid" : "none";
-    };
 
     window.toggleCtrlExtra = (groupId, btn) => {
       const el = document.getElementById("extra-" + groupId);
@@ -3083,7 +2865,6 @@
           renderAll();
           renderTour();
           if (openRes && state.runMode === "sim") {
-            if (state.resView === "view-bench" || state.resView === "view-guide") switchResView("view-core3");
             openStep("res");
           } else if (openRes && state.runMode === "real") {
             openStep(state.activeStep === "res" ? "res" : "tune");
@@ -3232,153 +3013,6 @@
             return `<text x="4" y="${y + 12}" font-size="10" font-weight="700" fill="#2f3b48">${lbl}</text><rect x="132" y="${y + 2}" width="148" height="12" rx="3" fill="#eef3fa"/><rect x="132" y="${y + 2}" width="${bw.toFixed(1)}" height="12" rx="3" fill="${col}"/><text x="411" y="${y + 12}" font-size="9.4" font-family="monospace" font-weight="700" fill="#2f3b48" text-anchor="end">${unit}</text>`;
           }).join("");
           return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${rows}</svg>`;
-        }
-
-        function renderBenchmarkSuite() {
-          document.querySelectorAll(".exp-btn").forEach(btn => btn.addEventListener("click", () => {
-            document.querySelectorAll(".exp-btn").forEach(b => b.classList.remove("active"));
-            document.querySelectorAll(".exp-pane").forEach(p => p.classList.remove("active"));
-            btn.classList.add("active"); document.getElementById(btn.dataset.exp).classList.add("active");
-          }));
-
-          const cMap = BUF_COLORS;
-          const mkLeg = keys => `<div style="display:flex;flex-wrap:wrap;gap:10px;padding:8px 12px;background:#fff;border:1px solid var(--border);border-radius:7px;margin-bottom:12px;font-size:0.96rem;font-weight:700;">${keys.map(k => `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:18px;height:4px;border-radius:2px;background:${cMap[k]};display:inline-block;"></span>${k}</span>`).join("")}</div>`;
-
-          const s6a = Object.keys(MEASURED_OH_VS_M).filter(k => k !== "labels").map(k => ({ name: k, color: cMap[k], vals: MEASURED_OH_VS_M[k] }));
-          const s6b = Object.keys(MEASURED_OH_VS_E).filter(k => k !== "labels").map(k => ({ name: k, color: cMap[k], vals: MEASURED_OH_VS_E[k] }));
-          document.getElementById("e-fig6").innerHTML = `
-    ${mkLeg(Object.keys(MEASURED_OH_VS_M).filter(k => k !== "labels"))}
-    <div class="grid-2">
-      <div style="min-width:0;">${drawChartFrame("Metadata Overhead vs. Buffer Size (E = 128 B)", MEASURED_OH_VS_M.labels, s6a, "%", false, 100, null, "buffer size (M)", "metadata overhead (%)")}</div>
-      <div style="min-width:0;">${drawChartFrame("Metadata Overhead vs. Entry Size (M = 128 MB)", MEASURED_OH_VS_E.labels, s6b, "%", false, 100, null, "entry size (B)", "metadata overhead (%)")}</div>
-      <p style="grid-column:1 / -1;font-size:0.96rem;color:var(--muted);margin:0;">Measured RocksDB overhead across 8 buffers: vector variants stay near 14.4%, hash-hybrids saturate small buffers (&le;256 KB), and RocksDB Arena/node alignment keeps <code>B+-tree</code>/<code>ART</code> around 20.3–22.1% at 1–2 KB entries.</p>
-    </div>`;
-
-          document.getElementById("e-s1s3").innerHTML = `
-    <div class="grid-2">
-      <div class="white-card">
-        <h3>Disk-Resident W / PQ / RQ &amp; Tail Latency</h3>
-        ${mkLeg(["V-Qsort", "V-Qscan", "Skip-L", "B+-tree", "Hash-SL"])}
-        ${drawChartFrame("Relative Throughput vs. Skip-L", ["Write", "PQ", "RQ"], [
-          { name: "V-Qsort", color: cMap["V-Qsort"], vals: [1.47, 0.18, 0.65] },
-          { name: "V-Qscan", color: cMap["V-Qscan"], vals: [1.37, 0.61, 0.68] },
-          { name: "InSkip-L / Skip-L", color: cMap["Skip-L"], vals: [1.00, 1.00, 1.00] },
-          { name: "B+-tree", color: cMap["B+-tree"], vals: [1.29, 1.08, 0.97] },
-          { name: "Hash-SL", color: cMap["Hash-SL"], vals: [0.51, 1.02, 1.17] },
-        ], "&times;", false, null, null, "operation type", "rel. throughput (&times;)")}
-        <p style="font-size:0.96rem;color:var(--muted);margin:6px 0 0;"><code>Hash-SL</code> triggers <b>16&times;</b> more flushes and <b>2&times;</b> data movement vs. <code>V-Qsort</code>; <code>V-Sorted</code> incurs highest insert tail (~10 &mu;s).</p>
-      </div>
-      <div class="white-card">
-        <h3>128 MB In-Memory Throughput &amp; PQ Bottleneck</h3>
-        ${drawMiniHBarSvg([
-          ["V-Qsort PQ (99% sort)", 530, "530 ms", cMap["V-Qsort"]],
-          ["V-Qscan PQ (linear scan)", 6.3, "6.3 ms (up to 88× faster)", cMap["V-Qscan"]],
-          ["V-Sorted PQ (copy + binary)", 0.5, "0.5 ms (up to 500× faster)", cMap["V-Sorted"]],
-        ], 530)}
-        <div style="display:grid;gap:6px;font-size:0.98rem;margin-top:8px;">
-          <div><strong>Allocation &amp; Snapshot Reuse:</strong> Dynamic resize triggers <b>1.2&times; <span class="math"><i>p</i><sub>100</sub></span> write spikes</b>; stateful vector reuses sorted PQ snapshots for <b>5&times; faster consecutive PQs</b>.</div>
-          <div><strong>Sequential vs. Mixed (128 MB):</strong> <code>V-Qsort/V-Qscan</code> lead writes (<b>2.3&times;</b> over <code>InSkip-L</code>); hash-hybrids lead PQs (<b>2&times;</b>); <code>ART</code> beats <code>Skip-L</code> by <b>&gt;30%</b>; <code>InSkip-L</code> leads RQs (<b>1.3&times;</b> over hash).</div>
-          <div><strong>RQ Selectivity (<span class="math">0.1 &rarr; 10<sup>&minus;6</sup></span>):</strong> <code>InSkip-L</code> beats hash-hybrids by <b>25%–80%</b> and <code>V-Sorted</code> by <b>45%</b> at small selectivity.</div>
-        </div>
-      </div>
-    </div>`;
-
-          document.getElementById("e-s4").innerHTML = `
-    ${mkLeg(["B+-tree", "ART", "InSkip-L", "Hash-LL", "Hash-V", "Hash-SL"])}
-    <div class="grid-2">
-      <div style="min-width:0;">${drawChartFrame("Mean Usable Capacity vs. Buckets <span class=\"math\"><i>H</i> (<i>X</i>=6)</span>", ["1k", "200k", "400k", "600k", "800k", "1M"], [
-        { name: "B+-tree", color: cMap["B+-tree"], vals: [83, 83, 83, 83, 83, 83] },
-        { name: "ART", color: cMap["ART"], vals: [73, 73, 73, 73, 73, 73] },
-        { name: "InSkip-L", color: cMap["InSkip-L"], vals: [78, 78, 78, 78, 78, 78] },
-        { name: "Hash-LL", color: cMap["Hash-LL"], vals: [78, 76, 74, 73, 73, 72] },
-        { name: "Hash-V", color: cMap["Hash-V"], vals: [86, 77, 72, 68, 66, 64] },
-        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [79, 63, 55, 50, 48, 46] },
-      ], "%", false, 100, null, "bucket count (H)", "mean capacity (%)")}</div>
-      <div style="min-width:0;">${drawChartFrame("Insert Throughput vs. Prefix Length <span class=\"math\"><i>X</i> (<i>H</i>=100k)</span>", ["1", "2", "3", "4", "5", "6", "7", "8"], [
-        { name: "Hash-V", color: cMap["Hash-V"], vals: [0.42, 0.71, 0.86, 0.85, 0.86, 0.85, 0.85, 0.85] },
-        { name: "Hash-LL", color: cMap["Hash-LL"], vals: [0.01, 0.23, 0.83, 0.84, 0.90, 0.88, 0.87, 0.89] },
-        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [0.33, 0.53, 0.75, 0.74, 0.76, 0.68, 0.75, 0.77] },
-      ], " Mops/s", false, null, null, "prefix length (X)", "insert throughput (Mops/s)")}</div>
-      <p style="grid-column:1 / -1;font-size:0.86rem;color:var(--muted);margin:0;">At <b><span class="math"><i>H</i> = 1M</span></b> buckets, <code>Hash-SL</code> loses <b>42%</b> mean capacity (vs. &minus;25% <code>Hash-V</code>, &minus;7% <code>Hash-LL</code>). Increasing <b><span class="math"><i>X</i></span></b> doubles throughput until saturation at <b><span class="math"><i>X</i> = 3</span></b> (<span class="math">62<sup>3</sup> = 238k &gt; <i>H</i></span>); <code>total_seek_order</code> gives <b>2&times;</b> faster short-RQs than <code>InSkip-L</code> when common prefix &ge; <span class="math"><i>X</i></span>.</p>
-    </div>`;
-
-          const colMax4 = [0, 1, 2, 3, 4, 5].map(c => Math.max(...YCSB_TABLE4.map(r => r[1][c])));
-          const ycsbMap = Object.fromEntries(YCSB_TABLE4);
-          document.getElementById("e-t234").innerHTML = `
-    ${mkLeg(["V-Qsort", "V-Qscan", "InSkip-L", "Skip-L", "Hash-SL", "B+-tree"])}
-    <div style="margin-bottom:12px;">${drawChartFrame("YCSB A–F Throughput Comparison", ["YCSB-A", "YCSB-B", "YCSB-C", "YCSB-D", "YCSB-E", "YCSB-F"], [
-      "V-Qsort", "V-Qscan", "InSkip-L", "Skip-L", "Hash-SL", "B+-tree"
-    ].map(b => ({ name: b, color: cMap[b], vals: ycsbMap[b] })), " Kops/s", false, null, null, "YCSB workload", "throughput (Kops/s)", { W: 760, H: 220 })}</div>
-    <div class="grid-2">
-      <div class="white-card">
-        <h3>YCSB A–F Throughput (Kops/s)</h3>
-        <table class="comp-table">
-          <thead><tr><th>Buffer</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
-          <tbody>${YCSB_TABLE4.map(([b, vs]) => `<tr><td>${b}</td>${vs.map((v, c) => `<td class="${v === colMax4[c] ? 'cell-best' : ''}">${v.toFixed(2)}</td>`).join("")}</tr>`).join("")}</tbody>
-        </table>
-      </div>
-      <div class="white-card">
-        <h3>Update-Intensive Workloads (10%&ndash;50% Updates)</h3>
-        <table class="comp-table">
-          <thead><tr><th>Buffer</th><th>DM (GB, 10&rarr;50%)</th><th>Flushes (10/50%)</th><th>Compactions (10/50%)</th></tr></thead>
-          <tbody>${UPDATE_WORKLOAD_METRICS.map(r => `<tr><td>${r.buf}</td><td>${r.dm.join(" / ")}</td><td>${r.fc[0].toLocaleString()} / ${r.fc[4].toLocaleString()}</td><td>${r.cc[0].toLocaleString()} / ${r.cc[4].toLocaleString()}</td></tr>`).join("")}</tbody>
-        </table>
-      </div>
-    </div>
-    <div class="white-card" style="margin-top:12px;">
-      <h3>Operations Complexity per Buffer</h3>
-      <table class="comp-table">
-        <thead><tr><th>Buffer</th><th>Put</th><th>Get</th><th>Short-scan</th><th>Long-scan</th></tr></thead>
-        <tbody>${TABLE2_COMPLEXITY.map(([b, , p, g, sq, lq]) => `<tr><td>${b}</td><td><span class="math">${p}</span></td><td><span class="math">${g}</span></td><td><span class="math">${sq}</span></td><td><span class="math">${lq}</span></td></tr>`).join("")}</tbody>
-      </table>
-    </div>`;
-
-          const thrLabels = ["1T", "2T", "4T", "8T", "16T"];
-          const scaleCurve = g => [1, 2, 4, 8, 16].map(t => Number((1 + (g - 1) * (Math.log2(t) / 4)).toFixed(2)));
-          document.getElementById("e-s68").innerHTML = `
-    ${mkLeg(["InSkip-L", "Skip-L", "B+-tree", "ART", "V-Qsort", "V-Sorted", "Hash-V", "Hash-SL"])}
-    <div class="grid-2">
-      <div style="min-width:0;">${drawChartFrame("Write-Only Scalability (1 &rarr; 16 Threads)", thrLabels, [
-        { name: "InSkip-L", color: cMap["InSkip-L"], vals: scaleCurve(6.74) },
-        { name: "Skip-L", color: cMap["Skip-L"], vals: scaleCurve(5.66) },
-        { name: "B+-tree", color: cMap["B+-tree"], vals: scaleCurve(5.54) },
-        { name: "ART", color: cMap["ART"], vals: scaleCurve(4.51) },
-        { name: "V-Qsort", color: cMap["V-Qsort"], vals: scaleCurve(3.95) },
-        { name: "V-Sorted", color: cMap["V-Sorted"], vals: [1.0, 0.82, 0.68, 0.55, 0.45] },
-      ], "&times;", false, null, null, "# threads", "speedup (&times;)")}</div>
-      <div style="min-width:0;">${drawChartFrame("Read-Only Scalability (1 &rarr; 16 Threads)", thrLabels, [
-        { name: "V-Qsort", color: cMap["V-Qsort"], vals: scaleCurve(13.87) },
-        { name: "V-Sorted", color: cMap["V-Sorted"], vals: scaleCurve(5.17) },
-        { name: "InSkip-L", color: cMap["InSkip-L"], vals: scaleCurve(2.77) },
-      ], "&times;", false, null, null, "# threads", "speedup (&times;)")}</div>
-      <div style="min-width:0;">${drawChartFrame("Insert Throughput vs. Data Size (1 &rarr; 16 GB)", ["1G", "2G", "4G", "8G", "16G"], [
-        { name: "V-Qsort", color: cMap["V-Qsort"], vals: [158, 143, 97, 92, 89] },
-        { name: "InSkip-L", color: cMap["InSkip-L"], vals: [127, 115, 82, 81, 80] },
-        { name: "Hash-SL", color: cMap["Hash-SL"], vals: [58, 53, 39, 41, 34] },
-      ], " Kops/s", false, null, null, "data size (GB)", "throughput (Kops/s)")}</div>
-      <div style="min-width:0;">${drawChartFrame("Storage Hardware PQ Throughput (log)", ["HDD", "SSD", "NVMe"], [
-        { name: "Hash-V (PQ)", color: cMap["Hash-V"], vals: [120, 1650, 3650] },
-        { name: "InSkip-L (PQ)", color: cMap["InSkip-L"], vals: [105, 1600, 4000] },
-        { name: "V-Qsort (PQ)", color: cMap["V-Qsort"], vals: [63, 185, 191] },
-      ], " ops/s", true, null, null, "storage device", "PQ throughput (ops/s)")}</div>
-      <p style="grid-column:1 / -1;font-size:0.86rem;color:var(--muted);margin:0;"><strong>Threads:</strong> Lock-free/optimistic buffers scale writes up to <b>6.74&times;</b> (<code>InSkip-L</code>), while <code>V-Qsort</code> leads reads at <b>13.87&times;</b>. <strong>Hardware:</strong> HDD is <b>8.1&times;</b> slower than SSD; moving to PCIe NVMe shifts the bottleneck from disk to CPU, widening the PQ gap of <code>Hash-V</code> vs. <code>V-Qsort</code> from <b>1.9&times;</b> (HDD) to <b>19.1&times;</b> (NVMe).</p>
-    </div>`;
-
-          document.getElementById("e-s7").innerHTML = `
-    ${mkLeg(["Adapt", "InSkip-L"])}
-    <div style="margin-bottom:12px;">${drawChartFrame("7-Phase Tail <span class=\"math\"><i>p</i><sub>99</sub></span> Latency (log): Adapt vs InSkip-L", PHASES_7.map(p => p.id), [
-      { name: "Adapt", color: cMap["Adapt"], vals: PHASES_7.map(p => p.aP99) },
-      { name: "InSkip-L", color: cMap["InSkip-L"], vals: PHASES_7.map(p => p.sP99) },
-    ], " &mu;s", true, null, null, "workload phase", "ops p99 latency (&mu;s)", { W: 760, H: 220 })}</div>
-    <div class="white-card">
-      <h3><span>7-Phase Shifting RocksDB v10.10.1 Evaluation (<span class="math"><i>M</i> = 256 KB, <i>H</i> = 1,000, <i>X</i> = 5</span>)</span></h3>
-      <div style="font-size:0.86rem;color:var(--muted);margin-bottom:6px;">Each phase cell shows throughput (ops/s) / <span class="math"><i>p</i><sub>99</sub></span> latency (&mu;s).</div>
-      <table class="comp-table">
-        <thead><tr><th>Buffer</th><th>Flushes</th><th>P1 Load</th><th>P2 PQ</th><th>P3 Updates</th><th>P4 PQ</th><th>P5 Inserts, deletes</th><th>P6 RQ</th><th>P7 Inserts</th></tr></thead>
-        <tbody>${REAL_43K.map(r => `<tr><td title="RocksDB C++ memtable_factory ID (-m ${r.fid})">${r.buf}</td><td>${r.fl}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.p4}</td><td>${r.p5}</td><td>${r.p6}</td><td>${r.p7}</td></tr>`).join("")}</tbody>
-      </table>
-      <div style="font-size:0.86rem;color:var(--muted);margin-top:8px;"><strong>Large-Scale 7-Phase <span class="math"><i>p</i><sub>99</sub></span> Latency (&mu;s) &mdash; Adapt vs InSkip-L:</strong> ${PHASES_7.map(p => `${p.id}: <b>${p.aP99}</b> vs ${p.sP99}`).join(" &bull; ")}</div>
-    </div>`;
         }
 
         // =========================================================================
@@ -3559,61 +3193,6 @@
           }
         });
 
-        // =========================================================================
-        // SECTION 4: COMPACTIONARY-STYLE SELECTED TAKEAWAYS (10 HANDBOOK RULES)
-        // =========================================================================
-        const TAKEAWAYS = [
-          { id: 1, title: "V-Qscan is preferred for write-intensive workloads (+47% over Skip-L)", bars: [["V-Qscan", 96, "+47% ins"], ["Skip-L", 65, "1.0× base"], ["Hash-SL", 38, "−45% ins"]], cfg: { preset: "write_only", M: 2, lp: 1, b: ["Skip-L", "V-Qscan", "InSkip-L", "Hash-SL"] } },
-          { id: 2, title: "Use vector-variants under memory constraints (~14.4% OH vs 36–100% Hash)", bars: [["V-Qscan (256 KB)", 14.7, "14.7% OH"], ["InSkip-L (256 KB)", 22.9, "22.9% OH"], ["Hash-SL (256 KB)", 100, "100% OH"]], cfg: { preset: "setup7", M: 0.25, lp: 1, b: ["InSkip-L", "V-Qscan", "Hash-V", "Hash-SL"] } },
-          { id: 3, title: "Vector-variants cut flushes (up to 16&times; fewer than Hash-SL) &amp; halve data movement", bars: [["V-Qsort", 43, "95 GB DM"], ["InSkip-L", 52, "115 GB DM"], ["Hash-SL", 100, "221 GB DM"]], cfg: { preset: "write_only", M: 2, lp: 1, b: ["InSkip-L", "V-Qsort", "V-Qscan", "Hash-SL"] } },
-          { id: 4, title: "InSkip-L for frequently shifting / less predictable workloads (static)", bars: [["InSkip-L RQ", 95, "Fastest RQ"], ["B+-tree RQ", 82, "Balanced"], ["Hash-V RQ", 45, "Snap Sort"]], cfg: { preset: "rq_heavy", M: 64, lp: 1, b: ["InSkip-L", "B+-tree", "Hash-V", "V-Qsort"] } },
-          { id: 5, title: "Use Hash-V when RAM is sufficient for PQ + short Prefixed-RQs (21.8% OH)", bars: [["Hash-V", 92, "21.8% OH"], ["Hash-LL", 86, "24.1% OH"], ["InSkip-L", 60, "0.5× PQ"]], cfg: { preset: "pq_heavy", M: 64, lp: 1, b: ["InSkip-L", "Hash-V", "Hash-LL", "Hash-SL"] } },
-          { id: 6, title: "Avoid V-Qsort when PQs or RQs occur (sorting takes 529 ms per PQ; up to 705&times; slower at 128 MB)", bars: [["V-Sorted", 1, "0.5 ms"], ["V-Qscan", 2, "6.3 ms"], ["V-Qsort", 100, "530 ms"]], cfg: { preset: "mixed_p3", M: 128, lp: 1, b: ["V-Qsort", "V-Qscan", "InSkip-L", "Adapt"] } },
-          { id: 7, title: "Set <span class=\"math\"><i>count</i> = <i>K</i><sup><i>vec</i></sup></span> (Preallocated Vector) to eliminate 1.2&times; <span class=\"math\"><i>p</i><sub>100</sub></span> resize latency spikes", bars: [["Preallocated", 60, "1.0× p100"], ["Growing", 95, "1.2× p100"]], cfg: { preset: "write_only", M: 64, lp: 1, b: ["V-Qsort", "V-Qscan", "InSkip-L", "ART"] } },
-          { id: 8, look: "the disk levels hold more data than their limits. Set low_pri = 1 in step 2 and the compaction debt disappears, but writes then wait for compaction.", title: "Set <code>low_pri=1</code> to eliminate compaction debt (2.50 GB &rarr; 0.006 GB across L1–L3)", bars: [["low_pri=1", 4, "0.006 GB"], ["low_pri=0", 98, "2.50 GB"]], cfg: { preset: "setup7", M: 64, lp: 0, b: ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"] } },
-          { id: 9, title: "Larger <span class=\"math\"><i>M</i></span> cuts stalls (&minus;97%) &amp; node latency, trading off 13&times; larger compactions", bars: [["M=128 MB", 8, "−97% stalls"], ["M=2 MB", 96, "High stalls"]], cfg: { preset: "setup7", M: 128, lp: 1, b: ["InSkip-L", "Hash-LL", "B+-tree", "ART"] } },
-          { id: 10, title: "Under shifting workloads, Adapt switches dynamically per phase with 0 &mu;s switch stall", bars: [["Adapt", 98, "0 µs sw"], ["InSkip-L", 76, "Static"], ["V-Qsort", 34, "Sort Overhead"]], cfg: { preset: "setup7", M: 64, lp: 1, b: ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"] } },
-        ];
-        window.loadTakeaway = idx => {
-          clearScenarioActive();
-          const c = TAKEAWAYS[idx].cfg;
-          state.look = TAKEAWAYS[idx].look || "";
-          state.mode = "comparative";
-          loadPreset(c.preset);
-          resetKnobs(c);
-          stopPlay();
-          state.progress = 100;
-          document.getElementById("globalProg").value = 100;
-          state.colProgress = [100, 100, 100, 100];
-          state.low_pri = c.lp;
-          document.getElementById("btnLp0").classList.toggle("active", c.lp === 0);
-          document.getElementById("btnLp1").classList.toggle("active", c.lp === 1);
-          c.b.forEach((b, i) => { state.cols[i].buf = b; });
-          setRunMode("sim");
-          state.hasEvaluated = true;
-          renderAll();
-          switchResView("view-core3");
-          openStep("res");
-        };
-
-        function renderTakeaways() {
-          document.getElementById("takeawaysGrid").innerHTML = TAKEAWAYS.map((t, idx) => {
-            const W = 420, H = 74;
-            const barsSvg = t.bars.map(([nm, w, valLbl, col], i) => {
-              const y = 10 + i * 21, bw = Math.max(6, (w / 100) * 185);
-              return `<text x="6" y="${y + 11}" font-size="10.5" font-weight="700" fill="#2f3b48">${fmtSvgMath(nm)}</text><rect x="132" y="${y + 1}" width="188" height="12" rx="3" fill="#eef3fa"/><rect x="132" y="${y + 1}" width="${bw.toFixed(1)}" height="12" rx="3" fill="${bufColor(nm)}"/><text x="414" y="${y + 10.5}" font-size="9.5" font-family="monospace" font-weight="700" fill="#2f3b48" text-anchor="end">${fmtSvgMath(valLbl)}</text>`;
-            }).join("");
-            return `
-      <div class="takeaway-card">
-        <div class="takeaway-thumb"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${barsSvg}</svg></div>
-        <div class="takeaway-caption">
-          <div style="display:flex;gap:8px;align-items:flex-start;"><span class="bulb">&#128161;</span><span><strong>#${t.id}:</strong> ${t.title}</span></div>
-          <button class="btn btn-outline" style="white-space:nowrap;font-size:0.92rem;" onclick="loadTakeaway(${idx})">Load &uarr;</button>
-        </div>
-      </div>`;
-          }).join("");
-        }
-
         async function initBackend() {
           const dot = document.getElementById("engineDot"), txt = document.getElementById("engineText");
           let h = null;
@@ -3652,7 +3231,6 @@
           stopPlay();
           state.hasEvaluated = false;
           state.activeStep = "work";
-          state.resView = "view-core3";
           state.showAllMetrics = false;
           state.hoverCol = null;
           state.cols.forEach(c => { c.M = null; c.H = null; c.X = null; c.lp = null; });
@@ -3675,7 +3253,6 @@
           if (wrap) wrap.style.display = "none";
           if (anaWrap) anaWrap.style.display = "none";
           setRunMode("sim");
-          switchResView("view-core3");
           loadScenario(1, { openRes: false });
           exploreFree();
         }
@@ -3683,8 +3260,6 @@
         window.addEventListener("pageshow", () => { resetDemoToStart(); });
         window.addEventListener("load", () => { resetDemoToStart(); });
         resetDemoToStart();
-        renderBenchmarkSuite();
-        renderTakeaways();
         renderTour();
         initBackend();
   </script>

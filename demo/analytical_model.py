@@ -1,7 +1,7 @@
-"""Analytical models, Adapt cost advisor, Tectonic spec builder, and
-10-rule Practitioner Handbook for 'Mind the Buffer: Dissecting the LSM-Buffer Design Space'.
+"""Analytical models, Adapt cost advisor and Tectonic spec builder for
+'Mind the Buffer: Dissecting the LSM-Buffer Design Space'.
 
-All formulas and guidelines strictly follow Sections 3, 5, and 6 of the paper (PVLDB 2026).
+The formulas follow Section 3 of the paper (PVLDB 2026).
 """
 
 from __future__ import annotations
@@ -251,83 +251,4 @@ def build_tectonic_spec(
     return {
         "character_set": "alphanumeric",
         "sections": [{"groups": groups}],
-    }
-
-
-def diagnose_handbook(params: Dict[str, Any]) -> Dict[str, Any]:
-    """Evaluate all 10 Practitioner Handbook guidelines (§6) for a given configuration."""
-    buffer_id = params.get("buffer", "InSkip-L")
-    buffer_mb = float(params.get("buffer_mb", 64))
-    write_pct = float(params.get("write_pct", 80))
-    pq_pct = float(params.get("pq_pct", 15))
-    rq_pct = float(params.get("rq_pct", 5))
-    shifting = bool(params.get("shifting", False))
-    allocation = params.get("allocation", "static")
-    low_pri = int(params.get("low_pri", 0))
-    bucket_count = int(params.get("bucket_count", 100_000))
-
-    findings = []
-    if buffer_mb <= 1.0 and buffer_id.startswith("Hash-"):
-        findings.append({
-            "rule": "#2 & TA-I (Low Memory)",
-            "severity": "critical",
-            "message": f"{buffer_id} with {buffer_mb} MB buffer leads to frequent flushes and superfluous I/Os because bucket-pointer array ({round(bucket_count*8/1024,1)} KB) consumes most/all buffer space. Switch to V-Qscan or InSkip-L.",
-        })
-    if buffer_id == "V-Qsort" and (pq_pct >= 5 or rq_pct >= 5):
-        findings.append({
-            "rule": "#6 (V-Qsort Query Penalty)",
-            "severity": "warning",
-            "message": "V-Qsort sorts a full snapshot on every PQ/RQ (up to 705x slower PQs at 128 MB). Switch to V-Qscan (for PQs) or InSkip-L / Hash-V.",
-        })
-    if allocation == "dynamic" and buffer_id.startswith("V-"):
-        findings.append({
-            "rule": "#7 (Static Vector Allocation)",
-            "severity": "warning",
-            "message": "Dynamic vector resizing causes 1.2x p100 tail write-latency spikes. Set count = K^vec for static pre-allocation.",
-        })
-    if low_pri == 0:
-        findings.append({
-            "rule": "#8 (Compaction Debt)",
-            "severity": "info",
-            "message": "low_pri=0 boosts ingestion (~18%) but overfills L1–L3 ('belly LSM') up to ~2.5 GB compaction debt in Mind the Buffer. Enable low_pri=1 if predictable query/tail latency is required.",
-        })
-    if shifting and buffer_id != "Adapt":
-        findings.append({
-            "rule": "#10 & #4 (Shifting Workloads)",
-            "severity": "recommendation",
-            "message": "Under shifting workloads, Adapt automatically switches buffers at flush boundaries without overhead; InSkip-L is the safest static fallback.",
-        })
-
-    if shifting:
-        rec = "Adapt"
-        reason = "Guideline #10: Dynamically switches across V-Qscan, Hash-LL/Hash-V, and InSkip-L on workload shifts."
-    elif write_pct >= 85:
-        rec = "V-Qscan"
-        reason = "Guidelines #1–#3: Highest write throughput, lowest metadata overhead, and fewest flushes/compactions."
-    elif rq_pct >= 25:
-        rec = "InSkip-L"
-        reason = "Guideline #4 & §5.1: Avoids hash-hybrid snapshot sorting overhead across both short and long range queries."
-    elif pq_pct >= 30 and buffer_mb >= 16:
-        rec = "Hash-V"
-        reason = "Guideline #5: Lowest memory footprint among hash-hybrids while accelerating point queries and short prefixed scans."
-    else:
-        rec = "InSkip-L"
-        reason = "Guideline #4: Best balanced trade-off across mixed operations and moderate memory budgets."
-
-    return {
-        "recommended_buffer": rec,
-        "reason": reason,
-        "findings": findings,
-        "handbook_rules": [
-            "1. V-Qscan is preferred for write-intensive workloads.",
-            "2. Use vector-variants for memory-constrained environments (~15% overhead).",
-            "3. Vector-variants minimize flushes, compactions, and data movement.",
-            "4. InSkip-L is the safest static buffer for unpredictable/shifting workloads.",
-            "5. Use hash-hybrids (especially Hash-V) for PQ/short-RQ workloads with sufficient RAM.",
-            "6. Avoid V-Qsort when PQs or RQs are present (snapshot sorting bottleneck).",
-            "7. Use static vector allocation (count = K^vec) to eliminate resizing spikes.",
-            "8. Set low_pri=1 to avoid 'belly LSM' compaction debt and future write stalls.",
-            "9. Use larger buffers (within compaction tail budget) to improve node/hash latency.",
-            "10. For shifting workloads, Adapt outperforms any single static buffer.",
-        ],
     }

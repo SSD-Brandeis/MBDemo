@@ -15,7 +15,6 @@ from analytical_model import (
     PRESET_WORKLOADS,
     build_tectonic_spec,
     compute_buffer_capacities,
-    diagnose_handbook,
 )
 from rocksdb_runner import (
     find_working_version_bin,
@@ -100,8 +99,6 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 selectivity=float(data.get("selectivity", 0.001)),
             )
             self._send_json(res)
-        elif self.path == "/api/handbook/diagnose":
-            self._send_json(diagnose_handbook(data))
         elif self.path == "/api/run/live":
             res = run_live_rocksdb_comparison(
                 buffers=data.get("buffers", ["InSkip-L", "V-Qscan", "Hash-LL", "Adapt"]),
