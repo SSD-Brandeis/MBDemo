@@ -83,6 +83,7 @@
     }
     @media (max-width: 600px) { .brand span { display: none; } }
 
+    .status-pill[hidden] { display: none; }
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -107,15 +108,15 @@
     }
 
     main {
-      max-width: 1380px;
+      max-width: 1680px;
       margin: 0 auto;
-      padding: 24px 28px 64px;
+      padding: 18px 28px 32px;
     }
 
     /* Concise Conceptual Overview */
     .overview {
-      padding-bottom: 24px;
-      margin-bottom: 24px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--line);
     }
 
@@ -135,47 +136,24 @@
       color: var(--text);
     }
 
-    .ov-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
-      gap: 26px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .ov-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .ov-prose p {
-      margin: 0 0 12px;
-      color: #52606d;
-      font-size: 1.01rem;
-      line-height: 1.62;
-    }
-
-    .ov-prose p:last-child {
-      margin-bottom: 0;
-    }
-
-    .ov-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
+    .ov-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 8px; }
+    .ov-head h2 { margin: 0; }
+    .ov-head .ov-kicker { margin: 0; }
+    .overview p { margin: 0 0 14px; color: #52606d; font-size: 1.01rem; line-height: 1.6; }
 
     .ov-ds-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr);
       gap: 10px;
     }
 
+    @media (max-width: 1100px) {
+      .ov-ds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ov-ds-item.wide { grid-column: 1 / -1; }
+    }
+
     @media (max-width: 600px) {
-      .ov-ds-grid {
-        grid-template-columns: 1fr;
-      }
+      .ov-ds-grid { grid-template-columns: 1fr; }
     }
 
     .ov-ds-item {
@@ -185,10 +163,7 @@
       padding: 9px 10px;
     }
 
-    .ov-ds-item.wide {
-      grid-column: 1 / -1;
-    }
-
+    .ov-ds-title small { display: block; font-weight: 500; font-size: 0.82rem; color: var(--muted); }
     .ov-ds-title {
       font-size: 0.96rem;
       font-weight: 700;
@@ -476,7 +451,7 @@
 
     .step-pane {
       display: none;
-      padding: 22px 0 6px;
+      padding: 14px 0 6px;
     }
 
     .step-pane.open {
@@ -524,26 +499,24 @@
       font-size: 0.88rem;
     }
 
-    .sel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
-    .sel-row[hidden] { display: none; }
-    .sel-row .ig { margin-bottom: 0; flex: 0 1 260px; }
-    .sel-row .ig input { border: none; border-radius: 0; }
-    .mix-title { font-weight: 700; margin-bottom: 6px; }
     .mix-row.mix-view { grid-template-columns: 160px minmax(0, 1fr) 190px; }
     .mix-text { color: var(--muted); font-size: 0.9rem; }
     .mix-row.mix-one { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .mix-one .ig { margin-bottom: 0; }
     .mix-one .ig input { border: none; border-radius: 0; }
     .mix-one .mix-bar { display: flex; grid-column: 1 / -1; }
-    .mix-foot .btn, .mix-presets .btn-policy { font-size: 0.86rem; padding: 5px 11px; }
+    .ig[hidden] { display: none; }
+    .igs.fill { display: flex; flex-wrap: wrap; }
+    .igs.fill .ig { flex: 1 1 240px; }
+    .mix-presets b { color: var(--text); margin-right: 14px; font-size: 1rem; }
+    .mix-presets .mix-edit { margin-left: auto; display: flex; gap: 8px; }
+    .mix-edit .btn, .mix-presets .btn-policy { font-size: 0.86rem; padding: 5px 11px; }
     .mix-presets {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--ui-border);
+      margin-bottom: 8px;
       font-size: 0.9rem;
       color: var(--muted);
     }
@@ -610,16 +583,6 @@
 
     .mix-del:hover { color: var(--text); }
 
-    .mix-foot {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin-top: 8px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
     @media (max-width: 820px) {
       .mix-row {
         grid-template-columns: 30px repeat(3, minmax(0, 1fr)) 24px;
@@ -644,13 +607,17 @@
       color: var(--muted);
     }
 
-    .runrow {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .res-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }
+    .res-bar h3 { margin: 0; font-size: 1.05rem; }
+    .res-bar .seg button { padding: 4px 10px; font-size: 0.9rem; }
+    .res-bar .seg button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .res-from { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+    .sim-tools { display: contents; }
+
+    .phase-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 10px; }
+    .phase-bar button { border: 1px solid var(--border); border-radius: 5px; background: #fff; padding: 3px 8px; text-align: left; font: inherit; font-size: 0.86rem; line-height: 1.35; color: var(--muted); cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .phase-bar button b { color: var(--text); }
+    .phase-bar button.now { border-color: var(--ui); background: var(--ui-soft); }
 
     .wprog {
       flex: 1;
@@ -671,12 +638,13 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 22px 0 12px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
+      gap: 8px 14px;
+      margin: 0 0 10px;
     }
+
+    .res-views h3 { margin: 0; font-size: 1.05rem; }
+    .res-views .ctrl-chevron { margin-left: auto; }
+    #statsTable:not(:empty) { margin-bottom: 14px; }
 
     .plots-grid-3 {
       display: grid;
@@ -890,14 +858,6 @@
       display: flex;
     }
 
-    .table-expand-bar {
-      display: flex;
-      justify-content: center;
-      padding: 7px;
-      background: #ffffff;
-      border-top: 1px solid #dfe6f0;
-    }
-
     .ig {
       display: flex;
       align-items: stretch;
@@ -1042,7 +1002,7 @@
       border: 1px solid var(--border);
       padding: 3px 9px;
       border-radius: 4px;
-      min-width: 98px;
+      min-width: 58px;
       text-align: center;
     }
 
@@ -1096,7 +1056,7 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     @media (max-width: 1120px) {
@@ -1129,6 +1089,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      min-height: 38px;
       padding: 5px 6px 6px;
       border-radius: 4px;
       border-bottom: 1px solid #eef2f6;
@@ -1198,7 +1159,7 @@
     }
 
     .viz-title {
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -1257,20 +1218,14 @@
     }
 
     .legend-bar {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 20px;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 14px;
       margin-bottom: 14px;
       background: var(--surface);
-    }
-
-    @media (max-width: 780px) {
-      .legend-bar {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
     }
 
     .leg-item {
@@ -1456,20 +1411,19 @@
     .tour-card .tc-n { font-size:0.8rem; font-weight:700; color:var(--ui); text-transform:uppercase; letter-spacing:.05em; }
     .tour-card .tc-t { font-size:1rem; font-weight:700; line-height:1.3; }
     .tour-card.free { background:transparent; border-style:dashed; }
-    .res-modebar { display:flex; align-items:center; gap:10px; justify-content:flex-end; margin:0 0 12px; font-size:0.92rem; color:var(--muted); }
-    .res-modebar .seg button { padding:4px 10px; font-size:0.9rem; }
-    .hero-chart { margin-top:14px; padding:12px 16px 10px; }
-    .hero-chart .plot-frame { border:none; padding:0; border-radius:0; }
-    .hero-chart #heroChart, .saved-1 { max-width:640px; margin:0 auto; }
-    .runs-line { margin:6px 0 0; font-size:0.92rem; color:var(--muted); text-align:center; cursor:help; }
-    .saved-2 { max-width:940px; margin:0 auto; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:12px; }
-    @media (max-width: 960px) { .saved-2 { grid-template-columns:minmax(0,1fr); } }
-    .hero-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 22px; font-size:0.95rem; margin-top:4px; }
-    .hero-legend .hl-i { display:flex; align-items:center; gap:8px; font-weight:600; }
-    .hero-legend .hl-sw { width:22px; height:5px; border-radius:3px; flex:none; }
+    .plots-grid-3.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 1180px) { .plots-grid-3.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .plots-grid-3.four { grid-template-columns: minmax(0, 1fr); } }
+    .plots-grid-3 .plot-frame { display: flex; flex-direction: column; }
+    .plots-grid-3 .plot-frame svg { margin-top: auto; }
+    .plot-cap { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); text-align: center; }
+    .plot-cap.help { cursor: help; }
+    .saved-2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+    @media (max-width: 960px) { .saved-2 { grid-template-columns: minmax(0, 1fr); } }
+    .saved-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-top: 8px; font-size: 0.92rem; }
+    .saved-foot .legend-bar { margin: 0; border: none; padding: 0; background: none; }
+    .saved-foot .leg-item { cursor: default; }
     .viz-title { flex-wrap:wrap; gap:2px 8px; }
-    .ov-points { margin:10px 0 0; padding-left:18px; }
-    .ov-points li { margin:4px 0; }
 
     .op-meta-row {
       display: flex;
@@ -1477,17 +1431,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 0.92rem;
+      font-size: 0.86rem;
       margin-top: 2px;
     }
 
+    @media (max-width: 1360px) { .op-meta-row { font-size: 0.8rem; } .op-meta-row .op-pill { font-size: 0.74rem; padding-left: 5px; padding-right: 5px; } }
     .op-pill {
       display: inline-block;
       padding: 2px 7px;
       border-radius: 4px;
       font-weight: 700;
       font-family: monospace;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       white-space: nowrap;
     }
 
@@ -1506,6 +1461,9 @@
       color: var(--text);
     }
 
+    .fill-row { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 700; color: #52606d; white-space: nowrap; }
+    .fill-row .fill-track { flex: 1; margin: 0; }
+
     .fill-track {
       height: 5px;
       background: #dfe6f0;
@@ -1518,30 +1476,6 @@
       height: 100%;
       border-radius: 999px;
       transition: width 0.2s;
-    }
-
-    .adapt-strip {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 3px;
-      margin-top: 2px;
-    }
-
-    .adapt-chip {
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      line-height: 1.15;
-      padding: 2px 0;
-      border-radius: 3px;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      opacity: 0.75;
-      white-space: nowrap;
-    }
-
-    .adapt-chip.now {
-      opacity: 1;
-      outline: 2px solid var(--ui);
     }
 
     .leg-item {
@@ -1584,30 +1518,24 @@
       <h1>BufferBench</h1>
       <span>Dissecting the LSM-Buffer Design Space</span>
     </div>
-    <div class="status-pill" style="cursor:help;" onmousemove="showTip(event,'<strong>Engine Status</strong><br>Runs analytical models in-browser, and connects to local C++ binaries (<code>working_version</code> &amp; <code>working_version_mt</code>) when served via <code>demo/server.py</code>.')" onmouseout="hideTip()">
+    <div class="status-pill" id="enginePill" style="cursor:help;" hidden onmousemove="showTip(event,'<strong>Engine Status</strong><br>Runs analytical models in-browser, and connects to local C++ binaries (<code>working_version</code> &amp; <code>working_version_mt</code>) when served via <code>demo/server.py</code>.')" onmouseout="hideTip()">
       <span class="dot-ok" id="engineDot"></span>
-      <span id="engineText">Analytical Model Active</span>
+      <span id="engineText"></span>
     </div>
   </header>
 
   <main>
     <!-- Concise Conceptual Overview (aligned with Mind the Buffer; no raw experimental numbers) -->
     <section class="overview" aria-labelledby="ovTitle">
-      <div class="ov-kicker">Based on <i>Mind the Buffer</i> (PVLDB 2026)</div>
-      <h2 id="ovTitle">LSM buffer is an important design decision</h2>
-      <div class="ov-grid">
-        <div class="ov-prose">
-          <p>Every write and every read in an LSM-engine passes through its in-memory <strong>buffer</strong>, yet the choice of buffer is often neglected. <strong>The same buffer can go from the best to the worst just because the workload changes.</strong></p>
-          <ul class="ov-points">
-            <li><strong>No single buffer is right for every workload.</strong></li>
-            <li><strong>The choice should follow the workload.</strong></li>
-          </ul>
-        </div>
-
-        <div class="ov-card" aria-label="Visual overview of the 5 LSM-buffer data structure families">
+      <div class="ov-head">
+        <h2 id="ovTitle">LSM buffer is an important design decision</h2>
+        <div class="ov-kicker">Based on <i>Mind the Buffer</i> (PVLDB 2026)</div>
+      </div>
+      <p>Every write and every read in an LSM-engine passes through its in-memory <strong>buffer</strong>, yet the choice of buffer is often neglected. <strong>The same buffer can go from the best to the worst just because the workload changes.</strong> So no single buffer is right for every workload, and <strong>the choice should follow the workload.</strong></p>
+      <div aria-label="The buffer families">
           <div class="ov-ds-grid">
             <div class="ov-ds-item">
-              <div class="ov-ds-title">Vector (<code>V-Qsort</code>, <code>V-Qscan</code>, <code>V-Sorted</code>)</div>
+              <div class="ov-ds-title">Vector <small><code>V-Qsort</code>, <code>V-Qscan</code>, <code>V-Sorted</code></small></div>
               <svg viewBox="0 0 210 38" style="width:100%;height:auto;display:block;" role="img" aria-label="Contiguous array slots">
                 <rect x="4" y="6" width="44" height="24" rx="3" fill="#ffffff" stroke="#8fa6c8"/>
                 <rect x="48" y="6" width="44" height="24" rx="3" fill="#ffffff" stroke="#8fa6c8"/>
@@ -1621,7 +1549,7 @@
             </div>
 
             <div class="ov-ds-item">
-              <div class="ov-ds-title">List &amp; Skip-List (<code>InSkip-L</code>, <code>Skip-L</code>)</div>
+              <div class="ov-ds-title">List &amp; Skip-List <small><code>InSkip-L</code>, <code>Skip-L</code>, <code>Link-L</code></small></div>
               <svg viewBox="0 0 210 38" style="width:100%;height:auto;display:block;" role="img" aria-label="Multi-level skip-list express lanes">
                 <rect x="8" y="4" width="24" height="10" rx="2" fill="#eef3fa" stroke="#93b0d6"/>
                 <rect x="108" y="4" width="24" height="10" rx="2" fill="#eef3fa" stroke="#93b0d6"/>
@@ -1638,7 +1566,7 @@
             </div>
 
             <div class="ov-ds-item">
-              <div class="ov-ds-title">Prefix-Hash (<code>Hash-V</code>, <code>Hash-LL</code>, <code>Hash-SL</code>)</div>
+              <div class="ov-ds-title">Prefix-Hash <small><code>Hash-V</code>, <code>Hash-LL</code>, <code>Hash-SL</code></small></div>
               <svg viewBox="0 0 210 38" style="width:100%;height:auto;display:block;" role="img" aria-label="Prefix hash buckets pointing to mini structures">
                 <rect x="6" y="11" width="38" height="16" rx="3" fill="#eef3fa" stroke="#93b0d6"/>
                 <text x="25" y="22" text-anchor="middle" font-size="9.5" fill="#375a8c">f(pre)</text>
@@ -1657,7 +1585,7 @@
             </div>
 
             <div class="ov-ds-item">
-              <div class="ov-ds-title">Tree (<code>B+-tree</code>, <code>ART</code>)</div>
+              <div class="ov-ds-title">Tree <small><code>B+-tree</code>, <code>ART</code></small></div>
               <svg viewBox="0 0 210 38" style="width:100%;height:auto;display:block;" role="img" aria-label="Tree root branching to chained leaf nodes">
                 <rect x="78" y="3" width="54" height="12" rx="2" fill="#eef3fa" stroke="#93b0d6"/>
                 <text x="105" y="11.5" text-anchor="middle" font-size="8.5" fill="#375a8c">inner / N4</text>
@@ -1673,7 +1601,7 @@
             </div>
 
             <div class="ov-ds-item wide">
-              <div class="ov-ds-title">Adaptive Switcher (<code>Adapt</code>)</div>
+              <div class="ov-ds-title">Adaptive Switcher <small><code>Adapt</code></small></div>
               <svg viewBox="0 0 440 30" style="width:100%;height:auto;display:block;" role="img" aria-label="Workload monitor selecting the lowest-cost buffer on flush">
                 <rect x="4" y="4" width="128" height="22" rx="4" fill="#ffffff" stroke="#c5d6ed"/>
                 <text x="68" y="18" text-anchor="middle" font-size="9.8" fill="#52606d">Ops Monitor (P, G, S)</text>
@@ -1688,7 +1616,6 @@
               </svg>
             </div>
           </div>
-        </div>
       </div>
     </section>
 
@@ -1726,25 +1653,18 @@
         <!-- STEP 1: WORKLOAD -->
         <div class="step-pane open" id="pane-work">
           <div class="mix" id="mixEditor">
-            <div class="mix-title">Operation mix</div>
-            <div id="mixRows"></div>
-            <div id="selRow" class="sel-row" hidden>
-              <div class="ig">
-                <span class="ig-lbl">RQ selectivity</span>
-                <input id="inSel" type="number" value="0.001" min="0.000001" max="1" step="0.001" autocomplete="off" />
-              </div>
-            </div>
-            <div class="mix-foot">
-              <button id="btnEditPhases" class="btn btn-outline" type="button">Edit phases</button>
-              <button id="btnAddPhase" class="btn btn-outline" type="button"></button>
-            </div>
             <div class="mix-presets">
+              <b>Operation mix</b>
               <span>Presets:</span>
               <button type="button" class="btn-policy" data-preset="write_only">Write-only</button>
               <button type="button" class="btn-policy" data-preset="write_heavy">Write-intensive</button>
               <button type="button" class="btn-policy" data-preset="pq_heavy">PQ-intensive</button>
               <button type="button" class="btn-policy" data-preset="rq_heavy">RQ-intensive</button>
               <button type="button" class="btn-policy" data-preset="setup7">Shifting (7 phases)</button>
+              <span class="mix-edit">
+                <button id="btnEditPhases" class="btn btn-outline" type="button">Edit phases</button>
+                <button id="btnAddPhase" class="btn btn-outline" type="button"></button>
+              </span>
               <select id="inPreset" autocomplete="off" hidden>
                 <option value="custom">Custom</option>
                 <option value="write_only">Write-only</option>
@@ -1757,8 +1677,9 @@
                 <option value="mixed5">Shifting, 5 phases</option>
               </select>
             </div>
+            <div id="mixRows"></div>
           </div>
-          <div class="igs">
+          <div class="igs fill">
             <div class="ig">
               <span class="ig-lbl"># Operations (<span class="math"><i>N</i></span>)</span>
               <input id="inN" type="number" value="80000000" min="100000" step="1000000" autocomplete="off" />
@@ -1767,6 +1688,10 @@
               <span class="ig-lbl">Entry Size (<span class="math"><i>E</i></span>)</span>
               <input id="inE" type="number" value="16" min="8" max="4096" step="8" autocomplete="off" />
               <span class="ig-unit">B</span>
+            </div>
+            <div class="ig" id="selRow" hidden>
+              <span class="ig-lbl">RQ selectivity</span>
+              <input id="inSel" type="number" value="0.001" min="0.000001" max="1" step="0.001" autocomplete="off" />
             </div>
           </div>
           <div class="pane-foot">
@@ -1780,10 +1705,6 @@
 
         <!-- STEP 2: BUFFERS & LSM TUNING -->
         <div class="step-pane" id="pane-tune">
-          <div class="workbench-bar" style="margin-bottom:10px;">
-            <button class="ctrl-chevron" type="button" onclick="toggleCtrlExtra('advtune', this)">Advanced knobs &#9662;</button>
-          </div>
-
           <div class="igs" style="grid-template-columns:repeat(4,minmax(0,1fr));" id="bufPickRow"></div>
 
           <div class="igs" style="grid-template-columns:repeat(2,minmax(0,1fr));">
@@ -1807,31 +1728,30 @@
           </div>
 
           <div class="pane-foot">
-            <span></span>
+            <button class="ctrl-chevron" type="button" onclick="toggleCtrlExtra('advtune', this)">Advanced knobs &#9662;</button>
             <button class="btn btn-teal" id="btnTuneRunCta" type="button" onclick="runActiveStep()">Evaluate &amp; inspect &rarr;</button>
           </div>
         </div>
 
         <!-- STEP 3: EVALUATE & INSPECT RESULTS -->
         <div class="step-pane" id="pane-res">
-          <div class="res-modebar">
-            <span>Results from</span>
-            <div class="seg" role="group" aria-label="Evaluation mode">
-              <button type="button" id="btnModeSim" data-runmode="sim" aria-pressed="true" onclick="setRunMode('sim')">Analytical</button>
-              <button type="button" id="btnModeReal" data-runmode="real" aria-pressed="false" onclick="setRunMode('real')">Experimental RocksDB</button>
+          <div class="res-bar">
+            <div class="sim-tools" id="simTools">
+              <div id="pairBar" class="seg" role="group" aria-label="Workload">
+                <button type="button" data-pair="0" onclick="setPair(0)">Inserts only</button>
+                <button type="button" data-pair="1" onclick="setPair(1)">Add 10% PQ</button>
+              </div>
+              <button id="btnPlay" class="btn btn-dark" type="button" aria-pressed="false" style="padding:6px 13px;">&#9654; Play</button>
+              <button id="btnStep" class="btn btn-outline" type="button" style="padding:6px 11px;">Next</button>
+              <button id="btnFinish" class="btn btn-outline" type="button" style="padding:6px 11px;">Skip to end</button>
+              <div class="wprog">
+                <input id="globalProg" type="range" min="0" max="100" step="1" value="100" autocomplete="off" aria-label="Progress" />
+                <span id="globalProgLbl" class="prog-badge">100%</span>
+              </div>
             </div>
-            <span id="modeStatus" style="display:none;"></span>
-          </div>
-          <div id="resPendingPrompt" class="white-card" style="text-align:center;padding:24px 16px;margin-bottom:14px;">
-            <button class="btn btn-teal" type="button" onclick="runActiveStep()">Evaluate &amp; inspect &rarr;</button>
-          </div>
-
-          <div id="resContentWrap" style="display:none;">
-          <!-- Experimental C++ Output Panel (ONLY shown in Experimental mode) -->
-          <div id="liveModePanel" style="display:none;margin-bottom:16px;" class="white-card">
-            <h3>
-              <span>Experimental results</span>
-              <span id="liveBtnGroup" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="sim-tools" id="expTools" style="display:none;">
+              <h3>Experimental results</h3>
+              <span id="liveBtnGroup" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
                 <select id="liveRunProfile" autocomplete="off" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.94rem;font-weight:600;color:var(--text);background:#fff;">
                   <option value="quick" selected>1. Quick Run (64 KB)</option>
                   <option value="full">2. Full Run (256 KB)</option>
@@ -1839,59 +1759,35 @@
                 <button class="btn btn-teal" id="btnRunLiveCols" type="button">Run 4 Columns</button>
                 <button class="btn btn-outline" id="btnRunMtLive" type="button">Run 1–4 Threads (MT)</button>
               </span>
-            </h3>
+              <button id="btnLiveHelp" class="ctrl-chevron" type="button" onclick="toggleLiveHelp()">Run your own workload</button>
+            </div>
+            <div class="res-from">
+              <span>Results from</span>
+              <div class="seg" role="group" aria-label="Results from">
+                <button type="button" id="btnModeSim" data-runmode="sim" aria-pressed="true" onclick="setRunMode('sim')">Analytical</button>
+                <button type="button" id="btnModeReal" data-runmode="real" aria-pressed="false" onclick="setRunMode('real')">Experimental RocksDB</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="liveModePanel" style="display:none;">
             <div id="savedResults"></div>
-            <div id="liveResultArea" style="font-size:1rem;color:var(--muted);"></div>
+            <div id="liveResultArea" style="font-size:1rem;color:var(--muted);margin-top:10px;"></div>
           </div>
 
-          <div id="analyticalResultsWrap">
-          <div id="pairBar" class="res-modebar" style="justify-content:flex-start;">
-            <span>Workload</span>
-            <div class="seg" role="group" aria-label="Workload">
-              <button type="button" data-pair="0" onclick="setPair(0)">Inserts only</button>
-              <button type="button" data-pair="1" onclick="setPair(1)">Add 10% point queries</button>
-            </div>
-          </div>
-          <div class="runrow">
-            <button id="btnPlay" class="btn btn-dark" type="button" aria-pressed="false" style="padding:6px 13px;">&#9654; Play</button>
-            <button id="btnStep" class="btn btn-outline" type="button" style="padding:6px 11px;">Next</button>
-            <button id="btnFinish" class="btn btn-outline" type="button" style="padding:6px 11px;">Skip to end</button>
-            <div class="wprog">
-              <span>Progress</span>
-              <input id="globalProg" type="range" min="0" max="100" step="1" value="100" autocomplete="off" />
-              <span id="globalProgLbl" class="prog-badge">100% &bull; P7</span>
-            </div>
-          </div>
-
-
+          <div id="analyticalResultsWrap" style="display:none;">
+          <div id="phaseBar" class="phase-bar"></div>
           <div id="fourCols" class="cols-4"></div>
 
-          <div class="hero-chart white-card" id="heroChartWrap">
-            <div><div id="heroChart"></div>
-            </div>
-            <div class="hero-legend" id="heroLegend"></div>
-            <div id="heroRuns"></div>
-          </div>
-
-          <div id="statsSection" class="res-stats" style="margin-top:16px;">
-            <table class="booktabs" id="statsTable"></table>
-            <div class="table-expand-bar" style="background:transparent;border-top:none;">
-              <button id="btnToggleAllMetrics" class="ctrl-chevron" type="button" onclick="toggleAllMetrics()">+ Show metrics table &#9662;</button>
-            </div>
-          </div>
-
-          <!-- Calm View Switcher below Results -->
           <div class="res-views">
-            <h3 style="margin:0;font-size:1.05rem;">Analytical plots</h3>
-            <div class="legend-bar" id="plotsLegend" style="margin-bottom:0;border:1px solid var(--border);padding:5px 10px;"></div>
+            <h3 id="plotsTitle">Analytical plots</h3>
+            <div class="legend-bar" id="plotsLegend" style="margin-bottom:0;padding:4px 12px;"></div>
+            <button id="btnToggleAllMetrics" class="ctrl-chevron" type="button" onclick="toggleAllMetrics()">+ Show metrics table &#9662;</button>
           </div>
-
-          <div>
-            <div class="plots-grid-3" id="plotsGridCore3"></div>
-          </div>
+          <table class="booktabs" id="statsTable"></table>
+          <div class="plots-grid-3" id="plotsGridCore3"></div>
 
           </div><!-- /#analyticalResultsWrap -->
-          </div><!-- /#resContentWrap -->
         </div>
       </div>
     </div>
@@ -1945,7 +1841,7 @@
     const onePhase = (name, w, pq, rq) => [{ name, w, pq, rq, len: 1 }];
     const WORKLOAD_PRESETS = {
       setup7: PHASES_7.map((p, i) => ({ name: p.name, w: Math.round(p.w * 100), pq: Math.round(p.pq * 100), rq: Math.round(p.rq * 100), len: i === 0 ? 8 : 1, upd: p.id === "P3" })),
-      mixed5: [["Load", 100, 0, 0, 4], ["Inserts+10%PQ", 90, 10, 0, 1], ["Inserts", 100, 0, 0, 1], ["Inserts+5%RQ", 95, 0, 5, 1], ["Inserts", 100, 0, 0, 1]].map(([name, w, pq, rq, len]) => ({ name, w, pq, rq, len })),
+      mixed5: [["Load", 100, 0, 0, 4], ["Inserts + 10% PQ", 90, 10, 0, 1], ["Inserts", 100, 0, 0, 1], ["Inserts + 5% RQ", 95, 0, 5, 1], ["Inserts", 100, 0, 0, 1]].map(([name, w, pq, rq, len]) => ({ name, w, pq, rq, len })),
       write_only: onePhase("Write Batch", 100, 0, 0),
       write_heavy: onePhase("Write Batch", 95, 5, 0),
       pq_heavy: onePhase("PQ Batch", 10, 90, 0),
@@ -1967,6 +1863,7 @@
       showAllMetrics: false,
       timer: null,
       hoverCol: null,
+      liveHelp: false,
       activeScenario: 1,
       pair: 0,
       cols: [
@@ -1994,13 +1891,7 @@
         li.classList.toggle("done", isDone);
       });
       if (k === "res") {
-        const pmt = document.getElementById("resPendingPrompt");
-        const wrap = document.getElementById("resContentWrap");
-        const anaWrap = document.getElementById("analyticalResultsWrap");
-        const showWrap = state.runMode === "real" || state.hasEvaluated;
-        if (pmt) pmt.style.display = showWrap ? "none" : "block";
-        if (wrap) wrap.style.display = showWrap ? "block" : "none";
-        if (anaWrap) anaWrap.style.display = (state.runMode === "sim" && state.hasEvaluated) ? "block" : "none";
+        showResults();
         if (opts.scroll) {
           const pane = document.querySelector(".hsteps");
           if (pane) pane.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2014,33 +1905,31 @@
       openStep(next);
     };
 
+    // Step 3 shows either the model with its playback controls or the finished RocksDB runs.
+    function showResults() {
+      const real = state.runMode === "real";
+      document.getElementById("simTools").style.display = real ? "none" : "contents";
+      document.getElementById("expTools").style.display = real ? "contents" : "none";
+      document.getElementById("liveModePanel").style.display = real ? "block" : "none";
+      document.getElementById("analyticalResultsWrap").style.display = !real && state.hasEvaluated ? "block" : "none";
+      document.getElementById("liveBtnGroup").style.display = state.backendLive ? "flex" : "none";
+      document.getElementById("btnLiveHelp").style.display = state.backendLive ? "none" : "";
+    }
+
+    window.toggleLiveHelp = () => { state.liveHelp = !state.liveHelp; renderAll(); };
+
     window.setRunMode = rm => {
       state.runMode = rm;
       document.getElementById("btnModeSim").setAttribute("aria-pressed", rm === "sim" ? "true" : "false");
       document.getElementById("btnModeReal").setAttribute("aria-pressed", rm === "real" ? "true" : "false");
-      document.getElementById("modeStatus").textContent = rm === "sim"
-        ? "Analytical model"
-        : (state.backendLive ? "Live compiled RocksDB C++ engine" : "Experimental runs use the local server (demo/server.py)");
       document.getElementById("hs-res-label").textContent = rm === "sim" ? "Evaluate & inspect" : "Inspect results";
       document.getElementById("hs-res-sum").textContent = rm === "sim"
         ? (state.hasEvaluated ? "Model ready" : "Analytical sweep")
         : ("Measured on RocksDB");
-      const vrailLbl = document.getElementById("vrail-res-lbl");
-      if (vrailLbl) vrailLbl.textContent = rm === "sim" ? "Evaluate & inspect" : "Inspect results";
       const ctaBtn = document.getElementById("btnTuneRunCta");
       if (ctaBtn) ctaBtn.innerHTML = rm === "sim" ? "Evaluate &amp; inspect &rarr;" : "Show RocksDB results &rarr;";
-      document.getElementById("liveModePanel").style.display = rm === "real" ? "block" : "none";
-      const anaWrap = document.getElementById("analyticalResultsWrap");
-      if (anaWrap) anaWrap.style.display = (rm === "sim" && state.hasEvaluated) ? "block" : "none";
-      if (state.activeStep === "res") {
-        const pmt = document.getElementById("resPendingPrompt");
-        const wrap = document.getElementById("resContentWrap");
-        const showWrap = rm === "real" || state.hasEvaluated;
-        if (pmt) pmt.style.display = showWrap ? "none" : "block";
-        if (wrap) wrap.style.display = showWrap ? "block" : "none";
-      }
-      const btnGrp = document.getElementById("liveBtnGroup");
-      if (btnGrp) btnGrp.style.display = state.backendLive ? "flex" : "none";
+      if (rm === "sim" && state.activeStep === "res" && !state.hasEvaluated) { state.hasEvaluated = true; renderAll(); }
+      showResults();
       if (rm === "real") renderSaved();
     };
 
@@ -2120,8 +2009,7 @@
 
     function renderLiveOfflineMessage(area) {
       if (!area) return;
-      area.innerHTML = `<details style="margin-top:12px;font-size:0.96rem;"><summary style="cursor:pointer;">Run your own workload</summary>
-        <p style="margin:6px 0 0;">Run <code>bash setup.sh &amp;&amp; python3 demo/server.py --port 8090</code> in the <a href="https://github.com/SSD-Brandeis/MBDemo" target="_blank" rel="noopener">BufferBench repository</a> and open <a href="http://127.0.0.1:8090" target="_blank" rel="noopener"><code>http://127.0.0.1:8090</code></a>.</p></details>`;
+      area.innerHTML = `<p style="margin:0;">Run <code>bash setup.sh &amp;&amp; python3 demo/server.py --port 8090</code> in the <a href="https://github.com/SSD-Brandeis/MBDemo" target="_blank" rel="noopener">BufferBench repository</a> and open <a href="http://127.0.0.1:8090" target="_blank" rel="noopener"><code>http://127.0.0.1:8090</code></a>.</p>`;
     }
 
     const sizeText = mb => mb < 1 ? `${Number((mb * 1024).toPrecision(4))} KB` : `${Number(mb.toPrecision(4))} MB`;
@@ -2181,7 +2069,7 @@
       const cfg = getGlobalCfg(), sel = rqSel();
       const k = calcBufCap("InSkip-L", cfg.M_mb * 1024 * 1024, cfg.E, cfg.H, cfg.cBytes).k;
       const returned = sel * k < 1 ? "less than one entry on average" : `about ${Number((sel * k).toPrecision(2)).toLocaleString()} entries`;
-      document.getElementById("selRow").title = `Each range query returns ${Number((sel * 100).toPrecision(3))}% of the buffer, ${returned}.`;
+      document.getElementById("selRow").title = `Each range query returns ${Number((sel * 100).toPrecision(3))}% of the buffer, ${returned}. It is part of the workload spec and the RocksDB runs. The analytical metrics do not depend on it.`;
     }
 
     function syncMixRows() {
@@ -2500,8 +2388,13 @@
             .replace(/->/g, '&rarr;');
         }
 
+        // Drawn close to the size on screen, so that the text keeps its size: four plots share a row in the scenarios, three otherwise.
+        const PLOT = { W: 420, H: 206 };
+        const plotCap = (text, tip) => tip ? `<p class="plot-cap help" onmousemove="showTip(event,'${tip}')" onmouseout="hideTip()">${text}</p>` : `<p class="plot-cap">${text}</p>`;
+        const frame = (title, W, H, svg, cap) => `<div class="plot-frame"><h5>${title}</h5><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg}</svg>${cap || ""}</div>`;
+
         function drawChartFrame(title, xLabels, seriesList, ySuffix = "", isLog = false, maxY = null, activeIdx = null, xTitle = "", yTitle = "", size = {}) {
-          const W = size.W || 336, H = size.H || 206, padL = 62, padR = size.padR || 18, padT = 16, padB = 42;
+          const W = size.W || PLOT.W, H = size.H || PLOT.H, padL = 54, padR = size.padR || 16, padT = 14, padB = 40;
           const allVals = seriesList.flatMap(s => s.vals).filter(v => isFinite(v));
           const dataMax = maxY ?? (Math.max(0, ...allVals) || 1);
           // Round the axis up to a "nice" value so ticks read 0, 0.25, 0.5, ... instead of fractions of the data max.
@@ -2556,12 +2449,12 @@
               svg += `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="${state.hoverCol === idx ? 4 : 3.2}" fill="${s.color}" fill-opacity="${op}" onmousemove="showTip(event, '${tip}')" onmouseout="hideTip()" style="cursor:pointer"/>`;
             });
           });
-          return `<div class="plot-frame"><h5>${title}</h5><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg}</svg></div>`;
+          return frame(title, W, H, svg, size.cap);
         }
 
         // One line per buffer over a continuous x axis, as in Fig. 4 of Mind the Buffer. f(model, x) is the y value.
         function drawCurveFrame(title, models, f, { x: [x0, x1], xLog = false, yLog = false, xTicks, xTitle, yTitle, tip }) {
-          const W = 336, H = 206, padL = 62, padR = 18, padT = 16, padB = 42, n = 48;
+          const W = PLOT.W, H = PLOT.H, padL = 54, padR = 16, padT = 14, padB = 40, n = 48;
           const xs = Array.from({ length: n + 1 }, (_, i) => xLog ? x0 * Math.pow(x1 / x0, i / n) : x0 + (x1 - x0) * i / n);
           const lines = models.map(m => xs.map(x => f(m, x))), vals = lines.flat().filter(v => isFinite(v) && v > 0);
           if (!vals.length) vals.push(1, 10);
@@ -2585,12 +2478,12 @@
             svg += `<polyline points="${pts.map(q => `${xOf(q[0]).toFixed(1)},${yOf(q[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${m.color}" stroke-width="${state.hoverCol === j ? 3.2 : 2.1}" stroke-opacity="${dim ? 0.22 : 1}"${m.dash ? ` stroke-dasharray="${m.dash}"` : ""}/>`;
             pts.filter((_, i) => i % 4 === 0).forEach(q => { svg += `<circle cx="${xOf(q[0]).toFixed(1)}" cy="${yOf(q[1]).toFixed(1)}" r="6" fill="transparent" onmousemove="showTip(event,'<strong>${m.name}</strong><br>${tip(q[0], q[1])}')" onmouseout="hideTip()"/>`; });
           });
-          return `<div class="plot-frame"><h5>${title}</h5><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg}</svg></div>`;
+          return frame(title, W, H, svg, plotCap("analytical model"));
         }
 
         // Grouped bars from zero.
-        function drawBarFrame(title, groups, seriesList, { suffix = "", yTitle = "", xTitle = "", W = 760, H = 220 } = {}) {
-          const padL = 62, padR = 18, padT = 16, padB = 42, vals = seriesList.flatMap(s => s.vals).filter(v => isFinite(v) && v > 0);
+        function drawBarFrame(title, groups, seriesList, { suffix = "", yTitle = "", xTitle = "", W = PLOT.W, H = PLOT.H, legend = null, cap = "" } = {}) {
+          const padL = 54, padR = 16, padT = legend ? 32 : 18, padB = xTitle ? 40 : 22, vals = seriesList.flatMap(s => s.vals).filter(v => isFinite(v) && v > 0);
           const hi = (m => { const p = Math.pow(10, Math.floor(Math.log10(m / 4))); return 4 * p * [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find(x => 4 * p * x >= m); })(Math.max(...vals) * 1.05);
           const yOf = v => H - padB - (v / hi) * (H - padT - padB), y0 = yOf(0);
           let svg = "";
@@ -2607,8 +2500,9 @@
             svg += `<text x="${padL + gw * (i + 0.5)}" y="${H - padB + 14}" font-size="10.5" fill="#52606d" text-anchor="middle">${g}</text>`;
           });
           svg += `<line x1="${padL}" y1="${y0}" x2="${W - padR}" y2="${y0}" stroke="#c5d6ed"/>`;
+          (legend || []).forEach(([text, opacity], i) => { const x = W - padR - 96 * (legend.length - i); svg += `<rect x="${x}" y="2" width="16" height="10" rx="2" fill="#52606d" fill-opacity="${opacity}"/><text x="${x + 21}" y="11" font-size="10.5" font-weight="600" fill="#52606d">${text}</text>`; });
           svg += `<text x="13" y="${(padT + H - padB) / 2}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle" transform="rotate(-90 13 ${(padT + H - padB) / 2})">${yTitle}</text><text x="${(padL + W - padR) / 2}" y="${H - 5}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle">${xTitle}</text>`;
-          return `<div class="plot-frame"><h5>${title}</h5><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg}</svg></div>`;
+          return frame(title, W, H, svg, cap);
         }
 
         function getOpBadge(model) {
@@ -2630,6 +2524,7 @@
           }
           if (id === "V-Qscan" || id === "V-Qsort") return { cls: "op-fast", txt: "PUT Append O(1)" };
           if (id === "V-Sorted" || id === "Link-L") return { cls: "op-slow", txt: "PUT Shift/Scan O(K)" };
+          if (id.startsWith("Hash-")) return { cls: "op-fast", txt: "PUT Bucket" };
           return { cls: "op-fast", txt: id === "InSkip-L" ? "PUT Splice O(log δ)" : "PUT Ordered" };
         }
 
@@ -2641,25 +2536,26 @@
           try { localStorage.setItem(liveKey(), JSON.stringify({ at: new Date().toLocaleString(), html: area.innerHTML })); } catch (_) { }
         }
         const PAIR_OPACITY = [1, 0.45];
-        const drawPairFrame = (title, bufs, labels, kops) => drawBarFrame(title, bufs, labels.map((l, i) => ({ name: l, colors: bufs.map(bufColor), opacity: PAIR_OPACITY[i], vals: kops.map(v => v[i]) })), { suffix: " Kops/s", yTitle: "throughput (Kops/s)", W: 640, H: 210 });
-        const pairLegend = labels => labels.map((l, i) => `<div class="hl-i"><span class="hl-sw" style="height:12px;background:#52606d;opacity:${PAIR_OPACITY[i]};"></span>${l}</div>`).join("");
-        const runsLine = run => `<p class="runs-line" onmousemove="showTip(event,'${run.setup}')" onmouseout="hideTip()">${run.runs}</p>`;
+        const drawPairFrame = (title, bufs, labels, kops, opts) => drawBarFrame(title, bufs, labels.map((l, i) => ({ name: l, colors: bufs.map(bufColor), opacity: PAIR_OPACITY[i], vals: kops.map(v => v[i]) })),
+          { suffix: " Kops/s", yTitle: "throughput (Kops/s)", legend: labels.map((l, i) => [l, PAIR_OPACITY[i]]), ...opts });
         function renderSaved() {
           const el = document.getElementById("savedResults"), area = document.getElementById("liveResultArea"), run = MEASURED[state.activeScenario];
           if (run) {
-            const names = Object.keys(run.kops), series = names.map(b => ({ name: b, color: bufColor(b), vals: run.kops[b] })), size = { W: 640, H: 210 };
-            const chart = run.separate ? drawPairFrame("Throughput", names, run.x, names.map(b => run.kops[b])) : drawChartFrame("Throughput", run.x, series, " Kops/s", true, null, null, run.xTitle, "throughput (Kops/s)", { ...size, padR: 44 });
-            const total = run.total ? drawBarFrame("Total time", [""], names.map(b => ({ name: b, color: bufColor(b), vals: [Math.round(run.total[b])] })), { suffix: " s", yTitle: "total time (s)", W: 320, H: 210 }) : "";
-            el.innerHTML = `<div class="hero-chart" style="padding:0;margin:0;"><div class="${total ? "saved-2" : "saved-1"}">${chart}${total}</div>
-              <div class="hero-legend">${run.separate ? pairLegend(run.x) : names.map(b => `<div class="hl-i"><span class="hl-sw" style="background:${bufColor(b)};"></span>${b}</div>`).join("")}</div></div>
-              ${runsLine(run)}`;
+            const names = Object.keys(run.kops), series = names.map(b => ({ name: b, color: bufColor(b), vals: run.kops[b] }));
+            const legend = run.separate ? "" : `<div class="legend-bar">${names.map(b => `<span class="leg-item"><span class="leg-swatch" style="background:${bufColor(b)};"></span>${b}</span>`).join("")}</div>`;
+            el.innerHTML = (run.separate
+              ? drawPairFrame("Throughput", names, run.x, names.map(b => run.kops[b]), { W: 1300, H: 250, cap: plotCap(`${run.setup}, ${run.runs}`) })
+              : `<div class="saved-2">${drawChartFrame("Throughput", run.x, series, " Kops/s", true, null, null, run.xTitle, "throughput (Kops/s)", { W: 860, H: 240, padR: 40 })}
+                ${drawBarFrame("Total time", [""], names.map(b => ({ name: b, color: bufColor(b), vals: [Math.round(run.total[b])] })), { suffix: " s", yTitle: "total time (s)", W: 430, H: 240 })}</div>`)
+              + (run.separate ? "" : `<div class="saved-foot">${legend}${plotCap(`${run.setup}, ${run.runs}`)}</div>`);
           } else el.innerHTML = `<p style="margin:0;">${state.activeScenario === null ? "There are no saved results for your own workload. Pick a scenario above to see its results." + (getGlobalCfg().M_mb < 0.0625 ? " RocksDB cannot use a buffer below 64 KB, so live runs use a larger one." : "") : "The RocksDB runs of this scenario have not finished yet."}</p>`;
           let live = null;
           try { live = JSON.parse(localStorage.getItem(liveKey())); } catch (_) { }
           if (document.getElementById("btnRunLiveCols").disabled) return; // a run is going
           if (live) area.innerHTML = `<p style="margin:12px 0 6px;">Your last live run (${live.at}):</p>${live.html}`;
           else if (state.backendLive) area.innerHTML = "";
-          else renderLiveOfflineMessage(area);
+          else if (state.liveHelp) renderLiveOfflineMessage(area);
+          else area.innerHTML = "";
         }
 
         function renderAll() {
@@ -2672,6 +2568,11 @@
           });
 
           syncSelRow();
+          // Without a RocksDB build, only the scenarios have measured results.
+          const canReal = state.backendLive || state.activeScenario !== null, btnReal = document.getElementById("btnModeReal");
+          btnReal.disabled = !canReal;
+          btnReal.title = canReal ? "" : "Scenarios 1 and 2 have RocksDB results";
+          if (!canReal && state.runMode === "real") { state.hasEvaluated = true; setRunMode("sim"); }
           // Always keep Step 1/2/4 headers, Step 2 Buffer selectors, and Tectonic spec in sync
           const presetSel = document.getElementById("inPreset"), p0 = state.phases[0];
           const workLbl = presetSel.value !== "custom" ? presetSel.options[presetSel.selectedIndex].text.split(" (")[0]
@@ -2679,7 +2580,7 @@
           document.getElementById("hs-work-sum").textContent = `${workLbl} • E=${cfg.E}B`;
           document.getElementById("hs-tune-sum").textContent = `${models.map(m => m.selected).join(", ")} • ${sizeText(cfg.M_mb)}`;
           document.getElementById("hs-res-sum").textContent = state.runMode === "sim"
-            ? (state.hasEvaluated ? `${models[0].activePhase.id} • ${state.progress}%` : "Analytical sweep")
+            ? (state.hasEvaluated ? `${state.phases.length > 1 ? `${models[0].activePhase.id} • ` : ""}${state.progress}%` : "Analytical sweep")
             : ("Measured on RocksDB");
           const bufPickEl = document.getElementById("bufPickRow");
           if (bufPickEl) {
@@ -2693,10 +2594,12 @@
 
           if (!state.hasEvaluated) return;
 
-          document.getElementById("globalProgLbl").textContent = `${state.progress}% • ${models[0].activePhase.id}`;
+          document.getElementById("globalProgLbl").textContent = `${state.progress}%`;
+          const phs = getPhases(), nPh = state.phases.length, nowPh = Math.min(nPh - 1, Math.floor(state.progress / 100 * (nPh - 0.001))), adapt = models.find(m => m.selected === "Adapt");
+          const phaseBar = document.getElementById("phaseBar");
+          phaseBar.style.display = nPh > 1 ? "" : "none";
+          phaseBar.innerHTML = nPh > 1 ? phs.map((p, i) => `<button type="button" class="${i === nowPh ? "now" : ""}" onclick="seekPhase(${i})" title="Show the end of ${p.id}"><b>${p.id}</b> ${p.name}${adapt ? `<br>Adapt: <b>${adapt.series[i].picked}</b>` : ""}</button>`).join("") : "";
 
-          const chipBg = b => "#eef3fa";
-          const ABBR = { "InSkip-L": "InSk", "V-Qscan": "VQsc", "V-Qsort": "VQso", "V-Sorted": "VSor", "Hash-LL": "H-LL", "Hash-SL": "H-SL", "Hash-V": "H-V", "B+-tree": "B+", "ART": "ART", "Skip-L": "Skip", "Link-L": "Link" };
           window.__colTips = [];
           window.__lsmTips = [];
           document.getElementById("fourCols").innerHTML = models.map(m => {
@@ -2704,8 +2607,6 @@
             const activeBadge = m.selected === "Adapt" ? `<span style="font-size:0.92rem;background:#fff;border:1px solid ${m.color}55;padding:1px 6px;border-radius:3px;">&rarr; ${m.activeBuf}</span>` : "";
             const opB = getOpBadge(m);
             const fillPct = m.K === 0 ? 100 : Math.round(m.fillFrac * 100);
-            const adaptRibbon = m.selected === "Adapt"
-              ? `<div class="adapt-strip" style="grid-template-columns:repeat(${m.series.length},minmax(0,1fr));">${m.series.map((s, idx) => `<span class="adapt-chip ${idx === m.phaseIdx ? 'now' : ''}" style="background:${chipBg(s.picked)};color:#2f3b48;" title="${s.label}: ${s.picked}">${s.label}<br>${ABBR[s.picked] || s.picked}</span>`).join("")}</div>` : "";
             window.__colTips[m.colIdx] = `<strong>${m.selected}${m.selected === "Adapt" ? " (" + m.activeBuf + ")" : ""}</strong><br>Op: <b>${opB.txt}</b><br>Capacity K: <b>${m.K.toLocaleString()}</b> (${m.ohPct.toFixed(1)}% OH)<br>Fill: ${fillPct}% &bull; Flushes: <b>${m.flushes.toLocaleString()}</b>` + (m.kappa !== null ? `<br>&kappa; = ${m.kappa.toFixed(2)} entries/bucket` : "");
             window.__lsmTips[m.colIdx] = `<strong>Disk levels (T=${cfg.T})</strong><br>Data movement: <b>${m.dataMovedGB.toFixed(1)} GB</b><br>Filled: ${m.levels.map((v, i) => `L${i} ${Math.round(v * 100)}%`).join(" &bull; ")}`;
             return `
@@ -2720,9 +2621,8 @@
         </div>
         <div class="col-details open">
           <div class="col-mini-scrub"><span>t=${state.colProgress[m.colIdx]}%</span><input type="range" min="0" max="100" value="${state.colProgress[m.colIdx]}" style="accent-color:${m.color};" oninput="setColProg(${m.colIdx}, this.value)" /></div>
-          ${adaptRibbon}
-          <div class="op-meta-row"><span class="op-pill ${opB.cls}">${opB.txt}</span><span style="color:#52606d;font-weight:700;white-space:nowrap;">Fill ${fillPct}% &bull; ${m.K === 0 && m.flushes > 0 ? 'flush after every write' : `${m.flushes.toLocaleString()} flushes`}</span></div>
-          <div class="fill-track"><div class="fill-bar" style="width:${fillPct}%;background:${m.K === 0 ? '#dc2626' : m.color};"></div></div>
+          <div class="op-meta-row"><span class="op-pill ${opB.cls}">${opB.txt}</span><span style="color:#52606d;font-weight:700;white-space:nowrap;">${m.flushes.toLocaleString()} flushes</span></div>
+          <div class="fill-row"><span>Fill ${fillPct}%</span><div class="fill-track"><div class="fill-bar" style="width:${fillPct}%;background:${m.K === 0 ? '#dc2626' : m.color};"></div></div></div>
         </div>
       </div>`;
           }).join("");
@@ -2768,6 +2668,7 @@
           // Adapt has the line of the buffer it uses now, dashed so that both stay visible.
           const curves = models.map(m => ({ ...m, name: m.selected === "Adapt" ? `Adapt (${m.activeBuf})` : m.label, dash: m.dup || m.selected === "Adapt" ? "5,4" : "" }));
           const cap = (m, M, E) => calcBufCap(m.activeBuf, M, E, m.H, cfg.cBytes).k || NaN, num = v => Number(v.toPrecision(3)), MB = 1024 * 1024;
+          PLOT.W = state.activeScenario === null ? 420 : 310;
           const plotA = drawCurveFrame("Metadata Overhead vs. Buffer Size", curves, (m, x) => (x * MB - cap(m, x * MB, cfg.E) * (cfg.E + cfg.cBytes)) / 1e6,
             { x: [1, 64], xTicks: [1, 16, 32, 48, 64], xTitle: "buffer size (MB)", yTitle: "metadata overhead (&times;10&#8310; B)", tip: (x, y) => `${num(x)} MB buffer: <b>${num(y)} &times; 10&#8310; B</b>` });
           const plotB = drawCurveFrame("Metadata Overhead vs. Entry Size", curves, (m, x) => { const M = m.M_mb * MB, { pe, fx } = calcBufCap(m.activeBuf, M, x, m.H, cfg.cBytes), data = (M - fx) / pe * (x + cfg.cBytes); return M > fx ? 100 * (M - data) / data : NaN; },
@@ -2780,14 +2681,15 @@
           document.getElementById("pairBar").style.display = isPair ? "" : "none";
           document.querySelectorAll("#pairBar button").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.pair) === state.pair ? "true" : "false"));
           const run = MEASURED[state.activeScenario], shown = run ? models.filter(m => m.selected in run.kops) : [];
-          document.getElementById("heroChart").innerHTML = shown.length
-            ? run.separate ? drawPairFrame("Throughput measured on RocksDB", shown.map(m => m.selected), run.x, shown.map(m => run.kops[m.selected])) : drawChartFrame("Throughput measured on RocksDB", run.x, shown.map(m => ({ name: m.label, color: m.color, dash: m.dup ? "5,3" : "", vals: run.kops[m.selected] })), " Kops/s", true, null, models[0].phaseIdx, run.xTitle, "throughput (Kops/s)", { W: 640, H: 200, padR: 44 })
-            : state.activeScenario === null ? "" : `<div class="plot-frame"><h5>Throughput measured on RocksDB</h5><p style="margin:0;padding:14px 0;text-align:center;color:var(--muted);">${run ? "These buffers are not in the finished runs." : "The RocksDB runs of this scenario have not finished yet."}</p></div>`;
-          document.getElementById("heroLegend").innerHTML = shown.length && run.separate ? pairLegend(run.x) : shown.map(m => `<div class="hl-i"><span class="hl-sw" style="background:${m.color};"></span>${m.label}${m.selected === "Adapt" ? ` <span style="color:var(--muted);font-weight:500;">&rarr; ${m.activeBuf}</span>` : ""}</div>`).join("");
-          document.getElementById("heroRuns").innerHTML = shown.length ? runsLine(run) : "";
-          document.getElementById("heroChartWrap").style.display = state.activeScenario !== null ? "" : "none";
+          const measured = shown.length ? { W: PLOT.W, H: PLOT.H, padR: 16, cap: plotCap(`RocksDB, ${run.runs}`, run.setup) } : null;
+          const plotRun = !measured ? "" : run.separate
+            ? drawPairFrame("Measured Throughput", shown.map(m => m.selected), run.x, shown.map(m => run.kops[m.selected]), measured)
+            : drawChartFrame("Measured Throughput", run.x.map(x => x.split(":")[0]), shown.map(m => ({ name: m.label, color: m.color, dash: m.dup ? "5,3" : "", vals: run.kops[m.selected] })), " Kops/s", true, null, models[0].phaseIdx, run.xTitle, "throughput (Kops/s)", measured);
+          document.getElementById("plotsTitle").textContent = measured ? "Plots" : "Analytical plots";
           if (state.runMode === "real") renderSaved();
-          document.getElementById("plotsGridCore3").innerHTML = plotA + plotB + plotC;
+          const grid = document.getElementById("plotsGridCore3");
+          grid.classList.toggle("four", Boolean(measured));
+          grid.innerHTML = plotRun + plotA + plotB + plotC;
         }
 
         function resetKnobs(c) {
@@ -2915,6 +2817,14 @@
           state.colProgress = [state.progress, state.progress, state.progress, state.progress];
           renderAll();
         });
+        window.seekPhase = i => {
+          stopPlay();
+          const n = state.phases.length;
+          state.progress = i === n - 1 ? 100 : Math.ceil((i + 1) * 100 / n) - 1;
+          document.getElementById("globalProg").value = state.progress;
+          state.colProgress = [state.progress, state.progress, state.progress, state.progress];
+          renderAll();
+        };
         function startPlayFromZero() {
           stopPlay();
           state.progress = 0;
@@ -3026,7 +2936,7 @@
               }
               const kops = runs[0].results.map((r, i) => runs.map(x => x.results[i].phases[0].throughput_kops));
               area.innerHTML = `<p style="margin:0 0 8px;color:var(--text);">Each buffer ran both workloads on a new database (${opBudget.toLocaleString()} operations, M=${sizeText(liveM)}, H=${liveH.toLocaleString()}).</p>` +
-                `<div class="saved-1">${drawPairFrame("Throughput", bufs, PAIR.map(p => p.label), kops)}<div class="hero-legend">${pairLegend(PAIR.map(p => p.label))}</div></div>` +
+                drawPairFrame("Throughput", bufs, PAIR.map(p => p.label), kops, { W: 1300, H: 250 }) +
                 `<table class="booktabs"><thead><tr><th>Buffer</th>${PAIR.map(p => `<th>${p.label} (Kops/s)</th>`).join("")}<th>Slowdown</th></tr></thead><tbody>${bufs.map((b, i) =>
                   `<tr><td>${b}</td><td>${kops[i][0]}</td><td>${kops[i][1]}</td><td>${(kops[i][0] / kops[i][1]).toFixed(1)}&times;</td></tr>`).join("")}</tbody></table>`;
               keepLive(area);
@@ -3125,18 +3035,15 @@
           }
           if (h) {
             state.backendLive = Boolean(h.rocksdb_live_available);
+            document.getElementById("enginePill").hidden = !state.backendLive;
             if (h.rocksdb_live_available) {
               dot.classList.add("live");
               txt.textContent = h.rocksdb_mt_available
                 ? `RocksDB C++ Live (${h.buffers.length} Buffers + Adapt, Multi-Thread)`
                 : `RocksDB C++ Live (${h.buffers.length} Buffers + Adapt)`;
-            } else {
-              txt.textContent = "Analytical Model Active";
             }
-          } else {
-            state.backendLive = false;
-            txt.textContent = "Analytical Model Active";
-          }
+          } else state.backendLive = false;
+          renderAll();
           if (state.runMode === "real") setRunMode("real");
         }
 
@@ -3157,16 +3064,10 @@
           document.getElementById("workloadSpecWrap").style.display = "none";
           const advExtra = document.getElementById("extra-advtune");
           if (advExtra) advExtra.classList.remove("open");
-          document.getElementById("liveResultArea").innerHTML = "No run yet.";
+          document.getElementById("liveResultArea").innerHTML = "";
           document.getElementById("fourCols").innerHTML = "";
           document.getElementById("statsTable").innerHTML = "";
           document.getElementById("plotsGridCore3").innerHTML = "";
-          const pmt = document.getElementById("resPendingPrompt");
-          const wrap = document.getElementById("resContentWrap");
-          const anaWrap = document.getElementById("analyticalResultsWrap");
-          if (pmt) pmt.style.display = "block";
-          if (wrap) wrap.style.display = "none";
-          if (anaWrap) anaWrap.style.display = "none";
           setRunMode("sim");
           loadScenario(1, { openRes: false });
           exploreFree();

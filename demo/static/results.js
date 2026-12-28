@@ -15,21 +15,41 @@ window.RESULTS = {
         1460.4,
         4.0
       ],
-      "InSkip-L": [
-        644.3,
-        646.9
+      "Hash-LL": [
+        1174.3,
+        1176.0
+      ],
+      "Hash-V": [
+        1108.1,
+        1133.8
+      ],
+      "ART": [
+        1068.6,
+        770.3
       ],
       "Hash-SL": [
         979.2,
         984.1
       ],
-      "Hash-LL": [
-        1174.3,
-        1176.0
+      "InSkip-L": [
+        644.3,
+        646.9
+      ],
+      "B+-tree": [
+        622.2,
+        629.9
+      ],
+      "Skip-L": [
+        539.0,
+        498.6
+      ],
+      "V-Sorted": [
+        42.8,
+        29.9
       ]
     },
     "separate": true,
-    "runs": "Inserts only: 3 runs, 10% PQ: 1 run, 64 MB buffer",
+    "runs": "3 runs (10% PQ: 1 run)",
     "setup": "M = 64 MB, E = 128 B, H = 100,000, T = 6, low_pri = 1, 580,000 operations per workload"
   },
   "1": {
@@ -93,7 +113,7 @@ window.RESULTS = {
       "Hash-V": 857.3,
       "V-Qsort": 1346.2
     },
-    "runs": "Mean of 3 runs, 4 MB buffer",
+    "runs": "mean of 3 runs",
     "setup": "M = 4 MB, E = 128 B, H = 10,000, T = 6, low_pri = 0, 16M operations"
   }
 };

@@ -21,7 +21,6 @@ SCENARIOS: Dict[str, Dict[str, Any]] = {
         "x": {"inserts only": "Inserts only", "90% insert / 10% point query": "10% PQ"},
         # Every workload is a run of its own, so the times have no meaningful total.
         "separate": True,
-        "show": ["V-Qsort", "V-Qscan", "InSkip-L", "Hash-SL", "Hash-LL"],
     },
     "1": {
         "csv": "scenario2.csv",
@@ -71,9 +70,8 @@ def summarize(text: Dict[str, Any], rows: List[Dict[str, str]]) -> Dict[str, Any
         ops[phase] = found.pop()
     if any(set(by_phase) != set(phases) for by_phase in cells.values()):
         raise ValueError("the buffers have different phases")
-    shown = text.get("show", list(cells))
     out: Dict[str, Any] = {
-        "kops": {buf: [kops_label(mean([n / ns * 1e6 for n, ns in cells[buf][phase].values()])) for phase in phases] for buf in shown}
+        "kops": {buf: [kops_label(mean([n / ns * 1e6 for n, ns in cells[buf][phase].values()])) for phase in phases] for buf in cells}
     }
     setup = (
         f"M = {only(rows, 'M_MB')} MB, E = {only(rows, 'E_bytes')} B, "
@@ -82,14 +80,18 @@ def summarize(text: Dict[str, Any], rows: List[Dict[str, str]]) -> Dict[str, Any
     if text.get("separate"):
         if len(set(ops.values())) != 1:
             raise ValueError("the workloads have different numbers of operations")
-        counts = ", ".join(f"{label}: {run_counts({buf: len(cells[buf][phase]) for buf in shown})}" for phase, label in phases.items())
-        return out | {"separate": True, "runs": f"{counts}, {only(rows, 'M_MB')} MB buffer", "setup": f"{setup}, {next(iter(ops.values())):,} operations per workload"}
+        # Fastest first on the first workload.
+        out["kops"] = dict(sorted(out["kops"].items(), key=lambda item: -item[1][0]))
+        first, *others = [(label, run_counts({buf: len(cells[buf][phase]) for buf in cells})) for phase, label in phases.items()]
+        differ = ", ".join(f"{label}: {count}" for label, count in others if count != first[1])
+        runs = first[1] + (f" ({differ})" if differ else "")
+        return out | {"separate": True, "runs": runs, "setup": f"{setup}, {next(iter(ops.values())):,} operations per workload"}
     repeats = {tuple(sorted(by_repeat)) for by_phase in cells.values() for by_repeat in by_phase.values()}
     if len(repeats) != 1:
         raise ValueError("the buffers have different runs")
     names = repeats.pop()
-    out["total"] = {buf: round(mean([sum(cells[buf][phase][r][1] for phase in phases) / 1e9 for r in names]), 1) for buf in shown}
-    return out | {"runs": f"Mean of {len(names)} runs, {only(rows, 'M_MB')} MB buffer", "setup": f"{setup}, {sum(ops.values()) / 1e6:g}M operations"}
+    out["total"] = {buf: round(mean([sum(cells[buf][phase][r][1] for phase in phases) / 1e9 for r in names]), 1) for buf in cells}
+    return out | {"runs": f"mean of {len(names)} runs", "setup": f"{setup}, {sum(ops.values()) / 1e6:g}M operations"}
 
 
 def build() -> str:
