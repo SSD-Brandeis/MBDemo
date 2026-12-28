@@ -1722,7 +1722,7 @@
     <!-- Concise Conceptual Overview (aligned with Mind the Buffer; no raw experimental numbers) -->
     <section class="overview" aria-labelledby="ovTitle">
       <div class="ov-kicker">Based on <i>Mind the Buffer</i> (PVLDB 2026)</div>
-      <h2 id="ovTitle">The write buffer is a design decision, not a default</h2>
+      <h2 id="ovTitle">LSM buffer is an important design decision</h2>
       <div class="ov-grid">
         <div class="ov-prose">
           <p>Every write and every read in an LSM-engine passes through its in-memory <strong>write buffer</strong>. Engines ship one buffer by default, yet the choice of buffer can change throughput by <strong>more than an order of magnitude</strong>.</p>
@@ -1942,14 +1942,7 @@
                 <button id="btnAllocDynamic" class="btn-policy" type="button" style="flex:1;font-size:0.86rem;" onmousemove="showTip(event,'Starts small and moves to a larger array each time it fills up.')" onmouseout="hideTip()">Growing vector</button>
                 <input id="inAlloc" type="hidden" value="static" autocomplete="off" />
               </div>
-              <div class="ig">
-                <span class="ig-lbl">Capacity Model</span>
-                <select id="inFormulaMode" autocomplete="off">
-                  <option value="analytical">Theoretical Overhead</option>
-                  <option value="calibrated" selected>Calibrated RocksDB</option>
-                </select>
-              </div>
-              <div class="ig"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'Extra bytes stored with every entry, such as its sequence number and checksum.')" onmouseout="hideTip()">Metadata&nbsp;<span class="math"><i>c</i></span></span><input id="inC" type="number" value="13.5" min="0" max="64" step="0.5" autocomplete="off" /><span class="ig-unit">B</span></div>
+              <div class="ig"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'Extra bytes stored with every entry. RocksDB uses 8: the sequence number and the entry type.')" onmouseout="hideTip()">Metadata&nbsp;<span class="math"><i>c</i></span></span><input id="inC" type="number" value="8" min="0" max="64" step="0.5" autocomplete="off" /><span class="ig-unit">B</span></div>
               <div class="ig"><span class="ig-lbl">Prefix Len (<span class="math"><i>X</i></span>)</span><input id="inX" type="number" value="6" min="1" max="8" step="1" autocomplete="off" /><span class="ig-unit">chars</span></div>
               <div class="ig">
                 <span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'How hash buffers answer a range query. Off: copy and merge all buckets. On: read one bucket if the whole range shares the hashed prefix.')" onmouseout="hideTip()"><code>total_seek_order</code></span>
@@ -2070,6 +2063,7 @@
           </div>
 
           <div id="view-guide" class="view-pane">
+              <p style="margin:0 0 10px;font-size:0.96rem;color:var(--muted);">Numbers on these cards are measured results from Mind the Buffer. Load a card to see what the model gives.</p>
             <div class="takeaways-grid" id="takeawaysGrid"></div>
           </div>
           </div><!-- /#analyticalResultsWrap -->
@@ -2095,18 +2089,18 @@
       return k ? BUF_COLORS[k] : NEUTRAL_BAR;
     };
     const BUFFER_LIST = [
-      { id: "InSkip-L", fid: 1, family: "Skip-list", label: "Inline Skip-list", ptr: 2.5, exp: 1 / 3, fixed: "splice" },
-      { id: "V-Qsort", fid: 2, family: "Vector", label: "Sort-on-Query Vector", ptr: 1.0, exp: 0, fixed: "none" },
-      { id: "V-Qscan", fid: 5, family: "Vector", label: "Scan-on-Query Vector", ptr: 1.0, exp: 0, fixed: "none" },
-      { id: "V-Sorted", fid: 6, family: "Vector", label: "Sorted Vector", ptr: 1.0, exp: 0, fixed: "none" },
-      { id: "Skip-L", fid: 8, family: "Skip-list", label: "Classical Skip-list", ptr: 3.5, exp: 1 / 3, fixed: "none" },
-      { id: "Link-L", fid: 7, family: "Linked-list", label: "Linked-list", ptr: 2.0, exp: 0, fixed: "none" },
-      { id: "Hash-SL", fid: 3, family: "Prefix-Hash-Hybrid", label: "Hash Skip-list", ptr: 7.05, exp: 1 / 3, fixed: "hash" },
-      { id: "Hash-LL", fid: 4, family: "Prefix-Hash-Hybrid", label: "Hash Linked-list", ptr: 3.15, exp: 0, fixed: "hash" },
-      { id: "Hash-V", fid: 9, family: "Prefix-Hash-Hybrid", label: "Hash Vector", ptr: 2.52, exp: 0, fixed: "hash" },
-      { id: "B+-tree", fid: 12, family: "Tree", label: "B+-tree", ptr: 0, exp: 0, fixed: "btree" },
-      { id: "ART", fid: 11, family: "Tree", label: "Adaptive Radix Tree", ptr: 0, exp: 0, fixed: "art" },
-      { id: "Adapt", fid: 10, family: "Adaptive", label: "Adaptive Buffer (Adapt)", ptr: 2.5, exp: 1 / 3, fixed: "adapt" },
+      { id: "InSkip-L", fid: 1, family: "Skip-list", label: "Inline Skip-list" },
+      { id: "V-Qsort", fid: 2, family: "Vector", label: "Sort-on-Query Vector" },
+      { id: "V-Qscan", fid: 5, family: "Vector", label: "Scan-on-Query Vector" },
+      { id: "V-Sorted", fid: 6, family: "Vector", label: "Sorted Vector" },
+      { id: "Skip-L", fid: 8, family: "Skip-list", label: "Classical Skip-list" },
+      { id: "Link-L", fid: 7, family: "Linked-list", label: "Linked-list" },
+      { id: "Hash-SL", fid: 3, family: "Prefix-Hash-Hybrid", label: "Hash Skip-list" },
+      { id: "Hash-LL", fid: 4, family: "Prefix-Hash-Hybrid", label: "Hash Linked-list" },
+      { id: "Hash-V", fid: 9, family: "Prefix-Hash-Hybrid", label: "Hash Vector" },
+      { id: "B+-tree", fid: 12, family: "Tree", label: "B+-tree" },
+      { id: "ART", fid: 11, family: "Tree", label: "Adaptive Radix Tree" },
+      { id: "Adapt", fid: 10, family: "Adaptive", label: "Adaptive Buffer (Adapt)" },
     ];
     const BUF_BY_ID = Object.fromEntries(BUFFER_LIST.map(b => [b.id, b]));
 
@@ -2394,7 +2388,6 @@
         E: Math.max(8, parseInt(document.getElementById("inE").value, 10) || 128),
         M_mb: Math.max(0.0625, parseFloat(document.getElementById("inM").value) || 64),
         alloc: document.getElementById("inAlloc").value,
-        fMode: document.getElementById("inFormulaMode").value,
         cBytes: Math.max(0, parseFloat(document.getElementById("inC").value) || 0),
         H: Math.max(1, parseInt(document.getElementById("inH").value, 10) || 100000),
         X: Math.max(1, parseInt(document.getElementById("inX").value, 10) || 6),
@@ -2441,8 +2434,8 @@
     function syncSelRow() {
       document.getElementById("selRow").hidden = !state.phases.some(p => p.rq > 0);
       const cfg = getGlobalCfg(), sel = rqSel();
-      const k = calcBufCap("InSkip-L", cfg.M_mb * 1024 * 1024, cfg.E, cfg.H, cfg.fMode, cfg.cBytes).k;
-      const returned = sel * k < 1 ? "less than one entry on average" : `about ${Number((sel * k).toPrecision(1)).toLocaleString()} entries`;
+      const k = calcBufCap("InSkip-L", cfg.M_mb * 1024 * 1024, cfg.E, cfg.H, cfg.cBytes).k;
+      const returned = sel * k < 1 ? "less than one entry on average" : `about ${Number((sel * k).toPrecision(2)).toLocaleString()} entries`;
       document.getElementById("selNote").textContent = cfg.seek === "total" && cfg.cpl >= cfg.X
         ? "Each range query stays inside one hash prefix, as set in step 2."
         : `Each range query returns ${Number((sel * 100).toPrecision(3))}% of the buffer, ${returned}.`;
@@ -2493,32 +2486,19 @@
       return getPhases().map(p => ({ name: `${p.id}_${p.name}`, writes: p.w, pqs: p.pq, rqs: p.rq, ops: 10000 * p.len }));
     }
 
-    function calcBufCap(bid, mBytes, eBytes, hBuckets, fMode = "analytical", cBytes = 8) {
-      const bm = BUF_BY_ID[bid] || BUF_BY_ID["InSkip-L"];
-      const p = 8, lmax = 12, elMinus1 = 1 / 3;
-      const splice = 2 * (lmax + 2) * p + 8;
-      let pe, fx = 0;
-      if (fMode === "calibrated") {
-        pe = eBytes + cBytes + p * (bm.ptr + bm.exp);
-        if (bm.fixed === "btree") pe = eBytes + cBytes + 12.2;
-        if (bm.fixed === "art") pe = eBytes + cBytes + 35.5;
-        fx = bm.fixed === "hash" ? hBuckets * p : (bm.fixed === "splice" ? splice : 0);
-      } else {
-        // Exact §3.1–§3.5 closed-form formulas
-        if (bid === "V-Qsort" || bid === "V-Qscan" || bid === "V-Sorted") pe = eBytes + p + cBytes;
-        else if (bid === "Link-L") pe = eBytes + 2 * p + cBytes;
-        else if (bid === "Skip-L") pe = eBytes + p * (2 + elMinus1) + cBytes;
-        else if (bid === "InSkip-L") { pe = eBytes + p * (1 + elMinus1) + cBytes; fx = splice; }
-        else if (bid === "Hash-SL") { pe = eBytes + p * (2 + elMinus1) + cBytes; fx = hBuckets * p; }
-        else if (bid === "Hash-LL") { pe = eBytes + 2 * p + cBytes; fx = hBuckets * p; }
-        else if (bid === "Hash-V") { pe = eBytes + p + cBytes; fx = hBuckets * p; }
-        else if (bid === "B+-tree") pe = eBytes + cBytes + ((17 * p + 8) / 8) + ((33 * p + 16) / 128);
-        else if (bid === "ART") pe = eBytes + 28 + 4 * p + cBytes;
-        else pe = eBytes + p * (1 + elMinus1) + cBytes;
-      }
-      const u = Math.max(0, mBytes - fx);
-      const k = u > 0 ? Math.floor(u / pe) : 0;
-      const oh = k > 0 ? Math.min(100, ((mBytes - k * eBytes) / mBytes) * 100) : 100;
+    // Entries that fit in the buffer, by the closed-form capacities of Mind the Buffer (Sections 3.1 to 3.5).
+    function calcBufCap(bid, mBytes, eBytes, hBuckets, cBytes) {
+      const p = 8, lmax = 12, express = 1 / 3; // E[l - 1] = 1 / (b - 1) with branching factor b = 4
+      const perEntry = {
+        "V-Qsort": p, "V-Qscan": p, "V-Sorted": p, "Link-L": 2 * p, "Skip-L": p * (2 + express),
+        "Hash-V": p, "Hash-LL": 2 * p, "Hash-SL": p * (2 + express),
+        "B+-tree": (17 * p + 8) / 8 + (33 * p + 16) / 128, "ART": 28 + 4 * p,
+      };
+      const inline = !(bid in perEntry); // InSkip-L, which Adapt also starts from
+      const pe = eBytes + cBytes + (inline ? p * (1 + express) : perEntry[bid]);
+      const fx = inline ? 2 * (lmax + 2) * p + 8 : (bid.startsWith("Hash-") ? hBuckets * p : 0);
+      const k = Math.max(0, Math.floor((mBytes - fx) / pe));
+      const oh = k > 0 ? ((mBytes - k * eBytes) / mBytes) * 100 : 100;
       return { k, oh, pe, fx };
     }
 
@@ -2531,7 +2511,6 @@
       const lp = (indiv && cState.lp != null) ? cState.lp : globalCfg.lp;
       const alloc = (indiv && cState.alloc != null) ? cState.alloc : globalCfg.alloc;
       const E = globalCfg.E, M = M_mb * 1024 * 1024;
-      const fMode = globalCfg.fMode || "analytical";
       const cBytes = globalCfg.cBytes;
       const prog = state.colProgress[colIdx] / 100;
       const phases = getPhases(), lastPh = phases.length - 1;
@@ -2601,7 +2580,7 @@
 
       const ADAPT_CANDIDATES = ["InSkip-L", "V-Qscan", "Hash-LL", "Hash-SL", "Hash-V"];
       function adaptPick(phase) {
-        const capSkip = calcBufCap("InSkip-L", M, E, H, fMode, cBytes);
+        const capSkip = calcBufCap("InSkip-L", M, E, H, cBytes);
         const n = Math.max(2, capSkip.k || 256);
         const B = Math.max(1, Math.min(H, Math.pow(128, X)));
         const logn = Math.log2(n);
@@ -2613,7 +2592,7 @@
           "V-Qscan":  w * 1.0  + pq * (n / 2.0) + rq * (n * logn),
         };
         for (const hbuf of ["Hash-LL", "Hash-SL", "Hash-V"]) {
-          const capH = calcBufCap(hbuf, M, E, H, fMode, cBytes);
+          const capH = calcBufCap(hbuf, M, E, H, cBytes);
           if (capH.k <= 0) continue;
           if (hbuf === "Hash-LL") costs[hbuf] = w * logn + pq * logKap + rq * (n * logn);
           else if (hbuf === "Hash-SL") costs[hbuf] = w * logn * 1.02 + pq * logKap + rq * (n * logn);
@@ -2632,10 +2611,10 @@
       }
 
       let activeBuf = cState.buf === "Adapt" ? adaptPick(ph) : cState.buf;
-      const baseCap = calcBufCap(activeBuf, M, E, H, fMode, cBytes);
+      const baseCap = calcBufCap(activeBuf, M, E, H, cBytes);
       const K = baseCap.k, ohPct = baseCap.oh;
       const effBuckets = Math.max(1, Math.min(H, Math.pow(128, X)));
-      const kappa = BUF_BY_ID[activeBuf].fixed === "hash" ? (K > 0 ? K / effBuckets : 0) : null;
+      const kappa = activeBuf.startsWith("Hash-") ? (K > 0 ? K / effBuckets : 0) : null;
 
       const phWeights = phases.map(p => p.len);
       const phWriteRaw = phases.map((phObj, i) => phObj.w * phWeights[i]);
@@ -2646,7 +2625,7 @@
       function runDiscreteLsmSim(stopFrac) {
         const totalWBytes = globalCfg.N * avgWriteFrac * E;
         const geomSum = [0, 1, 2, 3].reduce((s, i) => s + Math.pow(globalCfg.T, i), 0);
-        const flushBytesBase = Math.max(E, calcBufCap(cState.buf, M, E, H, fMode, cBytes).k * E);
+        const flushBytesBase = Math.max(E, calcBufCap(cState.buf, M, E, H, cBytes).k * E);
         const L1Cap = Math.max(flushBytesBase * 0.65, (globalCfg.N * E) / Math.max(1, geomSum));
         const caps = [4 * M, L1Cap, L1Cap * globalCfg.T, L1Cap * Math.pow(globalCfg.T, 2), L1Cap * Math.pow(globalCfg.T, 3)];
         const lv = [0, 0, 0, 0, 0];
@@ -2665,7 +2644,7 @@
           const pIdxNow = phBreaks.findIndex(b => (ep + 1) <= b + 1e-9);
           const curPhaseObj = phases[pIdxNow === -1 ? lastPh : pIdxNow];
           const epBuf = cState.buf === "Adapt" ? adaptPick(curPhaseObj) : cState.buf;
-          const capEp = calcBufCap(epBuf, M, E, H, fMode, cBytes);
+          const capEp = calcBufCap(epBuf, M, E, H, cBytes);
           const fbEp = Math.max(E, capEp.k * E);
           const envEp = applyEnvLats(capEp.k, calcOpLatUs(epBuf, capEp.k, H, X), 0);
           // Faster ingestion leaves compaction further behind, levelling off as in Fig. 15A, where most buffers end up close together.
@@ -2725,7 +2704,7 @@
       const sig = v => Number(v.toPrecision(v >= 100 ? 4 : 3));
       const series = phases.map((phItem, idx) => {
         const id = cState.buf === "Adapt" ? adaptPick(phItem) : cState.buf;
-        const capP = calcBufCap(id, M, E, H, fMode, cBytes);
+        const capP = calcBufCap(id, M, E, H, cBytes);
         const snap = simFull.phaseSnaps[idx];
         const lats = applyEnvLats(capP.k, calcOpLatUs(id, capP.k, H, X), snap.debtGB);
         const { w, pq, rq } = phItem;
@@ -3039,7 +3018,7 @@
 
           const blocked = m => m.K === 0 && m.flushes > 0 ? "Blocked" : "";
           const metricDefs = [
-            [true, "Buffer Capacity (<span class=\"math\"><i>K</i><sup><i>i</i></sup></span>)", "<span class=\"math\">Vec: <i>M</i>/(<i>E</i>+<i>p</i>+<i>c</i>) | Link: <i>M</i>/(<i>E</i>+2<i>p</i>+<i>c</i>) | Skip: <i>M</i>/(<i>E</i>+<i>p</i>(2+E[<i>l</i>&minus;1])+<i>c</i>) | InSkip: (<i>M</i>&minus;<i>splice</i>)/(<i>E</i>+<i>p</i>(1+E[<i>l</i>&minus;1])+<i>c</i>) | Hash: (<i>M</i>&minus;<i>H</i>&middot;<i>p</i>)/entry | B+-tree: <i>M</i>/(<i>E</i>+<i>c</i>+(17<i>p</i>+8)/8+(33<i>p</i>+16)/128) | ART: <i>M</i>/(<i>E</i>+28+4<i>p</i>+<i>c</i>)</span><br>Calibrated RocksDB adds the padding that RocksDB puts around each entry", m => m.K.toLocaleString(), "max"],
+            [true, "Buffer Capacity (<span class=\"math\"><i>K</i><sup><i>i</i></sup></span>)", "<span class=\"math\">Vec: <i>M</i>/(<i>E</i>+<i>p</i>+<i>c</i>) | Link: <i>M</i>/(<i>E</i>+2<i>p</i>+<i>c</i>) | Skip: <i>M</i>/(<i>E</i>+<i>p</i>(2+E[<i>l</i>&minus;1])+<i>c</i>) | InSkip: (<i>M</i>&minus;<i>splice</i>)/(<i>E</i>+<i>p</i>(1+E[<i>l</i>&minus;1])+<i>c</i>) | Hash: (<i>M</i>&minus;<i>H</i>&middot;<i>p</i>)/entry | B+-tree: <i>M</i>/(<i>E</i>+<i>c</i>+(17<i>p</i>+8)/8+(33<i>p</i>+16)/128) | ART: <i>M</i>/(<i>E</i>+28+4<i>p</i>+<i>c</i>)</span>", m => m.K.toLocaleString(), "max"],
             [true, "Metadata Overhead (%)", "<span class=\"math\">Overhead = <i>M</i> &minus; (<i>K</i><sup>*</sup> &middot; <i>E</i>); Overhead% = 100 &middot; (<i>M</i> &minus; <i>K</i><sup>*</sup> &middot; <i>E</i>) / <i>M</i></span>", m => m.ohPct.toFixed(1) + "%", "min"],
             [false, "Entries / Bucket (<span class=\"math\">&kappa;</span>)", "<span class=\"math\">&kappa; = <i>K</i><sup><i>i</i></sup> / min(<i>H</i>, <i>D</i><sup><i>X</i></sup>) with <i>D</i> = 128 ASCII domain (hash-hybrids)</span>", m => m.kappa === null ? "n/a" : m.kappa.toFixed(2), null],
             [false, "Active Buffer Type", "<span class=\"math\">Live data structure at <i>t</i>%: <i>C</i>(<i>b</i>) = <i>P</i>&middot;<i>f</i><sub><i>P</i></sub> + <i>G</i>&middot;<i>f</i><sub><i>G</i></sub> + <i>S</i>&middot;<i>f</i><sub><i>S</i></sub></span>", m => m.activeBuf, null],
@@ -3096,17 +3075,17 @@
           const chart9 = drawChartFrame("9. Model Sweep: Overhead vs <span class=\"math\"><i>M</i></span>", ["64K", "256K", "1M", "4M", "16M", "64M", "256M", "1G"],
               models.map(m => ({
                 name: m.label || m.selected, color: m.color, dash: (m.dup || m.selected === "Adapt") ? "5,3" : "", vals: [64, 256, 1024, 4096, 16384, 65536, 262144, 1048576].map(kb =>
-                  Number(calcBufCap(m.activeBuf, kb * 1024, cfg.E, m.H, cfg.fMode, cfg.cBytes).oh.toFixed(1)))
+                  Number(calcBufCap(m.activeBuf, kb * 1024, cfg.E, m.H, cfg.cBytes).oh.toFixed(1)))
               })), "%", false, 100, null, "buffer size (M)", "metadata overhead (%)");
           const chart10 = drawChartFrame(`10. Model Sweep: Overhead vs <span class="math"><i>E</i> (<i>M</i>=${cfg.M_mb} MB)</span>`, ["8B", "16B", "32B", "64B", "128B", "256B", "512B", "1K", "2K"],
               models.map(m => ({
                 name: m.label || m.selected, color: m.color, dash: (m.dup || m.selected === "Adapt") ? "5,3" : "", vals: [8, 16, 32, 64, 128, 256, 512, 1024, 2048].map(eb =>
-                  Number(calcBufCap(m.activeBuf, m.M_mb * 1024 * 1024, eb, m.H, cfg.fMode, cfg.cBytes).oh.toFixed(1)))
+                  Number(calcBufCap(m.activeBuf, m.M_mb * 1024 * 1024, eb, m.H, cfg.cBytes).oh.toFixed(1)))
               })), "%", false, 100, null, "entry size (B)", "metadata overhead (%)");
           const chart11 = drawChartFrame("11. Hash Capacity vs Buckets <span class=\"math\"><i>H</i></span>", ["1k", "10k", "100k", "500k", "1M"],
               models.map(m => ({
                 name: m.label || m.selected, color: m.color, dash: (m.dup || m.selected === "Adapt") ? "5,3" : "", vals: [1000, 10000, 100000, 500000, 1000000].map(h => {
-                  const k = calcBufCap(m.activeBuf, m.M_mb * 1024 * 1024, cfg.E, h, cfg.fMode, cfg.cBytes).k;
+                  const k = calcBufCap(m.activeBuf, m.M_mb * 1024 * 1024, cfg.E, h, cfg.cBytes).k;
                   return Number(((k * cfg.E) / (1024 * 1024)).toFixed(1));
                 })
               })), " MB", false, null, null, "bucket count (H)", "usable capacity (MB)");
@@ -3120,7 +3099,7 @@
         }
 
         function resetKnobs(c) {
-          const v = { inN: 80000000, inM: c.M, inE: 128, inH: 100000, inX: 6, inT: 6, inSeek: "prefix", inCpl: 6, inSel: 0.001, inC: 13.5, inFormulaMode: "calibrated" };
+          const v = { inN: 80000000, inM: c.M, inE: 128, inH: 100000, inX: 6, inT: 6, inSeek: "prefix", inCpl: 6, inSel: 0.001, inC: 8 };
           for (const id in v) document.getElementById(id).value = v[id];
         }
 
@@ -3232,10 +3211,6 @@
           document.getElementById(id).addEventListener("input", () => { clearScenarioActive(); renderAll(); });
         });
         document.getElementById("inSel").addEventListener("change", e => { e.target.value = rqSel(); });
-        document.getElementById("inFormulaMode").addEventListener("change", e => {
-          document.getElementById("inC").value = e.target.value === "calibrated" ? "13.5" : "8";
-          renderAll();
-        });
         document.getElementById("btnLp0").addEventListener("click", () => { if (state.activeScenario !== 4) clearScenarioActive(); state.low_pri = 0; document.getElementById("btnLp0").classList.add("active"); document.getElementById("btnLp1").classList.remove("active"); renderAll(); });
         document.getElementById("btnLp1").addEventListener("click", () => { if (state.activeScenario !== 4) clearScenarioActive(); state.low_pri = 1; document.getElementById("btnLp1").classList.add("active"); document.getElementById("btnLp0").classList.remove("active"); renderAll(); });
 
@@ -3710,8 +3685,7 @@
           state.cols.forEach(c => { c.M = null; c.H = null; c.X = null; c.lp = null; c.alloc = null; });
           document.getElementById("inN").value = "80000000";
           document.getElementById("inSel").value = "0.001";
-          document.getElementById("inFormulaMode").value = "calibrated";
-          document.getElementById("inC").value = "13.5";
+          document.getElementById("inC").value = "8";
           const lrProf = document.getElementById("liveRunProfile");
           if (lrProf) lrProf.value = "quick";
           document.getElementById("workloadSpecWrap").style.display = "none";

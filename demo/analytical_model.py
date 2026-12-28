@@ -34,7 +34,7 @@ def compute_buffer_capacities(
     buffer_mb: float = 64.0,
     entry_bytes: int = 128,
     pointer_bytes: int = 8,
-    meta_bytes: float = 13.5,
+    meta_bytes: float = 8.0,
     bucket_count: int = 100_000,
     prefix_len: int = 6,
     branching_b: int = 4,
@@ -44,10 +44,8 @@ def compute_buffer_capacities(
 ) -> Dict[str, Any]:
     """Compute usable entry capacity K^i, metadata overhead %, and flush I/Os (§3.1–3.7).
 
-    Calibrated against empirical RocksDB v10.10.1 measurements (fig6a.csv / Fig. 6):
-    RocksDB's internal key sequence/type + Arena padding contributes ~13.5 B/entry;
-    B+-tree averages ~75% node occupancy (~12.2 B/entry) and ART averages ~35.5 B/entry
-    across N4/N16/N48/N256 nodes; hash-hybrids reserve bucket pointers + Arena bucket headers.
+    Closed-form capacities of Mind the Buffer, Sections 3.1 to 3.5. The metadata c defaults to the
+    8 bytes that RocksDB keeps with each key (sequence number and entry type).
     """
     M = buffer_mb * 1024.0 * 1024.0
     E = float(entry_bytes)
@@ -59,21 +57,21 @@ def compute_buffer_capacities(
     N = total_entries_m * 1e6
 
     splice_bytes = 2.0 * (lmax + 2.0) * p + 8.0
-    btree_node_overhead = 12.2
-    art_avg_overhead = 35.5
+    btree_node_overhead = (17.0 * p + 8.0) / 8.0 + (33.0 * p + 16.0) / 128.0
+    art_node_overhead = 28.0 + 4.0 * p
 
     per_entry_bytes = {
         "V-Qsort":  E + p + c,
         "V-Qscan":  E + p + c,
         "V-Sorted": E + p + c,
         "Link-L":   E + 2.0 * p + c,
-        "Skip-L":   E + p * (3.5 + el_minus_1) + c,
-        "InSkip-L": E + p * (2.5 + el_minus_1) + c,
-        "Hash-SL":  E + p * (7.05 + el_minus_1) + c,
-        "Hash-LL":  E + p * 3.15 + c,
-        "Hash-V":   E + p * 2.52 + c,
+        "Skip-L":   E + p * (2.0 + el_minus_1) + c,
+        "InSkip-L": E + p * (1.0 + el_minus_1) + c,
+        "Hash-SL":  E + p * (2.0 + el_minus_1) + c,
+        "Hash-LL":  E + 2.0 * p + c,
+        "Hash-V":   E + p + c,
         "B+-tree":  E + c + btree_node_overhead,
-        "ART":      E + art_avg_overhead + c,
+        "ART":      E + art_node_overhead + c,
     }
     fixed_bytes = {
         "V-Qsort":  0.0,

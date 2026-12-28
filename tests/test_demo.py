@@ -42,22 +42,22 @@ class AnalyticalModelTests(unittest.TestCase):
         self.assertFalse(by_id["V-Qscan"]["flush_blocked"])
         self.assertGreater(by_id["V-Qscan"]["capacity_entries"], by_id["ART"]["capacity_entries"])
 
-    def test_capacity_matches_empirical_fig6a(self) -> None:
-        # Ground truth from fig6a.csv across 1MB and 64MB (E=128B, H=100k):
+    def test_capacity_follows_closed_forms(self) -> None:
+        # M / (E + p + c) for vectors, (M - H p) / (E + p + c) for Hash-V, and so on (E=128, p=8, c=8, H=100k).
         res64 = compute_buffer_capacities(buffer_mb=64.0, entry_bytes=128, bucket_count=100_000)
         by_id64 = {b["id"]: b for b in res64["buffers"]}
-        self.assertAlmostEqual(by_id64["V-Qsort"]["overhead_pct"], 14.39, delta=0.5)
-        self.assertAlmostEqual(by_id64["B+-tree"]["overhead_pct"], 17.57, delta=1.5)
-        self.assertAlmostEqual(by_id64["ART"]["overhead_pct"], 28.08, delta=1.0)
-        self.assertAlmostEqual(by_id64["InSkip-L"]["overhead_pct"], 22.03, delta=0.5)
-        self.assertAlmostEqual(by_id64["Hash-V"]["overhead_pct"], 21.81, delta=0.5)
-        self.assertAlmostEqual(by_id64["Hash-LL"]["overhead_pct"], 24.11, delta=0.5)
-        self.assertAlmostEqual(by_id64["Hash-SL"]["overhead_pct"], 36.09, delta=1.5)
+        self.assertAlmostEqual(by_id64["V-Qsort"]["overhead_pct"], 11.11, delta=0.05)
+        self.assertAlmostEqual(by_id64["B+-tree"]["overhead_pct"], 18.05, delta=0.05)
+        self.assertAlmostEqual(by_id64["ART"]["overhead_pct"], 34.69, delta=0.05)
+        self.assertAlmostEqual(by_id64["InSkip-L"]["overhead_pct"], 12.73, delta=0.05)
+        self.assertAlmostEqual(by_id64["Hash-V"]["overhead_pct"], 12.17, delta=0.05)
+        self.assertAlmostEqual(by_id64["Hash-LL"]["overhead_pct"], 16.79, delta=0.05)
+        self.assertAlmostEqual(by_id64["Hash-SL"]["overhead_pct"], 18.23, delta=0.05)
 
         res1 = compute_buffer_capacities(buffer_mb=1.0, entry_bytes=128, bucket_count=100_000)
         by_id1 = {b["id"]: b for b in res1["buffers"]}
         self.assertFalse(by_id1["Hash-LL"]["flush_blocked"])
-        self.assertAlmostEqual(by_id1["Hash-LL"]["capacity_entries"], 1480, delta=50)
+        self.assertAlmostEqual(by_id1["Hash-LL"]["capacity_entries"], 1635, delta=1)
 
     def test_lsm_knobs_belly_lsm(self) -> None:
         k0 = analyze_lsm_knobs(low_pri=0, disable_wal=1)
