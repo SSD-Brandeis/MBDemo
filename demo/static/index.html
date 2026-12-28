@@ -1953,6 +1953,7 @@
               </div>
               <div class="ig"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'Leading characters that the first and last key of a range share. From the prefix length X up, the range fits in one hash bucket.')" onmouseout="hideTip()">RQ Common Prefix</span><input id="inCpl" type="number" value="6" min="0" max="8" autocomplete="off" /></div>
               <div class="ig"><span class="ig-lbl">Size Ratio (<span class="math"><i>T</i></span>)</span><input id="inT" type="number" value="6" min="2" max="10" step="1" autocomplete="off" /></div>
+              <div class="ig" style="grid-column:1 / -1;max-width:420px;"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'How many bytes compaction can write while one byte is ingested. With low_pri=0, work beyond this becomes compaction debt. With low_pri=1, writes wait for it.')" onmouseout="hideTip()">Compaction Speed</span><input id="inR" type="number" value="4" min="0.5" max="100" step="0.5" autocomplete="off" /><span class="ig-unit">&times; write rate</span></div>
             </div>
           </div>
 
@@ -2325,7 +2326,7 @@
 
     const DEMO_SCENARIOS = [
       { preset: "write_heavy", M: 64, E: 128, H: 100000, X: 6, lp: 0, T: 6, alloc: "static", seek: "prefix", cpl: 6, prog: 100, b: ["V-Qscan", "InSkip-L", "ART", "Hash-SL"] },
-      { preset: "write_heavy", M: 0.25, E: 128, H: 100000, X: 6, lp: 0, T: 6, alloc: "static", seek: "prefix", cpl: 6, prog: 100, b: ["InSkip-L", "V-Qscan", "Hash-V", "Hash-SL"] },
+      { preset: "write_only", M: 0.25, E: 128, H: 100000, X: 6, lp: 1, T: 6, alloc: "static", seek: "prefix", cpl: 6, prog: 100, b: ["InSkip-L", "V-Qscan", "Hash-V", "Hash-SL"] },
       { preset: "mixed_p3", M: 128, E: 128, H: 100000, X: 6, lp: 0, T: 6, alloc: "static", seek: "prefix", cpl: 6, prog: 100, b: ["V-Qsort", "V-Qscan", "V-Sorted", "Hash-V"] },
       { preset: "rq_heavy", M: 64, E: 128, H: 100000, X: 6, lp: 0, T: 6, alloc: "static", seek: "total", cpl: 6, prog: 100, b: ["Hash-SL", "Hash-LL", "Hash-V", "InSkip-L"] },
       { preset: "setup7", M: 64, E: 128, H: 100000, X: 6, lp: 0, T: 6, alloc: "static", seek: "prefix", cpl: 6, prog: 100, b: ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"] },
@@ -2337,8 +2338,8 @@
     /* Guided tour: each entry loads one DEMO_SCENARIOS preset. */
     const TOUR = [
       { sc: 6, title: "Switching Buffers under a Shifting Workload", ref: "7-phase workload", look: "the best buffer changes from phase to phase, and Adapt switches to follow it." },
-      { sc: 1, title: "Choosing a Buffer under a Memory Constraint", ref: "Buffer size M = 0.25 MB", look: "at 0.25 MB the bucket array alone is larger than the buffer, so hash-hybrids hold no entries and writes stall. V-Qscan fits the most entries." },
-      { sc: 4, title: "Prioritizing Writes with low_pri", ref: "low_pri = 0; then set it to 1 in step 2", look: "with low_pri = 0 writes are faster, but levels L1 to L3 overfill. Set low_pri = 1 and the compaction debt disappears while writes slow down." },
+      { sc: 1, title: "Choosing a Buffer under a Memory Constraint", ref: "Buffer size M = 0.25 MB", look: "at 0.25 MB the bucket array alone is larger than the buffer, so hash-hybrids hold no entries and writes stall. V-Qscan fits the most entries, flushes the least, and adds each entry in a single step." },
+      { sc: 4, title: "Prioritizing Writes with low_pri", ref: "low_pri = 0; then set it to 1 in step 2", look: "with low_pri = 0 writes run at full speed, but the disk levels overfill. Set low_pri = 1 and the compaction debt disappears, but writes slow down to wait for compaction." },
     ];
     function renderTour() {
       const el = document.getElementById("tourGrid");
@@ -2394,6 +2395,7 @@
         seek: document.getElementById("inSeek").value,
         T: Math.max(2, parseInt(document.getElementById("inT").value, 10) || 6),
         lp: state.low_pri,
+        compSpeed: Math.max(0.1, parseFloat(document.getElementById("inR").value) || 4),
         cpl: parseInt(document.getElementById("inCpl").value, 10) || 6,
       };
     }
@@ -2517,67 +2519,34 @@
       const phaseIdx = Math.min(lastPh, Math.floor(prog * (phases.length - 0.001)));
       const ph = phases[phaseIdx];
 
-      // Mean cost (us) of each operation: the Table 2 complexity of the buffer times machine constants that all
-      // buffers share, so buffers differ only by their data structure. The constants are round numbers of the
-      // magnitude seen in Mind the Buffer (Fig. 7, 8, 11); they are not fitted per buffer.
-      const COST = {
-        put: 0.8, get: 0.4,       // fixed path of a write / a query
-        hash: 0.3,                // hash the prefix and reach the bucket
-        near: 0.06, far: 0.085,   // one search step, with keys inline / behind a pointer
-        node: 0.03,               // follow one linked-list node
-        copy: 0.0007,             // copy one entry pointer into a snapshot
-        shift: 0.0001,            // move one pointer to keep a vector sorted
-        scan: 0.008, sort: 0.04,  // check one entry / one sort step (K log K of them)
-        next: 0.2,                // return one entry of a range
-        flush: 100000,            // fixed cost of a flush, shared by the K entries it writes
-      };
-      function calcOpLatUs(id, kCap, hBuckets, xLen) {
-        const c = COST, k = Math.max(2, kCap), logK = Math.log2(k), keyLen = 8;
-        const kappa = Math.max(1, k / Math.max(1, Math.min(hBuckets, Math.pow(128, xLen)))), logKap = Math.log2(kappa);
-        const sel = rqSel();
+      // Steps per operation in a full buffer: the complexities of Mind the Buffer (Table 2), counted as keys
+      // compared, moved or copied. They measure work, not time. With uniform keys, delta in InSkip-L is K.
+      const doubled = k => Math.pow(2, Math.ceil(Math.log2(Math.max(1, k)))); // slots after doubling from one slot
+      function opSteps(id, kCap) {
+        const k = Math.max(2, kCap), logK = Math.log2(k), keyLen = 8;
+        const kappa = Math.max(1, k / Math.max(1, Math.min(H, Math.pow(128, X)))), logKap = Math.max(1, Math.log2(kappa));
+        const same = (n, read) => ({ put: n, get: n, scan: n + read, worstPut: n });
+        // A growing vector copies all its entries at every doubling.
+        const grow = alloc === "dynamic" && id.startsWith("V-") ? doubled(k) : 0;
+        const vector = (put, get, sort) => ({ put: put + (grow ? (grow - 1) / k : 0), get, scan: sort + k * rqSel(), worstPut: put + grow / 2 });
         // A range whose bounds share the whole prefix stays inside one bucket.
-        const onePrefix = globalCfg.seek === "total" && globalCfg.cpl >= xLen;
-        const read = c.next * (onePrefix ? Math.min(kappa, k * sel) : k * sel);
-        const snapshot = c.copy * k, sorted = snapshot + c.sort * k * logK;
-        const ordered = (step, n) => ({ insUs: c.put + step * n, pqUs: c.get + step * n, rqUs: c.get + step * n + read });
-        const hashed = (put, get) => ({ insUs: c.put + c.hash + put, pqUs: c.get + c.hash + get, rqUs: c.get + c.hash + get + (onePrefix ? 0 : snapshot) + read });
-        const grow = alloc === "dynamic" ? 1.1 : 1;
+        const onePrefix = globalCfg.seek === "total" && globalCfg.cpl >= X;
+        // Hashing the key and reaching its bucket is one step (Section 3.4), then the bucket is searched.
+        const hashed = (inPut, inGet, put = 1 + inPut, get = 1 + inGet) => ({ put, get, scan: onePrefix ? get + Math.min(kappa, k * rqSel()) : k + k * rqSel(), worstPut: put });
         switch (id) {
-          case "V-Qsort": return { insUs: c.put * grow, pqUs: c.get + sorted, rqUs: c.get + sorted + read };
-          case "V-Qscan": return { insUs: c.put * grow, pqUs: c.get + snapshot + c.scan * k, rqUs: c.get + sorted + read };
-          case "V-Sorted": return { insUs: c.put + c.shift * k, pqUs: c.get + snapshot + c.near * logK, rqUs: c.get + snapshot + c.near * logK + read };
-          case "Link-L": return ordered(c.node, k / 2);
-          case "Skip-L": case "B+-tree": return ordered(c.far, logK);
-          case "ART": return ordered(c.far, keyLen);
-          case "Hash-SL": return hashed(c.far * logKap, c.far * logKap);
-          case "Hash-LL": return hashed(c.node * kappa / 2, c.node * kappa / 2);
-          case "Hash-V": return hashed(c.shift * kappa, c.copy * kappa + c.near * logKap);
-          default: return ordered(c.near, logK);
+          case "V-Qsort": return vector(1, k * logK, k * logK);
+          case "V-Qscan": return vector(1, k, k * logK);
+          case "V-Sorted": return vector(k, k, k);
+          case "Link-L": return same(k, k * rqSel());
+          case "ART": return same(keyLen, k * rqSel());
+          case "Hash-SL": return hashed(logKap, logKap);
+          case "Hash-LL": return hashed(kappa, kappa);
+          case "Hash-V": return hashed(kappa, logKap);
+          default: return same(logK, k * rqSel()); // InSkip-L, Skip-L, B+-tree
         }
       }
 
-      // LSM knobs scale the write cost by the rounded averages of Mind the Buffer (Section 5.3).
-      function applyEnvLats(kCap, raw, debtVal) {
-        const knobs = (lp === 1 ? 1.2 : 1) * (1 + 0.1 * (globalCfg.T - 6));
-        const d = Math.min(3.5, Math.max(0, debtVal || 0));
-        return {
-          cpuInsUs: raw.insUs * knobs,
-          insUs: (raw.insUs + COST.flush / Math.max(1, kCap)) * knobs,
-          pqUs: raw.pqUs * (1 + 0.01 * d),
-          rqUs: raw.rqUs * (1 + 0.15 * d),
-        };
-      }
-
-      // 99th percentile of the operation mix, with each operation type exponentially distributed around its mean.
-      function mixP99(parts) {
-        const live = parts.filter(([share]) => share > 0);
-        if (!live.length) return 0;
-        const over = t => live.reduce((a, [share, mean]) => a + share * Math.exp(-t / mean), 0);
-        let lo = 0, hi = 40 * Math.max(...live.map(([, mean]) => mean));
-        for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (over(mid) > 0.01) lo = mid; else hi = mid; }
-        return hi;
-      }
-
+      // The rule in Adapt's own code (Mind the Buffer, Section 3.6).
       const ADAPT_CANDIDATES = ["InSkip-L", "V-Qscan", "Hash-LL", "Hash-SL", "Hash-V"];
       function adaptPick(phase) {
         const capSkip = calcBufCap("InSkip-L", M, E, H, cBytes);
@@ -2595,7 +2564,7 @@
           const capH = calcBufCap(hbuf, M, E, H, cBytes);
           if (capH.k <= 0) continue;
           if (hbuf === "Hash-LL") costs[hbuf] = w * logn + pq * logKap + rq * (n * logn);
-          else if (hbuf === "Hash-SL") costs[hbuf] = w * logn * 1.02 + pq * logKap + rq * (n * logn);
+          else if (hbuf === "Hash-SL") costs[hbuf] = w * logn + pq * logKap + rq * (n * logn);
           else costs[hbuf] = w * (n * logn) + pq * logKap + rq * (n * logn);
         }
 
@@ -2621,106 +2590,84 @@
       const totalPhW = Math.max(0.01, phWriteRaw.reduce((a, b) => a + b, 0));
       const avgWriteFrac = phWriteRaw.reduce((a, b) => a + b, 0) / phWeights.reduce((a, b) => a + b, 0);
 
-      // Replays all writes of the workload in 220 steps and stops after the given fraction of them.
-      function runDiscreteLsmSim(stopFrac) {
-        const totalWBytes = globalCfg.N * avgWriteFrac * E;
-        const geomSum = [0, 1, 2, 3].reduce((s, i) => s + Math.pow(globalCfg.T, i), 0);
-        const flushBytesBase = Math.max(E, calcBufCap(cState.buf, M, E, H, cBytes).k * E);
-        const L1Cap = Math.max(flushBytesBase * 0.65, (globalCfg.N * E) / Math.max(1, geomSum));
-        const caps = [4 * M, L1Cap, L1Cap * globalCfg.T, L1Cap * Math.pow(globalCfg.T, 2), L1Cap * Math.pow(globalCfg.T, 3)];
-        const lv = [0, 0, 0, 0, 0];
-        const debtNow = () => [1, 2, 3].reduce((s, i) => s + Math.max(0, lv[i] - caps[i]), 0) / 1e9;
-        let l0Files = 0, flushes = 0, flushPages = 0, compactions = 0, dataMoved = 0;
-        const epochs = 220, stop = stopFrac * epochs;
-        const phaseSnaps = [];
-        let cumW = 0, nextBreakIdx = 0;
-        const phBreaks = phWriteRaw.map(pw => { cumW += pw; return (cumW / totalPhW) * epochs; });
-        // A workload that never fills the buffer writes nothing to disk.
-        const snap = () => flushes < 1 ? { flushes: 0, dataGB: 0, debtGB: 0 }
-          : { flushes: Math.floor(flushes + 1e-6), dataGB: Number((dataMoved / 1e9).toFixed(2)), debtGB: Number(debtNow().toFixed(3)) };
-
-        for (let ep = 0; ep < stop && totalWBytes > 0; ep++) {
-          const chunk = (totalWBytes / epochs) * Math.min(1, stop - ep);
-          const pIdxNow = phBreaks.findIndex(b => (ep + 1) <= b + 1e-9);
-          const curPhaseObj = phases[pIdxNow === -1 ? lastPh : pIdxNow];
-          const epBuf = cState.buf === "Adapt" ? adaptPick(curPhaseObj) : cState.buf;
-          const capEp = calcBufCap(epBuf, M, E, H, cBytes);
-          const fbEp = Math.max(E, capEp.k * E);
-          const envEp = applyEnvLats(capEp.k, calcOpLatUs(epBuf, capEp.k, H, X), 0);
-          // Faster ingestion leaves compaction further behind, levelling off as in Fig. 15A, where most buffers end up close together.
-          const rate = 1.0 / envEp.insUs, insPressure = 0.6 * rate / (rate + 0.03);
-          const flushRatio = Math.min(1.0, fbEp / M);
-          const l0Trigger = 2.0 + 1.5 * (1.0 - flushRatio);
-
-          lv[0] += chunk;
-          dataMoved += chunk;
-          const flEp = chunk / fbEp;
-          flushes += flEp;
-          flushPages += flEp * Math.ceil(fbEp / 4096);
-          l0Files += flEp;
-          if (l0Files >= l0Trigger) {
-            const nTrig = Math.max(1, Math.floor(l0Files / l0Trigger));
-            const drainPerTrig = (lp === 1 ? 0.88 : 0.72) * (0.85 + 0.15 * flushRatio);
-            const drainL0 = 1.0 - Math.pow(1.0 - drainPerTrig, Math.min(nTrig, 12));
-            const moved = lv[0] * drainL0;
-            lv[0] -= moved;
-            l0Files = Math.max(0, l0Files - nTrig * l0Trigger * drainPerTrig);
-            lv[1] += moved;
-            dataMoved += moved * (1.2 + 0.8 * Math.min(2.4, M / fbEp));
-            compactions += moved / (4 * fbEp);
-          }
-          const depthDecays = [0, 0.65, 2.25, 10.5];
-          for (let i = 1; i <= 3; i++) {
-            if (lv[i] > caps[i]) {
-              const excess = lv[i] - caps[i];
-              const compScale = 0.75 + 0.25 * flushRatio;
-              const compFrac = lp === 1 ? 0.96 : Math.min(0.85, (0.14 / (insPressure * depthDecays[i])) * compScale);
-              const mv = excess * compFrac;
-              lv[i] -= mv; lv[i + 1] += mv;
-              dataMoved += mv * (1.0 + 0.25 * globalCfg.T * Math.min(2.0, M / fbEp));
-              compactions += mv / (4 * M); // a compaction merges about four files, RocksDB's L0 trigger
+      // Replays the flushes and leveled compactions of the whole workload. Level i holds M * T^i, and L0 is merged into L1
+      // at four files. Moving x bytes down also rewrites the same share of the next level, as keys are uniform.
+      function runLsm() {
+        const totalW = globalCfg.N * avgWriteFrac * E, r = globalCfg.compSpeed;
+        const share = p => { const i = Math.min(lastPh, Math.floor(p * phases.length)); return (phWriteRaw.slice(0, i).reduce((a, b) => a + b, 0) + phWriteRaw[i] * (p * phases.length - i)) / totalPhW; };
+        // One mark per progress step (0 to 100%), then one per phase end.
+        const marks = [...Array.from({ length: 101 }, (_, i) => share(i / 100)), ...phases.map((_, i) => share((i + 1) / phases.length))].map((s, i) => ({ i, at: s * totalW }));
+        const out = Array(marks.length);
+        marks.sort((a, b) => a.at - b.at);
+        const ends = phases.map((_, i) => share((i + 1) / phases.length) * totalW);
+        const fbs = phases.map(p => calcBufCap(cState.buf === "Adapt" ? adaptPick(p) : cState.buf, M, E, H, cBytes).k * E);
+        const cap = i => M * Math.pow(globalCfg.T, i), lv = [0, 0];
+        let files = 0, merged = 0, budget = 0, waited = 0, flushes = 0, pages = 0, compactions = 0, done = 0, ph = 0, next = 0;
+        const snap = at => {
+          const over = lv.reduce((a, v, i) => a + (i ? Math.max(0, v - cap(i)) : v * Math.max(0, 1 - 4 / Math.max(4, files))), 0);
+          return {
+            flushes, flushIOs: pages, compactions: Math.round(compactions), dataMovedGB: (done + merged) / 1e9, debtGB: over / 1e9,
+            fillFrac: (at - done) / fbs[ph], levels: lv.map((v, i) => i ? v / cap(i) : files / 4),
+            writeAmp: done ? 1 + merged / done : 0,
+            speed: !done ? 1 : lp === 1 ? Math.min(1, r * done / Math.max(1, merged)) : done / (done + waited),
+          };
+        };
+        // A buffer without room for one entry flushes after every write.
+        if (fbs.some((f, i) => f <= 0 && phWriteRaw[i] > 0)) {
+          marks.forEach(m => { out[m.i] = { flushes: Math.floor(m.at / E), flushIOs: 0, compactions: 0, dataMovedGB: 0, debtGB: 0, fillFrac: 0, levels: [0, 0], writeAmp: 0, speed: 0 }; });
+          return out;
+        }
+        for (;;) {
+          while (ph < lastPh && done >= ends[ph] - 1) ph++;
+          const f = fbs[ph];
+          while (next < marks.length && marks[next].at < done + f) { out[marks[next].i] = snap(marks[next].at); next++; }
+          if (next >= marks.length) return out;
+          done += f; lv[0] += f; files++; flushes++; pages += Math.ceil(f / 4096); budget += r * f;
+          for (;;) {
+            // The fullest level goes first. RocksDB stops writes while L0 has 36 files, so they then wait for compaction.
+            let pick = -1, score = 1 + 1e-9;
+            for (let i = 1; i < lv.length; i++) if (lv[i] / cap(i) > score) { pick = i; score = lv[i] / cap(i); }
+            if (files >= 4 && files / 4 >= score) pick = 0;
+            const wait = cost => { if (cost > budget) { waited += (cost - budget) / r; budget = cost; } };
+            if (pick < 0) { budget = 0; break; }
+            if (pick === 0) {
+              const cost = lv[0] + lv[1];
+              if (lp !== 1 && files >= 36) wait(cost);
+              if (lp !== 1 && cost > budget) break;
+              budget -= cost; merged += cost; lv[1] = cost; lv[0] = 0; files = 0; compactions++;
+            } else {
+              if (pick === lv.length - 1) lv.push(0);
+              const perByte = 1 + lv[pick + 1] / lv[pick], over = lv[pick] - cap(pick);
+              if (lp !== 1 && files >= 36) wait(over * perByte);
+              const x = lp === 1 ? over : Math.min(over, budget / perByte);
+              if (x < 1) break;
+              budget -= x * perByte; merged += x * perByte; lv[pick] -= x; lv[pick + 1] += x; compactions += x / M;
             }
           }
-          while (nextBreakIdx < phases.length && (ep + 1) >= Math.floor(phBreaks[nextBreakIdx])) {
-            phaseSnaps.push(snap());
-            nextBreakIdx++;
-          }
+          if (lp === 1) budget = 0;
         }
-        while (phaseSnaps.length < phases.length) phaseSnaps.push(snap());
-        const onDisk = flushes >= 1;
-        const fill = i => onDisk ? Number((lv[i] / caps[i]).toFixed(2)) : 0;
-        const { flushes: nFl, dataGB: dataMovedGB, debtGB } = snap();
-        return { flushes: nFl, flushIOs: onDisk ? Math.round(flushPages) : 0, fillFrac: flushes - Math.floor(flushes), compactions: onDisk ? Math.round(compactions) : 0, dataMovedGB, debtGB,
-          levels: { L0: fill(0), L1: fill(1), L2: fill(2), L3: fill(3), L4: fill(4) }, phaseSnaps };
       }
+      // Moving the playback position needs no new replay.
+      const lsmKey = JSON.stringify([cState.buf, M, E, H, X, cBytes, lp, globalCfg.T, globalCfg.compSpeed, globalCfg.N, phases]);
+      const lsmCache = computeColModel.cache ||= new Map();
+      if (!lsmCache.has(lsmKey)) { if (lsmCache.size > 60) lsmCache.clear(); lsmCache.set(lsmKey, runLsm()); }
+      const lsm = lsmCache.get(lsmKey), now = lsm[Math.round(prog * 100)];
 
-      // The timeline gives every phase equal width, so turn the position into the share of writes done by then.
-      const inPhase = Math.min(1, prog * phases.length - phaseIdx);
-      const writesDone = (phWriteRaw.slice(0, phaseIdx).reduce((a, b) => a + b, 0) + phWriteRaw[phaseIdx] * inPhase) / totalPhW;
-      const simCur = runDiscreteLsmSim(writesDone);
-      const simFull = writesDone >= 1 ? simCur : runDiscreteLsmSim(1);
-      const { flushes, flushIOs, fillFrac, compactions, dataMovedGB, debtGB, levels } = simCur;
-
-      const sig = v => Number(v.toPrecision(v >= 100 ? 4 : 3));
+      const sig = v => Number(v.toPrecision(v >= 1000 ? 4 : 3));
+      const mixSteps = (s, { w, pq, rq }) => w * s.put + pq * s.get + rq * s.scan;
+      const base = opSteps("InSkip-L", calcBufCap("InSkip-L", M, E, H, cBytes).k);
       const series = phases.map((phItem, idx) => {
         const id = cState.buf === "Adapt" ? adaptPick(phItem) : cState.buf;
-        const capP = calcBufCap(id, M, E, H, cBytes);
-        const snap = simFull.phaseSnaps[idx];
-        const lats = applyEnvLats(capP.k, calcOpLatUs(id, capP.k, H, X), snap.debtGB);
-        const { w, pq, rq } = phItem;
-        const usPerOp = w * lats.insUs + pq * lats.pqUs + rq * lats.rqUs;
-        // Growing a dynamic vector raises the slowest writes by 1.2x (Fig. 10A).
-        // A flush delays one write in K, so it only reaches the 99th percentile when K < 100 (compare Fig. 16A and 16F).
-        const tailIns = (capP.k < 100 ? lats.insUs : lats.cpuInsUs) * (alloc === "dynamic" && (id.startsWith("V-Qs") || id === "Hash-V") ? 1.2 : 1);
+        const capP = calcBufCap(id, M, E, H, cBytes), end = lsm[101 + idx];
+        const s = opSteps(id, capP.k), val = v => capP.k > 0 ? sig(v) : NaN;
         return {
-          label: phItem.id, tput: sig(1 / usPerOp), flushes: snap.flushes,
-          ohPct: Number(capP.oh.toFixed(1)), dataGB: snap.dataGB,
-          pqUs: sig(lats.pqUs), rqUs: sig(lats.rqUs),
-          debtGB: snap.debtGB, p99Us: sig(mixP99([[w, tailIns], [pq, lats.pqUs], [rq, lats.rqUs]])), picked: id,
+          label: phItem.id, steps: val(mixSteps(s, phItem)), vsBase: mixSteps(s, phItem) / mixSteps(base, phItem),
+          pqSteps: val(s.get), rqSteps: val(s.scan), worstPut: val(s.worstPut), flushes: end.flushes,
+          ohPct: Number(capP.oh.toFixed(1)), dataGB: Number(end.dataMovedGB.toFixed(2)), debtGB: Number(end.debtGB.toFixed(3)), picked: id,
         };
       });
       const cur = series[phaseIdx];
-      return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, H, X, T: globalCfg.T, lp, alloc, K, ohPct, kappa, flushes, flushIOs, fillFrac, compactions, dataMovedGB, levels, debtGB, cur, series };
+      return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, H, X, T: globalCfg.T, lp, alloc, K, ohPct, kappa, ...now, cur, series };
     }
 
     function drawMiniBufferSvg(model, fillPct = 50) {
@@ -2802,17 +2749,10 @@
         }
 
         function drawLsmBushSvg(model) {
-          const W = 260, H = 98;
-          const tNorm = Math.pow(Math.max(2, model.T || 6) / 6, 0.25);
-          const capWidths = {
-            L0: 12,
-            L1: 18 * tNorm,
-            L2: 30 * tNorm,
-            L3: 50 * tNorm,
-            L4: 84 * tNorm,
-          };
-          const barLeft = 24, barRightLimit = W - 40, availW = barRightLimit - barLeft;
-          const lvls = ["L0", "L1", "L2", "L3", "L4"];
+          const n = Math.max(4, model.levels.length), W = 260, H = 8 + n * 18;
+          const lvls = Array.from({ length: n }, (_, i) => i);
+          const capWidths = lvls.map(i => 12 * Math.pow(model.T, i * 0.28)); // compressed, so that small levels stay visible
+          const barLeft = 24, barRightLimit = W - 44, availW = barRightLimit - barLeft;
           const maxRawW = Math.max(availW, ...lvls.map(l => capWidths[l] * Math.max(1, model.levels[l] || 0)));
           const fitScale = availW / maxRawW;
           let out = "";
@@ -2822,7 +2762,7 @@
             const actW = Math.max(0, capWidths[lvl] * ratio * fitScale);
             const inCapW = Math.min(actW, capW);
             const overW = Math.max(0, actW - capW);
-            out += `<text x="4" y="${y + 10}" font-size="9.5" font-weight="700" fill="#2f3b48">${lvl}</text>`;
+            out += `<text x="4" y="${y + 10}" font-size="9.5" font-weight="700" fill="#2f3b48">L${lvl}</text>`;
             out += `<rect x="${barLeft}" y="${y + 1}" width="${capW.toFixed(1)}" height="12" rx="2" fill="none" stroke="#c5d6ed" stroke-dasharray="2,2"/>`;
             if (inCapW > 0.5) {
               out += `<rect x="${barLeft + 1}" y="${y + 2.5}" width="${Math.max(2, inCapW - 1).toFixed(1)}" height="9" rx="1.5" fill="${model.color}" fill-opacity="0.82"/>`;
@@ -2833,7 +2773,7 @@
             for (let tx = 8; tx < actW - 3; tx += 8) {
               out += `<line x1="${(barLeft + tx).toFixed(1)}" y1="${y + 2.5}" x2="${(barLeft + tx).toFixed(1)}" y2="${y + 11.5}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1"/>`;
             }
-            out += `<text x="${W - 4}" y="${y + 10}" font-size="9" font-family="monospace" font-weight="700" fill="${ratio > 1.2 ? '#1f2933' : '#52606d'}" text-anchor="end">${ratio.toFixed(2)}x</text>`;
+            out += `<text x="${W - 4}" y="${y + 10}" font-size="9" font-family="monospace" font-weight="700" fill="${ratio > 1.2 ? '#1f2933' : '#52606d'}" text-anchor="end">${ratio >= 100 ? Math.round(ratio) : ratio.toFixed(2)}x</text>`;
           });
           return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${out}</svg>`;
         }
@@ -2871,7 +2811,7 @@
         function drawChartFrame(title, xLabels, seriesList, ySuffix = "", isLog = false, maxY = null, activeIdx = null, xTitle = "", yTitle = "", size = {}) {
           const W = size.W || 336, H = size.H || 206, padL = 62, padR = 18, padT = 16, padB = 42;
           const allVals = seriesList.flatMap(s => s.vals).filter(v => isFinite(v));
-          const dataMax = maxY ?? Math.max(1e-3, ...allVals);
+          const dataMax = maxY ?? (Math.max(0, ...allVals) || 1);
           // Round the axis up to a "nice" value so ticks read 0, 0.25, 0.5, ... instead of fractions of the data max.
           const niceStep = (() => { const raw = dataMax / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * mag; })();
           const rawMax = isLog ? dataMax : Math.ceil(dataMax / niceStep - 1e-9) * niceStep;
@@ -2911,6 +2851,7 @@
           svg += `<text x="13" y="${yMid.toFixed(1)}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle" transform="rotate(-90 13 ${yMid.toFixed(1)})">${yLbl}</text>`;
           svg += `<text x="${xMid.toFixed(1)}" y="${H - 5}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle">${xLbl}</text>`;
           seriesList.forEach((s, idx) => {
+            if (!s.vals.some(v => isFinite(v))) return; // a blocked buffer has no line
             const dim = state.hoverCol !== null && state.hoverCol !== idx;
             const sw = (state.hoverCol === idx) ? 3.2 : 2.1;
             const op = dim ? 0.22 : 1.0;
@@ -2948,7 +2889,7 @@
         }
         function globalCfgSeek() { return document.getElementById("inSeek").value; }
 
-        function fmtMops(v) { return (v >= 0.01 ? v.toFixed(3) : v.toFixed(Math.min(8, 2 - Math.floor(Math.log10(v))))) + " Mops/s"; }
+        function fmtSteps(v) { return v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : (v >= 10 ? Math.round(v).toLocaleString() : String(Number(v.toFixed(1)))); }
         function fmtCount(k) { return k >= 1e6 ? (k / 1e6).toFixed(1) + "M" : (k >= 1e3 ? Math.round(k / 1e3) + "K" : String(k)); }
 
         function renderAll() {
@@ -2996,7 +2937,7 @@
             const adaptRibbon = m.selected === "Adapt"
               ? `<div class="adapt-strip" style="grid-template-columns:repeat(${m.series.length},minmax(0,1fr));">${m.series.map((s, idx) => `<span class="adapt-chip ${idx === m.phaseIdx ? 'now' : ''}" style="background:${chipBg(s.picked)};color:#2f3b48;" title="${s.label}: ${s.picked}">${s.label}<br>${ABBR[s.picked] || s.picked}</span>`).join("")}</div>` : "";
             window.__colTips[m.colIdx] = `<strong>${m.selected}${m.selected === "Adapt" ? " (" + m.activeBuf + ")" : ""}</strong><br>Op: <b>${opB.txt}</b><br>Capacity K: <b>${m.K.toLocaleString()}</b> (${m.ohPct.toFixed(1)}% OH)<br>Fill: ${fillPct}% &bull; Flushes: <b>${m.flushes.toLocaleString()}</b>` + (m.kappa !== null ? `<br>&kappa; = ${m.kappa.toFixed(2)} entries/bucket` : "");
-            window.__lsmTips[m.colIdx] = `<strong>LSM Shape (T=${cfg.T}, low_pri=${m.lp})</strong><br>Debt: <b>${m.debtGB.toFixed(3)} GB</b><br>L0: ${m.levels.L0}x &bull; L1: ${m.levels.L1}x &bull; L2: ${m.levels.L2}x &bull; L3: ${m.levels.L3}x &bull; L4: ${m.levels.L4}x`;
+            window.__lsmTips[m.colIdx] = `<strong>LSM Shape (T=${cfg.T}, low_pri=${m.lp})</strong><br>Debt: <b>${m.debtGB.toFixed(2)} GB</b><br>Writes run at <b>${Math.round(m.speed * 100)}%</b> of full speed<br>Size against limit: ${m.levels.map((v, i) => `L${i} ${v.toFixed(2)}x`).join(" &bull; ")}`;
             return `
       <div class="col-card" style="border-color:var(--border);border-top:3px solid ${m.color};">
         <div class="col-banner" style="background:${m.color}16;"><select onchange="setColBuf(${m.colIdx}, this.value)">${opts}</select>${activeBadge}</div>
@@ -3005,7 +2946,7 @@
           ${drawMiniBufferSvg(m, fillPct)}
         </div>
         <div class="viz-box" onmousemove="showTip(event,window.__lsmTips[${m.colIdx}])" onmouseout="hideTip()" style="cursor:help;">
-          <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">${m.K === 0 && m.flushes > 0 ? 'writes stalled' : `compaction debt ${m.debtGB < 0.01 ? '&asymp; 0' : m.debtGB.toFixed(2)} GB`}</span></div>${drawLsmBushSvg(m)}
+          <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">${m.K === 0 && m.flushes > 0 ? 'writes stalled' : `debt ${m.debtGB < 0.01 ? '0' : m.debtGB.toFixed(2) + ' GB'}${m.speed < 0.995 ? `, writes at ${Math.round(m.speed * 100)}%` : ''}`}</span></div>${drawLsmBushSvg(m)}
         </div>
         <div class="col-details open">
           <div class="col-mini-scrub"><span>t=${state.colProgress[m.colIdx]}%</span><input type="range" min="0" max="100" value="${state.colProgress[m.colIdx]}" style="accent-color:${m.color};" oninput="setColProg(${m.colIdx}, this.value)" /></div>
@@ -3024,27 +2965,29 @@
             [false, "Active Buffer Type", "<span class=\"math\">Live data structure at <i>t</i>%: <i>C</i>(<i>b</i>) = <i>P</i>&middot;<i>f</i><sub><i>P</i></sub> + <i>G</i>&middot;<i>f</i><sub><i>G</i></sub> + <i>S</i>&middot;<i>f</i><sub><i>S</i></sub></span>", m => m.activeBuf, null],
             [true, "Estimated Flushes (at <span class=\"math\"><i>t</i></span>%)", "<span class=\"math\">Flush count = <i>N</i><sub><i>w</i></sub> / <i>K</i><sup><i>i</i></sup> &mdash; small <i>K</i><sup><i>i</i></sup> leads to frequent flushes</span>", m => blocked(m) || m.flushes.toLocaleString(), "min"],
             [false, "Flush I/Os (4 KB pages)", "<span class=\"math\">Pages written by flushes = flushes &middot; &lceil;<i>K</i><sup><i>i</i></sup> &middot; <i>E</i> / 4 KB&rceil;</span>. Close across buffers until <i>K</i> becomes very small", m => blocked(m) || m.flushIOs.toLocaleString(), "min"],
-            [false, "Compactions Triggered", "One compaction per four files: sum over levels of (data merged into the next level) / (4<i>M</i>)", m => blocked(m) || m.compactions.toLocaleString(), "min"],
-            [false, "Data Movement (GB)", "Flushed data + data merged into the next level &times; (1 + overlap). The overlap grows with <i>T</i> / 4 and with smaller files", m => blocked(m) || m.dataMovedGB.toFixed(1) + " GB", "min"],
-            [false, "Compaction Debt (GB)", "Sum over L1 to L3 of max(0, level size &minus; level capacity). Each level holds <i>T</i> times the one above", m => blocked(m) || m.debtGB.toFixed(2) + " GB", Math.max(...models.map(m => m.debtGB)) < 0.05 ? null : "min"],
-            [true, "Current Throughput", "1 / (<i>w</i> &middot; <i>t</i><sub>write</sub> + <i>pq</i> &middot; <i>t</i><sub>PQ</sub> + <i>rq</i> &middot; <i>t</i><sub>RQ</sub>)<br><i>t</i><sub>write</sub> = (work in the buffer + 100 ms / <i>K</i> for flushing) &times; knobs<br>Work in the buffer, in &mu;s: V-Qsort and V-Qscan 0.8, V-Sorted 0.8 + 0.0001<i>K</i>, Hash-V 1.1 + 0.0001&kappa;, others 0.4 + their point query<br>Disk reads are not included", m => blocked(m) || fmtMops(m.cur.tput), "max"],
-            [false, "Point Query Latency", "In a full buffer, in &mu;s:<br>V-Qsort: 0.4 + 0.0007<i>K</i> + 0.04<i>K</i> log<sub>2</sub> <i>K</i><br>V-Qscan: 0.4 + 0.0007<i>K</i> + 0.008<i>K</i><br>V-Sorted: 0.4 + 0.0007<i>K</i> + 0.06 log<sub>2</sub> <i>K</i><br>InSkip-L: 0.4 + 0.06 log<sub>2</sub> <i>K</i><br>Skip-L, B+-tree: 0.4 + 0.085 log<sub>2</sub> <i>K</i><br>ART: 0.4 + 0.085 &times; 8 key bytes<br>Link-L: 0.4 + 0.015<i>K</i><br>Hash-SL: 0.7 + 0.085 log<sub>2</sub> &kappa;<br>Hash-LL: 0.7 + 0.015&kappa;<br>Hash-V: 0.7 + 0.0007&kappa; + 0.06 log<sub>2</sub> &kappa;", m => blocked(m) || m.cur.pqUs.toLocaleString() + " &mu;s", "min"],
-            [false, "Range Query Latency", "Reach the first key + 0.2 &mu;s &times; entries returned (<i>s</i> &middot; <i>K</i>).<br>V-Qsort and V-Qscan sort a copy first. Hash-hybrids copy all entries, unless the range stays inside one bucket", m => blocked(m) || m.cur.rqUs.toLocaleString() + " &mu;s", "min"],
-            [true, "Tail <span class=\"math\"><i>p</i><sub>99</sub></span> Latency", "The time <i>t</i> that only 1% of operations exceed: sum of share &middot; e<sup>&minus;<i>t</i> / mean</sup> over writes, PQs and RQs = 1%", m => blocked(m) || m.cur.p99Us.toLocaleString() + " &mu;s", "min"],
+            [false, "Compactions Triggered", "L0 is merged into L1 once it has four files. Every other compaction moves one file of size <i>M</i> down a level", m => blocked(m) || m.compactions.toLocaleString(), "min"],
+            [false, "Data Movement (GB)", "Bytes written by flushes and leveled compaction, and in brackets the write amplification (bytes written per byte ingested).<br>Level <i>i</i> holds <i>M</i> &middot; <i>T</i><sup><i>i</i></sup>. Moving <i>x</i> bytes to the next level writes <i>x</i> &middot; (1 + size of the next level / size of this level)", m => blocked(m) || `${m.dataMovedGB.toFixed(1)} GB (${m.writeAmp.toFixed(1)}&times;)`, "min"],
+            [true, "Compaction Debt (GB)", "Data above the size limit of its level, summed over all levels. Level <i>i</i> holds <i>M</i> &middot; <i>T</i><sup><i>i</i></sup>, and L0 holds four files.<br><code>low_pri=0</code>: compaction can write only Compaction Speed bytes per byte ingested, and the rest stays as debt. Writes wait only while L0 has 36 files<br><code>low_pri=1</code>: writes wait, so there is no debt", m => blocked(m) || m.debtGB.toFixed(2) + " GB", Math.max(...models.map(m => m.debtGB)) < 1.05 * Math.min(...models.map(m => m.debtGB)) + 0.05 ? null : "min"],
+            [true, "Work per Operation (vs. InSkip-L)", "Steps in the buffer for the current mix: <i>w</i> &middot; put + <i>pq</i> &middot; get + <i>rq</i> &middot; scan, as in the cost model of Mind the Buffer (Section 3.6).<br>A step is one key compared, moved or copied.<br>Put: V-Qsort and V-Qscan 1, V-Sorted and Link-L <i>K</i>, skip-lists and B+-tree log<sub>2</sub> <i>K</i>, ART 8 key bytes, Hash-SL 1 + log<sub>2</sub> &kappa;, Hash-LL and Hash-V 1 + &kappa;<br>A growing vector also copies its entries at every doubling<br>Buffers within 3&times; of the lowest are marked as equal, because a step does not cost the same in every buffer.", m => blocked(m) || `${fmtSteps(m.cur.steps)} step${m.cur.steps === 1 ? "" : "s"} (${Number(m.cur.vsBase.toPrecision(2)).toLocaleString()}&times;)`, "min", m => m.cur.steps],
+            [false, "Point Query Work", "Steps in a full buffer (Mind the Buffer, Table 2):<br>V-Qsort: <i>K</i> log<sub>2</sub> <i>K</i><br>V-Qscan, V-Sorted, Link-L: <i>K</i><br>InSkip-L, Skip-L, B+-tree: log<sub>2</sub> <i>K</i><br>ART: 8 key bytes<br>Hash-SL, Hash-V: 1 + log<sub>2</sub> &kappa;<br>Hash-LL: 1 + &kappa;<br>Buffers within 3&times; of the lowest are marked as equal, because a step does not cost the same in every buffer.", m => blocked(m) || fmtSteps(m.cur.pqSteps) + " steps", "min", m => m.cur.pqSteps],
+            [false, "Range Query Work", "Steps in a full buffer (Mind the Buffer, Table 2), plus <i>s</i> &middot; <i>K</i> entries returned:<br>V-Qsort, V-Qscan: <i>K</i> log<sub>2</sub> <i>K</i><br>V-Sorted, Link-L: <i>K</i><br>InSkip-L, Skip-L, B+-tree: log<sub>2</sub> <i>K</i><br>ART: 8 key bytes<br>Hash-hybrids: <i>K</i>, or one bucket if the range stays inside it<br>Buffers within 3&times; of the lowest are marked as equal, because a step does not cost the same in every buffer.", m => blocked(m) || fmtSteps(m.cur.rqSteps) + " steps", "min", m => m.cur.rqSteps],
+            [false, "Slowest Write", "Steps of the most expensive single put. A growing vector copies all its entries when it doubles for the last time; a preallocated one never does.<br>Buffers within 3&times; of the lowest are marked as equal, because a step does not cost the same in every buffer.", m => blocked(m) || fmtSteps(m.cur.worstPut) + (m.cur.worstPut === 1 ? " step" : " steps"), "min", m => m.cur.worstPut],
           ];
           const visibleMetrics = state.showAllMetrics ? metricDefs : metricDefs.filter(d => d[0]);
           window.__metricTips = visibleMetrics.map(d => d[2]);
           let tbl = `<thead><tr><th>Metric</th>${models.map((m, i) => `<th style="border-top:4px solid ${m.color};">Col ${i + 1}: ${m.selected}</th>`).join("")}</tr></thead><tbody>`;
-          visibleMetrics.forEach(([_core, label, _formula, fn, opt], mIdx) => {
+          visibleMetrics.forEach(([_core, label, _formula, fn, opt, raw], mIdx) => {
             const valStrs = models.map(m => fn(m));
-            const rawNums = valStrs.map(s => (s === "Blocked" ? (opt === "min" ? Infinity : -Infinity) : parseFloat(String(s).replace(/,/g, ""))));
+            const rawNums = valStrs.map((s, i) => (s === "Blocked" ? (opt === "min" ? Infinity : -Infinity) : raw ? raw(models[i]) : parseFloat(String(s).replace(/,/g, ""))));
             const finiteNums = rawNums.filter(v => Number.isFinite(v));
             const bestVal = finiteNums.length ? (opt === "max" ? Math.max(...finiteNums) : (opt === "min" ? Math.min(...finiteNums) : null)) : null;
             const allWorst = rawNums.some(v => !Number.isFinite(v)) ? (opt === "min" ? Infinity : -Infinity) : (finiteNums.length ? (opt === "max" ? Math.min(...finiteNums) : (opt === "min" ? Math.max(...finiteNums) : null)) : null);
+            const tie = raw ? 3 : 1; // steps count work, so close values are equal
+
             tbl += `<tr><td style="cursor:help;" onmousemove="showTip(event,window.__metricTips[${mIdx}])" onmouseout="hideTip()">${label} <span class="tip">?</span></td>`;
             models.forEach((m, i) => {
               const valStr = valStrs[i];
-              const cls = (opt && bestVal !== null && bestVal !== allWorst && rawNums[i] === bestVal) ? "cell-best" : ((opt && allWorst !== null && bestVal !== allWorst && rawNums[i] === allWorst) ? "cell-bad" : "");
+              const cls = (opt && bestVal !== null && bestVal !== allWorst && rawNums[i] <= bestVal * tie && rawNums[i] >= bestVal) ? "cell-best" : ((opt && allWorst !== null && bestVal !== allWorst && rawNums[i] === allWorst) ? "cell-bad" : "");
               tbl += `<td class="${cls}">${valStr}</td>`;
             });
             tbl += `</tr>`;
@@ -3064,14 +3007,14 @@
           const mkS = getter => models.map(m => ({ name: m.label || m.selected, color: m.color, dash: m.dup ? "5,3" : "", vals: m.series.map(getter) }));
           const oneMix = state.phases.length === 1;
           const xLabel = oneMix ? "run split into 7 equal batches" : "workload phase";
-          const chart1 = drawChartFrame("1. Throughput Trajectory", xPh, mkS(s => s.tput), " Mops/s", false, null, apIdx, xLabel, "throughput (Mops/s)");
+          const chart1 = drawChartFrame("1. Work per Operation (log)", xPh, mkS(s => s.steps), " steps", true, null, apIdx, xLabel, "steps per operation");
           const chart2 = drawChartFrame("2. Cumulative Flushes", xPh, mkS(s => s.flushes), " flushes", false, null, apIdx, xLabel, "flush count");
           const chart3 = drawChartFrame("3. Buffer Metadata Overhead", xPh, mkS(s => s.ohPct), "%", false, 100, apIdx, xLabel, "metadata overhead (%)");
           const chart4 = drawChartFrame("4. Cumulative Data Movement", xPh, mkS(s => s.dataGB), " GB", false, null, apIdx, xLabel, "data movement (GB)");
-          const chart5 = drawChartFrame("5. Point Query Latency (log)", xPh, mkS(s => s.pqUs), " &mu;s", true, null, apIdx, xLabel, "PQ latency (&mu;s)");
-          const chart6 = drawChartFrame("6. Range Query Latency (log)", xPh, mkS(s => s.rqUs), " &mu;s", true, null, apIdx, xLabel, "RQ latency (&mu;s)");
+          const chart5 = drawChartFrame("5. Point Query Work (log)", xPh, mkS(s => s.pqSteps), " steps", true, null, apIdx, xLabel, "steps per PQ");
+          const chart6 = drawChartFrame("6. Range Query Work (log)", xPh, mkS(s => s.rqSteps), " steps", true, null, apIdx, xLabel, "steps per RQ");
           const chart7 = drawChartFrame("7. Compaction Debt", xPh, mkS(s => s.debtGB), " GB", false, Math.max(0.2, ...models.flatMap(m => m.series.map(s => s.debtGB))), apIdx, xLabel, "compaction debt (GB)");
-          const chart8 = drawChartFrame("8. <span class=\"math\"><i>p</i><sub>99</sub></span> Tail Latency (log)", xPh, mkS(s => s.p99Us), " &mu;s", true, null, apIdx, xLabel, "ops p99 latency (&mu;s)");
+          const chart8 = drawChartFrame("8. Slowest Write (log)", xPh, mkS(s => s.worstPut), " steps", true, null, apIdx, xLabel, "steps of the slowest write");
           const chart9 = drawChartFrame("9. Model Sweep: Overhead vs <span class=\"math\"><i>M</i></span>", ["64K", "256K", "1M", "4M", "16M", "64M", "256M", "1G"],
               models.map(m => ({
                 name: m.label || m.selected, color: m.color, dash: (m.dup || m.selected === "Adapt") ? "5,3" : "", vals: [64, 256, 1024, 4096, 16384, 65536, 262144, 1048576].map(kb =>
@@ -3092,14 +3035,14 @@
 
           document.getElementById("heroLegend").innerHTML = models.map(m => `<div class="hl-i"><span class="hl-sw" style="background:${m.color};"></span>${m.label}${m.selected === "Adapt" ? ` <span style="color:var(--muted);font-weight:500;">&rarr; ${m.activeBuf}</span>` : ""}</div>`).join("");
           const sc = TOUR.find(t => t.sc === state.activeScenario);
-          document.getElementById("watchLine").innerHTML = (sc ? `<b style="color:var(--text);">Look for:</b> ${sc.look} ` : "") + "The model counts work in the buffer and flushing, not disk reads.";
-          document.getElementById("heroChart").innerHTML = drawChartFrame(`Throughput ${state.phases.length === 1 ? "over the workload" : "in each workload phase"} (higher is better)`, xPh, mkS(s => s.tput), " Mops/s", false, null, apIdx, state.phases.length === 1 ? "workload batch (B1 to B7 have the same mix)" : xLabel, "throughput (Mops/s)", { W: 760, H: 220 });
+          document.getElementById("watchLine").innerHTML = (sc ? `<b style="color:var(--text);">Look for:</b> ${sc.look} ` : "") + "A step is one key compared, moved or copied in the buffer. Steps count work, not time: run RocksDB to measure speed.";
+          document.getElementById("heroChart").innerHTML = drawChartFrame(`Work per operation ${oneMix ? "over the run" : "in each workload phase"} (log scale, lower is better)`, xPh, mkS(s => s.steps), " steps", true, null, apIdx, xLabel, "steps per operation", { W: 760, H: 220 });
           document.getElementById("plotsGridCore3").innerHTML = [chart3, chart7, chart8].map(c => c.replace(/<h5>\d+\. /, "<h5>")).join("");
           document.getElementById("plotsGrid").innerHTML = [chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8, chart9, chart10, chart11].join("");
         }
 
         function resetKnobs(c) {
-          const v = { inN: 80000000, inM: c.M, inE: 128, inH: 100000, inX: 6, inT: 6, inSeek: "prefix", inCpl: 6, inSel: 0.001, inC: 8 };
+          const v = { inN: 80000000, inM: c.M, inE: 128, inH: 100000, inX: 6, inT: 6, inSeek: "prefix", inCpl: 6, inSel: 0.001, inC: 8, inR: 4 };
           for (const id in v) document.getElementById(id).value = v[id];
         }
 
@@ -3206,7 +3149,7 @@
           onMixEdit();
         });
 
-        ["inN", "inE", "inM", "inH", "inX", "inSeek", "inT", "inSel", "inCpl", "inC"].forEach(id => {
+        ["inN", "inE", "inM", "inH", "inX", "inSeek", "inT", "inSel", "inCpl", "inC", "inR"].forEach(id => {
           document.getElementById(id).addEventListener("change", () => { clearScenarioActive(); renderAll(); });
           document.getElementById(id).addEventListener("input", () => { clearScenarioActive(); renderAll(); });
         });
@@ -3590,9 +3533,9 @@
         // SECTION 4: COMPACTIONARY-STYLE SELECTED TAKEAWAYS (10 HANDBOOK RULES)
         // =========================================================================
         const TAKEAWAYS = [
-          { id: 1, title: "V-Qscan is preferred for write-intensive workloads (+47% over Skip-L)", bars: [["V-Qscan", 96, "+47% ins"], ["Skip-L", 65, "1.0× base"], ["Hash-SL", 38, "−45% ins"]], cfg: { preset: "write_only", M: 2, lp: 0, alloc: "static", b: ["Skip-L", "V-Qscan", "InSkip-L", "Hash-SL"] } },
-          { id: 2, title: "Use vector-variants under memory constraints (~14.4% OH vs 36–100% Hash)", bars: [["V-Qscan (256 KB)", 14.7, "14.7% OH"], ["InSkip-L (256 KB)", 22.9, "22.9% OH"], ["Hash-SL (256 KB)", 100, "100% OH"]], cfg: { preset: "setup7", M: 0.25, lp: 0, alloc: "static", b: ["InSkip-L", "V-Qscan", "Hash-V", "Hash-SL"] } },
-          { id: 3, title: "Vector-variants cut flushes (up to 16&times; fewer than Hash-SL) &amp; halve data movement", bars: [["V-Qsort", 43, "95 GB DM"], ["InSkip-L", 52, "115 GB DM"], ["Hash-SL", 100, "221 GB DM"]], cfg: { preset: "write_only", M: 2, lp: 0, alloc: "static", b: ["InSkip-L", "V-Qsort", "V-Qscan", "Hash-SL"] } },
+          { id: 1, title: "V-Qscan is preferred for write-intensive workloads (+47% over Skip-L)", bars: [["V-Qscan", 96, "+47% ins"], ["Skip-L", 65, "1.0× base"], ["Hash-SL", 38, "−45% ins"]], cfg: { preset: "write_only", M: 2, lp: 1, alloc: "static", b: ["Skip-L", "V-Qscan", "InSkip-L", "Hash-SL"] } },
+          { id: 2, title: "Use vector-variants under memory constraints (~14.4% OH vs 36–100% Hash)", bars: [["V-Qscan (256 KB)", 14.7, "14.7% OH"], ["InSkip-L (256 KB)", 22.9, "22.9% OH"], ["Hash-SL (256 KB)", 100, "100% OH"]], cfg: { preset: "setup7", M: 0.25, lp: 1, alloc: "static", b: ["InSkip-L", "V-Qscan", "Hash-V", "Hash-SL"] } },
+          { id: 3, title: "Vector-variants cut flushes (up to 16&times; fewer than Hash-SL) &amp; halve data movement", bars: [["V-Qsort", 43, "95 GB DM"], ["InSkip-L", 52, "115 GB DM"], ["Hash-SL", 100, "221 GB DM"]], cfg: { preset: "write_only", M: 2, lp: 1, alloc: "static", b: ["InSkip-L", "V-Qsort", "V-Qscan", "Hash-SL"] } },
           { id: 4, title: "InSkip-L for frequently shifting / less predictable workloads (static)", bars: [["InSkip-L RQ", 95, "Fastest RQ"], ["B+-tree RQ", 82, "Balanced"], ["Hash-V RQ", 45, "Snap Sort"]], cfg: { preset: "rq_heavy", M: 64, lp: 1, alloc: "static", b: ["InSkip-L", "B+-tree", "Hash-V", "V-Qsort"] } },
           { id: 5, title: "Use Hash-V when RAM is sufficient for PQ + short Prefixed-RQs (21.8% OH)", bars: [["Hash-V", 92, "21.8% OH"], ["Hash-LL", 86, "24.1% OH"], ["InSkip-L", 60, "0.5× PQ"]], cfg: { preset: "pq_heavy", M: 64, lp: 1, alloc: "static", b: ["InSkip-L", "Hash-V", "Hash-LL", "Hash-SL"] } },
           { id: 6, title: "Avoid V-Qsort when PQs or RQs occur (sorting takes 529 ms per PQ; up to 705&times; slower at 128 MB)", bars: [["V-Sorted", 1, "0.5 ms"], ["V-Qscan", 2, "6.3 ms"], ["V-Qsort", 100, "530 ms"]], cfg: { preset: "mixed_p3", M: 128, lp: 0, alloc: "static", b: ["V-Qsort", "V-Qscan", "InSkip-L", "Adapt"] } },

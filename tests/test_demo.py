@@ -15,11 +15,11 @@ DEMO_DIR = Path(__file__).resolve().parent.parent / "demo"
 sys.path.insert(0, str(DEMO_DIR))
 
 from analytical_model import (  # noqa: E402
-    analyze_lsm_knobs,
+    DEFAULT_SEVEN_PHASES,
+    adapt_select_buffer,
     build_tectonic_spec,
     compute_buffer_capacities,
     diagnose_handbook,
-    simulate_shifting_workload,
 )
 from rocksdb_runner import (  # noqa: E402
     find_working_version_bin,
@@ -59,25 +59,9 @@ class AnalyticalModelTests(unittest.TestCase):
         self.assertFalse(by_id1["Hash-LL"]["flush_blocked"])
         self.assertAlmostEqual(by_id1["Hash-LL"]["capacity_entries"], 1635, delta=1)
 
-    def test_lsm_knobs_belly_lsm(self) -> None:
-        k0 = analyze_lsm_knobs(low_pri=0, disable_wal=1)
-        k1 = analyze_lsm_knobs(low_pri=1, disable_wal=1)
-        self.assertTrue(k0["belly_lsm"])
-        self.assertFalse(k1["belly_lsm"])
-        self.assertGreater(k0["compaction_debt_gb"], 2.0)
-        self.assertLess(k1["compaction_debt_gb"], 0.05)
-
     def test_adapt_shifting_and_tectonic_export(self) -> None:
-        sim = simulate_shifting_workload()
-        self.assertEqual(len(sim["timeline"]), 7)
-        self.assertGreater(sim["transitions"], 0)
-        self.assertGreater(sim["speedup_vs_default"], 1.0)
-        allowed_adapt = {"InSkip-L", "V-Qscan", "Hash-LL", "Hash-SL", "Hash-V"}
-        for row in sim["timeline"]:
-            self.assertIn(row["adapt_buffer"], allowed_adapt)
-        self.assertEqual(sim["timeline"][0]["adapt_buffer"], "V-Qscan")
-        self.assertEqual(sim["timeline"][1]["adapt_buffer"], "Hash-LL")
-        self.assertEqual(sim["timeline"][5]["adapt_buffer"], "InSkip-L")
+        picks = [adapt_select_buffer(p["writes"], p["pqs"], p["rqs"])["selected"] for p in DEFAULT_SEVEN_PHASES]
+        self.assertEqual(picks, ["V-Qscan", "Hash-LL", "Hash-LL", "Hash-LL", "V-Qscan", "InSkip-L", "V-Qscan"])
         spec = build_tectonic_spec()
         self.assertEqual(len(spec["sections"][0]["groups"]), 7)
 

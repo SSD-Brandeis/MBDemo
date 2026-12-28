@@ -121,9 +121,7 @@ def compute_buffer_capacities(
         for x in x_vals:
             eff_buckets = min(float(h), domain_D ** x)
             kappa = max(1.0, k_vec / max(1.0, eff_buckets))
-            bucket_mem_ratio = (h * p) / M
-            penalty = 12.0 * bucket_mem_ratio if bucket_mem_ratio >= 0.5 else 0.0
-            access_cost = round(math.log2(kappa) + penalty, 2)
+            access_cost = round(math.log2(kappa), 2)
             regime = "H < D^X (limited buckets)" if h < (domain_D ** x) else (
                 "H = D^X (saturated)" if abs(h - domain_D ** x) < 1 else "H > D^X (small prefix)"
             )
@@ -154,64 +152,6 @@ def compute_buffer_capacities(
     }
 
 
-def analyze_lsm_knobs(
-    low_pri: int = 0,
-    disable_wal: int = 1,
-    buffer_mb: float = 64.0,
-    size_ratio: int = 6,
-) -> Dict[str, Any]:
-    """Model level fullness and compaction debt for InSkip-L from Fig. 15A–E & §5.3."""
-    if low_pri == 0 and disable_wal == 1:
-        levels = {"L0": 0.93, "L1": 4.74, "L2": 4.32, "L3": 2.19, "L4": 0.00}
-        debt_gb = 2.50
-        write_gain = 1.18
-        rq_penalty = 0.31
-    elif low_pri == 0 and disable_wal == 0:
-        levels = {"L0": 0.38, "L1": 3.37, "L2": 3.07, "L3": 2.43, "L4": 0.00}
-        debt_gb = 2.40
-        write_gain = 1.07
-        rq_penalty = 0.22
-    elif low_pri == 1 and disable_wal == 1:
-        levels = {"L0": 0.38, "L1": 1.04, "L2": 1.05, "L3": 1.04, "L4": 0.30}
-        debt_gb = 0.006
-        write_gain = 1.00
-        rq_penalty = 0.02
-    else:
-        levels = {"L0": 0.93, "L1": 1.02, "L2": 1.03, "L3": 1.03, "L4": 0.30}
-        debt_gb = 0.005
-        write_gain = 0.91
-        rq_penalty = 0.00
-
-    size_ratio_penalty = 1.0 - 0.045 * max(0, size_ratio - 2)
-    stall_reduction_pct = round(min(97.0, 97.0 * (math.log2(max(2.0, buffer_mb)) - 1.0) / 6.0), 1)
-    compaction_tail_mult = round(1.0 + 12.0 * (buffer_mb - 2.0) / 126.0, 2)
-
-    base_ins_kops = 140.0 * write_gain * size_ratio_penalty
-    base_pq_kops = 1.6 * (1.0 - 0.4 * rq_penalty)
-
-    return {
-        "knobs": {
-            "low_pri": low_pri,
-            "disable_wal": disable_wal,
-            "buffer_mb": buffer_mb,
-            "size_ratio": size_ratio,
-        },
-        "level_fullness": levels,
-        "compaction_debt_gb": debt_gb,
-        "belly_lsm": low_pri == 0,
-        "stall_reduction_pct": stall_reduction_pct,
-        "compaction_tail_multiplier": compaction_tail_mult,
-        "estimated_kops": {
-            "V-Qscan_insert": round(base_ins_kops * 1.38, 1),
-            "InSkip-L_insert": round(base_ins_kops * 0.95, 1),
-            "Hash-V_insert": round(base_ins_kops * 0.72, 1),
-            "V-Qsort_pq": round(base_pq_kops * 0.18, 2),
-            "InSkip-L_pq": round(base_pq_kops * 1.00, 2),
-            "Hash-LL_pq": round(base_pq_kops * 1.25, 2),
-        },
-    }
-
-
 def adapt_select_buffer(
     write_ratio: float,
     pq_ratio: float,
@@ -233,7 +173,7 @@ def adapt_select_buffer(
     }
     if has_prefix:
         costs["Hash-LL"] = write_ratio * logn + pq_ratio * log_kappa + rq_ratio * (n * logn)
-        costs["Hash-SL"] = write_ratio * logn * 1.02 + pq_ratio * log_kappa + rq_ratio * (n * logn)
+        costs["Hash-SL"] = write_ratio * logn + pq_ratio * log_kappa + rq_ratio * (n * logn)
         costs["Hash-V"]  = write_ratio * (n * logn) + pq_ratio * log_kappa + rq_ratio * (n * logn)
 
     winner = min(costs.items(), key=lambda kv: kv[1])[0]
@@ -314,80 +254,6 @@ def build_tectonic_spec(
     }
 
 
-def simulate_shifting_workload(
-    phases: List[Dict[str, Any]] | None = None,
-    buffer_mb: float = 64.0,
-    bucket_count: int = 100_000,
-    has_prefix: bool = True,
-) -> Dict[str, Any]:
-    """Simulate a multi-phase shifting workload comparing Adapt vs static baselines (Fig. 20–21)."""
-    phases = phases or DEFAULT_SEVEN_PHASES
-    n_entries = int((buffer_mb * 1024 * 1024) / 144)
-
-    def phase_perf(buf: str, w: float, pq: float, rq: float) -> Dict[str, float]:
-        if w >= 0.90 and pq == 0.0 and rq == 0.0:
-            tput_map = {"V-Qscan": 1.15, "V-Qsort": 1.14, "InSkip-L": 0.80, "Hash-LL": 0.52, "Hash-V": 0.65, "B+-tree": 0.78, "ART": 0.74}
-            p99_map  = {"V-Qscan": 8.1,  "V-Qsort": 8.4,  "InSkip-L": 11.8, "Hash-LL": 19.5, "Hash-V": 15.0, "B+-tree": 12.2, "ART": 13.0}
-        elif w >= 0.85 and pq > 0.0:
-            # Interleaved writes + small PQ fraction (e.g., P3 98%W/2%PQ): V-Qsort snapshot-sorts on PQs
-            tput_map = {"V-Qscan": 0.88, "V-Qsort": 0.06, "InSkip-L": 0.78, "Hash-LL": 0.84, "Hash-V": 0.86, "B+-tree": 0.76, "ART": 0.75}
-            p99_map  = {"V-Qscan": 640.0,"V-Qsort": 14500.0,"InSkip-L": 570.1,"Hash-LL": 510.0,"Hash-V": 490.0,"B+-tree": 610.0,"ART": 630.0}
-        elif pq >= 0.70:
-            tput_map = {"V-Qscan": 0.04, "V-Qsort": 0.002,"InSkip-L": 0.42, "Hash-LL": 0.64, "Hash-V": 0.59, "B+-tree": 0.40, "ART": 0.43}
-            p99_map  = {"V-Qscan": 12500.0,"V-Qsort": 45000.0,"InSkip-L": 5305.2,"Hash-LL": 1572.4,"Hash-V": 610.0,"B+-tree": 1620.0,"ART": 1490.0}
-        elif rq >= 0.50:
-            tput_map = {"V-Qscan": 0.08, "V-Qsort": 0.06, "InSkip-L": 0.31, "Hash-LL": 0.14, "Hash-V": 0.17, "B+-tree": 0.29, "ART": 0.25}
-            p99_map  = {"V-Qscan": 28000.0,"V-Qsort": 34000.0,"InSkip-L": 11863.1,"Hash-LL": 19500.0,"Hash-V": 17000.0,"B+-tree": 12400.0,"ART": 13500.0}
-        else:
-            tput_map = {"V-Qscan": 0.28, "V-Qsort": 0.05, "InSkip-L": 0.55, "Hash-LL": 0.58, "Hash-V": 0.61, "B+-tree": 0.52, "ART": 0.54}
-            p99_map  = {"V-Qscan": 1200.0,"V-Qsort": 8500.0,"InSkip-L": 620.0,"Hash-LL": 510.0,"Hash-V": 490.0,"B+-tree": 650.0,"ART": 610.0}
-        return {
-            "throughput_mops": tput_map.get(buf, 0.5),
-            "p99_us": p99_map.get(buf, 1000.0),
-        }
-
-    timeline = []
-    prev_buf = "InSkip-L"
-    transitions = 0
-    for idx, ph in enumerate(phases):
-        w = float(ph.get("writes", 0.0))
-        pq = float(ph.get("pqs", 0.0))
-        rq = float(ph.get("rqs", 0.0))
-        tot = max(1e-9, w + pq + rq)
-        w, pq, rq = w / tot, pq / tot, rq / tot
-
-        decision = adapt_select_buffer(w, pq, rq, n_entries=n_entries, bucket_count=bucket_count, has_prefix=has_prefix)
-        chosen = decision["selected"]
-        if idx > 0 and chosen != prev_buf:
-            transitions += 1
-        adapt_perf = phase_perf(chosen, w, pq, rq)
-        inskip_perf = phase_perf("InSkip-L", w, pq, rq)
-        vqsort_perf = phase_perf("V-Qsort", w, pq, rq)
-        prev_buf = chosen
-
-        timeline.append({
-            "phase": ph.get("name", f"P{idx+1}"),
-            "mix": {"writes": round(w, 2), "pqs": round(pq, 2), "rqs": round(rq, 2)},
-            "adapt_buffer": chosen,
-            "adapt_throughput_mops": adapt_perf["throughput_mops"],
-            "adapt_p99_us": adapt_perf["p99_us"],
-            "inskip_throughput_mops": inskip_perf["throughput_mops"],
-            "inskip_p99_us": inskip_perf["p99_us"],
-            "vqsort_throughput_mops": vqsort_perf["throughput_mops"],
-            "top_costs": list(decision["costs"].items())[:4],
-        })
-
-    avg_adapt = sum(x["adapt_throughput_mops"] for x in timeline) / len(timeline)
-    avg_inskip = sum(x["inskip_throughput_mops"] for x in timeline) / len(timeline)
-    return {
-        "transitions": transitions,
-        "avg_adapt_mops": round(avg_adapt, 3),
-        "avg_inskip_mops": round(avg_inskip, 3),
-        "speedup_vs_default": round(avg_adapt / max(1e-6, avg_inskip), 2),
-        "timeline": timeline,
-    }
-
-
 def diagnose_handbook(params: Dict[str, Any]) -> Dict[str, Any]:
     """Evaluate all 10 Practitioner Handbook guidelines (§6) for a given configuration."""
     buffer_id = params.get("buffer", "InSkip-L")
@@ -423,7 +289,7 @@ def diagnose_handbook(params: Dict[str, Any]) -> Dict[str, Any]:
         findings.append({
             "rule": "#8 (Compaction Debt)",
             "severity": "info",
-            "message": "low_pri=0 boosts ingestion (~18%) but overfills L1–L3 ('belly LSM') up to ~2.5 GB compaction debt. Enable low_pri=1 if predictable query/tail latency is required.",
+            "message": "low_pri=0 boosts ingestion (~18%) but overfills L1–L3 ('belly LSM') up to ~2.5 GB compaction debt in Mind the Buffer. Enable low_pri=1 if predictable query/tail latency is required.",
         })
     if shifting and buffer_id != "Adapt":
         findings.append({
@@ -437,7 +303,7 @@ def diagnose_handbook(params: Dict[str, Any]) -> Dict[str, Any]:
         reason = "Guideline #10: Dynamically switches across V-Qscan, Hash-LL/Hash-V, and InSkip-L on workload shifts."
     elif write_pct >= 85:
         rec = "V-Qscan"
-        reason = "Guidelines #1–#3: Highest write throughput, lowest 15% metadata overhead, and fewest flushes/compactions."
+        reason = "Guidelines #1–#3: Highest write throughput, lowest metadata overhead, and fewest flushes/compactions."
     elif rq_pct >= 25:
         rec = "InSkip-L"
         reason = "Guideline #4 & §5.1: Avoids hash-hybrid snapshot sorting overhead across both short and long range queries."

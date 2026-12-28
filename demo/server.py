@@ -13,11 +13,9 @@ from analytical_model import (
     BUFFERS,
     DEFAULT_SEVEN_PHASES,
     PRESET_WORKLOADS,
-    analyze_lsm_knobs,
     build_tectonic_spec,
     compute_buffer_capacities,
     diagnose_handbook,
-    simulate_shifting_workload,
 )
 from rocksdb_runner import (
     find_working_version_bin,
@@ -93,22 +91,6 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 meta_bytes=float(data.get("meta_bytes", 8)),
                 bucket_count=int(data.get("bucket_count", 100_000)),
                 prefix_len=int(data.get("prefix_len", 6)),
-            )
-            self._send_json(res)
-        elif self.path == "/api/analyze/knobs":
-            res = analyze_lsm_knobs(
-                low_pri=int(data.get("low_pri", 0)),
-                disable_wal=int(data.get("disable_wal", 1)),
-                buffer_mb=float(data.get("buffer_mb", 64)),
-                size_ratio=int(data.get("size_ratio", 6)),
-            )
-            self._send_json(res)
-        elif self.path == "/api/simulate/shifting":
-            res = simulate_shifting_workload(
-                phases=data.get("phases"),
-                buffer_mb=float(data.get("buffer_mb", 64)),
-                bucket_count=int(data.get("bucket_count", 100_000)),
-                has_prefix=bool(data.get("has_prefix", True)),
             )
             self._send_json(res)
         elif self.path == "/api/export/tectonic":
