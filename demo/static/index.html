@@ -1844,7 +1844,7 @@
           <li>
             <button type="button" class="hstep" id="hs-tune" aria-expanded="false" onclick="toggleStep('tune')">
               <span class="step-badge">2</span>
-              <span class="hs-txt"><b>Buffers &amp; Knobs</b><small id="hs-tune-sum">InSkip-L, V-Qscan, Hash-V, Adapt &bull; 64 MB</small></span>
+              <span class="hs-txt"><b>Buffers &amp; Knobs</b><small id="hs-tune-sum">InSkip-L, V-Qscan, Hash-V, Adapt &bull; 5 KB</small></span>
               <span class="chev">&#9656;</span>
             </button>
           </li>
@@ -1901,7 +1901,7 @@
             </div>
             <div class="ig">
               <span class="ig-lbl">Entry Size (<span class="math"><i>E</i></span>)</span>
-              <input id="inE" type="number" value="128" min="8" max="4096" step="8" autocomplete="off" />
+              <input id="inE" type="number" value="16" min="8" max="4096" step="8" autocomplete="off" />
               <span class="ig-unit">B</span>
             </div>
           </div>
@@ -1924,13 +1924,13 @@
 
           <div class="igs">
             <div class="ig">
-              <span class="ig-lbl" onmousemove="showTip(event,'Write buffer capacity M in MB (write_buffer_size).')" onmouseout="hideTip()" style="cursor:help;">Buffer Size (<span class="math"><i>M</i></span>)</span>
-              <input id="inM" type="number" value="64" min="0.0625" max="1024" step="0.25" autocomplete="off" />
-              <span class="ig-unit">MB</span>
+              <span class="ig-lbl" onmousemove="showTip(event,'Write buffer capacity M (write_buffer_size).')" onmouseout="hideTip()" style="cursor:help;">Buffer Size (<span class="math"><i>M</i></span>)</span>
+              <input id="inM" type="number" value="5" min="0" max="1024" step="any" autocomplete="off" />
+              <select id="inMUnit" aria-label="Buffer size unit" autocomplete="off" style="flex:none;width:auto;"><option>KB</option><option>MB</option></select>
             </div>
             <div class="ig">
               <span class="ig-lbl" onmousemove="showTip(event,'Number of hash buckets H (reserves H &middot; p bytes up front).')" onmouseout="hideTip()" style="cursor:help;">Buckets (<span class="math"><i>H</i></span>)</span>
-              <input id="inH" type="number" value="100000" min="1" max="1000000" step="1000" autocomplete="off" />
+              <input id="inH" type="number" value="256" min="1" max="1000000" step="1" autocomplete="off" />
             </div>
             <div class="btn-group-2" style="margin-bottom:0;">
               <button id="btnLp0" class="btn-policy" type="button" style="font-size:0.8rem;padding-left:4px;padding-right:4px;" onmousemove="showTip(event,'Writes go ahead of compaction, so data piles up in the upper disk levels.')" onmouseout="hideTip()"><code>low_pri=0</code> (writes first)</button>
@@ -2311,6 +2311,8 @@
 
     window.toggleAllMetrics = () => { state.showAllMetrics = !state.showAllMetrics; renderAll(); };
 
+    // The page opens with the settings behind Fig. 4C of Mind the Buffer.
+    const START = { M: 5 / 1024, E: 16, H: 256 };
     const DEMO_SCENARIOS = [
       { preset: "write_only", M: 64, E: 128, H: 100000, X: 6, lp: 1, T: 6, prog: 100, b: ["V-Qsort", "InSkip-L", "Hash-SL", "Hash-LL"] },
       { preset: "mixed5", M: 4, E: 128, H: 10000, X: 6, lp: 0, T: 6, prog: 100, b: ["InSkip-L", "V-Qscan", "Hash-LL", "Adapt"] },
@@ -2368,12 +2370,18 @@
         <p style="margin:6px 0 0;">Run <code>bash setup.sh &amp;&amp; python3 demo/server.py --port 8090</code> in the <a href="https://github.com/SSD-Brandeis/MBDemo" target="_blank" rel="noopener">BufferBench repository</a> and open <a href="http://127.0.0.1:8090" target="_blank" rel="noopener"><code>http://127.0.0.1:8090</code></a>.</p></details>`;
     }
 
+    const sizeText = mb => mb < 1 ? `${Number((mb * 1024).toPrecision(4))} KB` : `${Number(mb.toPrecision(4))} MB`;
+    function setBufSize(mb) {
+      document.getElementById("inM").value = mb < 1 ? mb * 1024 : mb;
+      document.getElementById("inMUnit").value = mb < 1 ? "KB" : "MB";
+    }
+
     function getGlobalCfg() {
       return {
         preset: document.getElementById("inPreset").value,
         N: Math.max(100000, parseFloat(document.getElementById("inN").value) || 80e6),
         E: Math.max(8, parseInt(document.getElementById("inE").value, 10) || 128),
-        M_mb: Math.max(0.0625, parseFloat(document.getElementById("inM").value) || 64),
+        M_mb: Math.max(1 / 1024, (parseFloat(document.getElementById("inM").value) || 64) / (document.getElementById("inMUnit").value === "KB" ? 1024 : 1)),
         cBytes: Math.max(0, parseFloat(document.getElementById("inC").value) || 0),
         H: Math.max(1, parseInt(document.getElementById("inH").value, 10) || 100000),
         X: Math.max(1, parseInt(document.getElementById("inX").value, 10) || 6),
@@ -2558,13 +2566,15 @@
         marks.sort((a, b) => a.at - b.at);
         const ends = phases.map((_, i) => share((i + 1) / phases.length) * totalW);
         const fbs = phases.map(p => calcBufCap(cState.buf === "Adapt" ? adaptPick(p) : cState.buf, M, E, H, cBytes).k * E);
+        // Tiny buffers flush millions of times. Beyond half a million, several flushes are replayed at once, so that the page stays responsive.
+        const batch = Math.max(1, Math.ceil(totalW / Math.min(...fbs) / 5e5));
         const cap = i => M * Math.pow(globalCfg.T, i), lv = [0, 0];
         let files = 0, merged = 0, budget = 0, waited = 0, flushes = 0, compactions = 0, done = 0, ph = 0, next = 0;
         const snap = at => {
           const over = lv.reduce((a, v, i) => a + (i ? Math.max(0, v - cap(i)) : v * Math.max(0, 1 - 4 / Math.max(4, files))), 0);
           return {
             flushes, compactions: Math.round(compactions), dataMovedGB: (done + merged) / 1e9, debtGB: over / 1e9,
-            fillFrac: (at - done) / fbs[ph], levels: lv.map((v, i) => i ? v / cap(i) : files / 4),
+            fillFrac: ((at - done) / fbs[ph]) % 1, levels: lv.map((v, i) => i ? v / cap(i) : files / 4),
           };
         };
         // A buffer without room for one entry flushes after every write.
@@ -2574,10 +2584,10 @@
         }
         for (;;) {
           while (ph < lastPh && done >= ends[ph] - 1) ph++;
-          const f = fbs[ph];
+          const f = fbs[ph] * batch;
           while (next < marks.length && marks[next].at < done + f) { out[marks[next].i] = snap(marks[next].at); next++; }
           if (next >= marks.length) return out;
-          done += f; lv[0] += f; files++; flushes++; budget += r * f;
+          done += f; lv[0] += f; files += batch; flushes += batch; budget += r * f;
           for (;;) {
             // The fullest level goes first. RocksDB stops writes while L0 has 36 files, so they then wait for compaction.
             let pick = -1, score = 1 + 1e-9;
@@ -2899,7 +2909,7 @@
             el.innerHTML = `<div class="hero-chart" style="padding:0;margin:0;"><div class="${total ? "saved-2" : ""}">${chart}${total}</div>
               <div class="hero-legend">${names.map(b => `<div class="hl-i"><span class="hl-sw" style="background:${bufColor(b)};"></span>${b}</div>`).join("")}</div></div>
               <p style="margin:10px 0 0;font-size:0.96rem;color:var(--muted);">${run.look ? `<b style="color:var(--text);">Look for:</b> ${run.look}<br>` : ""}${run.setup}</p>`;
-          } else el.innerHTML = `<p style="margin:0;">${state.activeScenario === null ? "There are no saved results for your own workload. Pick a scenario above to see its results." : "The RocksDB runs of this scenario have not finished yet."}</p>`;
+          } else el.innerHTML = `<p style="margin:0;">${state.activeScenario === null ? "There are no saved results for your own workload. Pick a scenario above to see its results." + (getGlobalCfg().M_mb < 0.0625 ? " RocksDB cannot use a buffer below 64 KB, so live runs use a larger one." : "") : "The RocksDB runs of this scenario have not finished yet."}</p>`;
           let live = null;
           try { live = JSON.parse(localStorage.getItem(liveKey())); } catch (_) { }
           if (document.getElementById("btnRunLiveCols").disabled) return; // a run is going
@@ -2924,7 +2934,7 @@
           const workLbl = presetSel.value !== "custom" ? presetSel.options[presetSel.selectedIndex].text.split(" (")[0]
             : (state.phases.length > 1 ? `Custom, ${state.phases.length} phases` : `Custom, ${p0.w}% W / ${p0.pq}% PQ / ${p0.rq}% RQ`);
           document.getElementById("hs-work-sum").textContent = `${workLbl} • E=${cfg.E}B`;
-          document.getElementById("hs-tune-sum").textContent = `${models.map(m => m.selected).join(", ")} • ${cfg.M_mb} MB, lp=${cfg.lp}`;
+          document.getElementById("hs-tune-sum").textContent = `${models.map(m => m.selected).join(", ")} • ${sizeText(cfg.M_mb)}, lp=${cfg.lp}`;
           document.getElementById("hs-res-sum").textContent = state.runMode === "sim"
             ? (state.hasEvaluated ? `${models[0].activePhase.id} • ${state.progress}%` : "Analytical sweep")
             : ("Measured on RocksDB");
@@ -3018,10 +3028,11 @@
           const cap = (m, M, E) => calcBufCap(m.activeBuf, M, E, m.H, cfg.cBytes).k || NaN, num = v => Number(v.toPrecision(3)), MB = 1024 * 1024;
           const plotA = drawCurveFrame("Metadata Overhead vs. Buffer Size", curves, (m, x) => (x * MB - cap(m, x * MB, cfg.E) * (cfg.E + cfg.cBytes)) / 1e6,
             { x: [1, 64], xTicks: [1, 16, 32, 48, 64], xTitle: "buffer size (MB)", yTitle: "metadata overhead (&times;10&#8310; B)", tip: (x, y) => `${num(x)} MB buffer: <b>${num(y)} &times; 10&#8310; B</b>` });
-          const plotB = drawCurveFrame("Metadata Overhead vs. Entry Size", curves, (m, x) => { const data = cap(m, m.M_mb * MB, x) * (x + cfg.cBytes); return 100 * (m.M_mb * MB - data) / data; },
+          const plotB = drawCurveFrame("Metadata Overhead vs. Entry Size", curves, (m, x) => { const M = m.M_mb * MB, { pe, fx } = calcBufCap(m.activeBuf, M, x, m.H, cfg.cBytes), data = (M - fx) / pe * (x + cfg.cBytes); return M > fx ? 100 * (M - data) / data : NaN; },
             { x: [4, 1024], xLog: true, yLog: true, xTicks: [4, 16, 64, 256, 1024], xTitle: "entry size (B)", yTitle: "overhead (% of entry data)", tip: (x, y) => `${Math.round(x)} B entries: <b>${num(y)}%</b>` });
-          const plotC = drawCurveFrame("Flush Count vs. Entries Count", curves, (m, x) => x * 1e6 / cap(m, m.M_mb * MB, cfg.E),
-            { x: [1, 100], xLog: true, xTicks: [1, 10, 100], xTitle: "entries count (M)", yTitle: "flush count", tip: (x, y) => `${num(x)}M entries: <b>${Math.ceil(y).toLocaleString()} flushes</b>` });
+          const many = Math.max(0, ...curves.map(m => 1e8 / cap(m, m.M_mb * MB, cfg.E)).filter(isFinite)) >= 1e5; // axis in millions
+          const plotC = drawCurveFrame("Flush Count vs. Entries Count", curves, (m, x) => x * (many ? 1 : 1e6) / cap(m, m.M_mb * MB, cfg.E),
+            { x: [1, 100], xLog: true, xTicks: [1, 10, 100], xTitle: "entries count (M)", yTitle: many ? "flush count (&times;10&#8310;)" : "flush count", tip: (x, y) => `${num(x)}M entries: <b>${Math.ceil(many ? y * 1e6 : y).toLocaleString()} flushes</b>` });
 
           const isPair = state.activeScenario === 0;
           document.getElementById("pairBar").style.display = isPair ? "" : "none";
@@ -3041,8 +3052,9 @@
         }
 
         function resetKnobs(c) {
-          const v = { inN: 80000000, inM: c.M, inE: 128, inH: 100000, inX: 6, inT: 6, inSel: 0.001, inC: 12, inR: 4 };
+          const v = { inN: 80000000, inE: 128, inH: 100000, inX: 6, inT: 6, inSel: 0.001, inC: 12, inR: 4 };
           for (const id in v) document.getElementById(id).value = v[id];
+          setBufSize(c.M);
         }
 
         window.loadScenario = (idx, opts = {}) => {
@@ -3096,7 +3108,7 @@
         window.exploreFree = () => {
           stopPlay();
           setRunMode("sim");
-          if (state.activeScenario !== null) { loadScenario(0, { openRes: false }); ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"].forEach((b, i) => { state.cols[i].buf = b; }); loadPreset("custom"); }
+          if (state.activeScenario !== null) { loadScenario(0, { openRes: false }); ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"].forEach((b, i) => { state.cols[i].buf = b; }); loadPreset("custom"); setBufSize(START.M); document.getElementById("inE").value = START.E; document.getElementById("inH").value = START.H; }
           clearScenarioActive();
           renderAll();
           openStep("work");
@@ -3148,7 +3160,7 @@
           onMixEdit();
         });
 
-        ["inN", "inE", "inM", "inH", "inX", "inT", "inSel", "inC", "inR"].forEach(id => {
+        ["inN", "inE", "inM", "inMUnit", "inH", "inX", "inT", "inSel", "inC", "inR"].forEach(id => {
           document.getElementById(id).addEventListener("change", () => { clearScenarioActive(); renderAll(); });
           document.getElementById(id).addEventListener("input", () => { clearScenarioActive(); renderAll(); });
         });
@@ -3398,7 +3410,8 @@
           const profile = (document.getElementById("liveRunProfile") && document.getElementById("liveRunProfile").value) || "quick";
           const isPair = state.activeScenario === 0; // needs a buffer large enough for the sort to show
           const isQuick = !isPair && profile === "quick";
-          const liveM = isPair ? 1 : isQuick ? 0.0625 : (cfg.M_mb <= 0.5 ? cfg.M_mb : 0.25);
+          const liveM = isPair ? 1 : isQuick ? 0.0625 : (cfg.M_mb >= 0.0625 && cfg.M_mb <= 0.5 ? cfg.M_mb : 0.25);
+          const liveE = Math.max(24, cfg.E); // the generated keys have 15 bytes and the values at least 8
           const liveH = isQuick
             ? Math.max(64, Math.min(cfg.H, 1024))
             : Math.max(64, Math.min(cfg.H, Math.floor((liveM * 1024 * 1024 * 0.4) / 8)));
@@ -3414,13 +3427,13 @@
             ops: Math.max(100, Math.round((opBudget * p.len) / totalLen / 100) * 100),
           }));
           btn.disabled = true; btn.textContent = "Running RocksDB C++...";
-          area.innerHTML = `<p>Executing <code>working_version</code> (${isPair ? "Scenario 1" : isQuick ? "Quick Run" : "Full Run"}) across <b>${bufs.join(", ")}</b>${isPair ? " on two workloads" : ""} (M=${liveM} MB, H=${liveH.toLocaleString()}, X=${cfg.X}, E=${cfg.E}B)...</p>`;
+          area.innerHTML = `<p>Executing <code>working_version</code> (${isPair ? "Scenario 1" : isQuick ? "Quick Run" : "Full Run"}) across <b>${bufs.join(", ")}</b>${isPair ? " on two workloads" : ""} (M=${sizeText(liveM)}, H=${liveH.toLocaleString()}, X=${cfg.X}, E=${liveE}B)...</p>`;
           try {
             const run = phases => api("/api/run/live", {
               buffers: bufs,
               phases,
               buffer_mb: liveM,
-              entry_bytes: cfg.E,
+              entry_bytes: liveE,
               bucket_count: liveH,
               prefix_len: cfg.X,
               low_pri: cfg.lp,
@@ -3435,7 +3448,7 @@
                 if (!runs.at(-1).available) { area.innerHTML = `<div style="color:var(--text);">${runs.at(-1).error}</div>`; return; }
               }
               const kops = runs[0].results.map((r, i) => runs.map(x => x.results[i].phases[0].throughput_kops));
-              area.innerHTML = `<p style="margin:0 0 8px;color:var(--text);">Each buffer ran both workloads on a new database (${opBudget.toLocaleString()} operations, M=${liveM} MB, H=${liveH.toLocaleString()}).</p>` +
+              area.innerHTML = `<p style="margin:0 0 8px;color:var(--text);">Each buffer ran both workloads on a new database (${opBudget.toLocaleString()} operations, M=${sizeText(liveM)}, H=${liveH.toLocaleString()}).</p>` +
                 drawChartFrame("Measured throughput on two workloads (log scale, higher is better)", PAIR.map(p => p.label), bufs.map((b, i) => ({ name: b, color: bufColor(b), vals: kops[i] })), " Kops/s", true, null, null, "workload", "throughput (Kops/s)", { W: 760, H: 220, padR: 44 }) +
                 `<table class="booktabs"><thead><tr><th>Buffer</th>${PAIR.map(p => `<th>${p.label} (Kops/s)</th>`).join("")}<th>Slowdown</th></tr></thead><tbody>${bufs.map((b, i) =>
                   `<tr><td>${b}</td><td>${kops[i][0]}</td><td>${kops[i][1]}</td><td>${(kops[i][0] / kops[i][1]).toFixed(1)}&times;</td></tr>`).join("")}</tbody></table>`;
@@ -3449,7 +3462,7 @@
               ? `<div style="margin-bottom:8px;"><strong>Actual C++ <code>./db/LOG</code> Adapt Selections:</strong> <code>${adaptRow.adapt_selections.join(" &rarr; ")}</code></div>` : "";
             const phaseCols = (res.results[0] && res.results[0].phases) ? res.results[0].phases.map(p => p.phase.split("_")[0]) : [];
             const phaseHdrs = phaseCols.map(p => `<th>${p} (Kops / p99)</th>`).join("");
-            const capNote = ` <span style="color:var(--muted);font-weight:400;">(${isQuick ? "Quick Run" : "Full Run"}: M=${liveM} MB, H=${liveH.toLocaleString()})</span>`;
+            const capNote = ` <span style="color:var(--muted);font-weight:400;">(${isQuick ? "Quick Run" : "Full Run"}: M=${sizeText(liveM)}, H=${liveH.toLocaleString()})</span>`;
 
             // Generate 3 live Experimental SVG plots directly from RocksDB C++ telemetry
             const liveLegend = `<div class="legend-bar" style="margin:8px 0 10px;border:1px solid var(--border);padding:5px 10px;">` +
