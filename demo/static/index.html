@@ -196,13 +196,6 @@
       margin-bottom: 2px;
     }
 
-    .ov-ds-desc {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.38;
-      margin-top: 4px;
-    }
-
     /* Two-Column 4-Step Studio Layout */
     .inaction {
       display: grid;
@@ -535,7 +528,6 @@
     .sel-row[hidden] { display: none; }
     .sel-row .ig { margin-bottom: 0; flex: 0 1 260px; }
     .sel-row .ig input { border: none; border-radius: 0; }
-    #selNote { color: var(--muted); font-size: 0.9rem; }
     .mix-title { font-weight: 700; margin-bottom: 6px; }
     .mix-row.mix-view { grid-template-columns: 160px minmax(0, 1fr) 190px; }
     .mix-text { color: var(--muted); font-size: 0.9rem; }
@@ -1468,13 +1460,14 @@
     .res-modebar .seg button { padding:4px 10px; font-size:0.9rem; }
     .hero-chart { margin-top:14px; padding:12px 16px 10px; }
     .hero-chart .plot-frame { border:none; padding:0; border-radius:0; }
-    .saved-2 { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:12px; }
+    .hero-chart #heroChart, .saved-1 { max-width:640px; margin:0 auto; }
+    .runs-line { margin:6px 0 0; font-size:0.92rem; color:var(--muted); text-align:center; cursor:help; }
+    .saved-2 { max-width:940px; margin:0 auto; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:12px; }
     @media (max-width: 960px) { .saved-2 { grid-template-columns:minmax(0,1fr); } }
     .hero-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 22px; font-size:0.95rem; margin-top:4px; }
     .hero-legend .hl-i { display:flex; align-items:center; gap:8px; font-weight:600; }
     .hero-legend .hl-sw { width:22px; height:5px; border-radius:3px; flex:none; }
     .viz-title { flex-wrap:wrap; gap:2px 8px; }
-    .hero-chart .hc-cap { font-size:0.95rem; color:var(--muted); margin:4px 2px 0; }
     .ov-points { margin:10px 0 0; padding-left:18px; }
     .ov-points li { margin:4px 0; }
 
@@ -1606,9 +1599,8 @@
         <div class="ov-prose">
           <p>Every write and every read in an LSM-engine passes through its in-memory <strong>buffer</strong>, yet the choice of buffer is often neglected. <strong>The same buffer can go from the best to the worst just because the workload changes.</strong></p>
           <ul class="ov-points">
-            <li><strong>No single buffer is right for every workload.</strong> Vectors take inserts fastest, but search or sort the whole buffer for a query. Hash buffers answer lookups fast, but need memory for their buckets.</li>
-            <li><strong>The choice should follow the workload.</strong> <code>Adapt</code> watches the operations and switches buffer at each flush.</li>
-            <li><strong>See it live.</strong> Pick a scenario below, or plug in your own workload and see which buffers fit it.</li>
+            <li><strong>No single buffer is right for every workload.</strong></li>
+            <li><strong>The choice should follow the workload.</strong></li>
           </ul>
         </div>
 
@@ -1626,7 +1618,6 @@
                 <text x="114" y="21" text-anchor="middle" font-size="10" fill="#52606d">k3</text>
                 <text x="158" y="21" text-anchor="middle" font-size="10" fill="#8fa6c8">+</text>
               </svg>
-              <div class="ov-ds-desc">Contiguous array; lowest metadata overhead, append vs. query-sort trade-off.</div>
             </div>
 
             <div class="ov-ds-item">
@@ -1644,7 +1635,6 @@
                 <line x1="132" y1="26" x2="158" y2="26" stroke="#8fa6c8" stroke-width="1"/>
                 <text x="195" y="13" font-size="9" fill="#4a6fa5" text-anchor="end">splice</text>
               </svg>
-              <div class="ov-ds-desc">Express lanes; <code>InSkip-L</code> inlines keys and caches a search splice.</div>
             </div>
 
             <div class="ov-ds-item">
@@ -1664,7 +1654,6 @@
                 <line x1="88" y1="28" x2="102" y2="28" stroke="#8fa6c8" stroke-width="1"/>
                 <rect x="102" y="22" width="52" height="12" rx="2" fill="#ffffff" stroke="#c5d6ed"/>
               </svg>
-              <div class="ov-ds-desc">Prefix <span class="math"><i>X</i></span> hashes into <span class="math"><i>H</i></span> buckets for fast lookups and prefix scans.</div>
             </div>
 
             <div class="ov-ds-item">
@@ -1681,7 +1670,6 @@
                 <line x1="64" y1="29" x2="82" y2="29" stroke="#c5d6ed" stroke-width="1.2"/>
                 <line x1="128" y1="29" x2="146" y2="29" stroke="#c5d6ed" stroke-width="1.2"/>
               </svg>
-              <div class="ov-ds-desc">Balanced B+-tree leaves or N4&ndash;N256 radix nodes with sorted range traversal.</div>
             </div>
 
             <div class="ov-ds-item wide">
@@ -1745,12 +1733,10 @@
                 <span class="ig-lbl">RQ selectivity</span>
                 <input id="inSel" type="number" value="0.001" min="0.000001" max="1" step="0.001" autocomplete="off" />
               </div>
-              <span id="selNote"></span>
             </div>
             <div class="mix-foot">
               <button id="btnEditPhases" class="btn btn-outline" type="button">Edit phases</button>
               <button id="btnAddPhase" class="btn btn-outline" type="button"></button>
-              <span id="mixNote"></span>
             </div>
             <div class="mix-presets">
               <span>Presets:</span>
@@ -1844,7 +1830,7 @@
           <!-- Experimental C++ Output Panel (ONLY shown in Experimental mode) -->
           <div id="liveModePanel" style="display:none;margin-bottom:16px;" class="white-card">
             <h3>
-              <span>Measured on RocksDB</span>
+              <span>Experimental results</span>
               <span id="liveBtnGroup" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <select id="liveRunProfile" autocomplete="off" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.94rem;font-weight:600;color:var(--text);background:#fff;">
                   <option value="quick" selected>1. Quick Run (64 KB)</option>
@@ -1884,7 +1870,7 @@
             <div><div id="heroChart"></div>
             </div>
             <div class="hero-legend" id="heroLegend"></div>
-            <p id="watchLine" style="margin:8px 0 0;font-size:0.96rem;color:var(--muted);"></p>
+            <div id="heroRuns"></div>
           </div>
 
           <div id="statsSection" class="res-stats" style="margin-top:16px;">
@@ -1983,7 +1969,6 @@
       hoverCol: null,
       activeScenario: 1,
       pair: 0,
-      look: "",
       cols: [
         { buf: "InSkip-L", M: null, H: null, X: null },
         { buf: "V-Qscan", M: null, H: null, X: null },
@@ -2086,18 +2071,18 @@
       { preset: "write_only", M: 64, E: 128, H: 100000, X: 6, T: 6, prog: 100, b: ["V-Qsort", "InSkip-L", "Hash-SL", "Hash-LL"] },
       { preset: "mixed5", M: 4, E: 128, H: 10000, X: 6, T: 6, prog: 100, b: ["InSkip-L", "V-Qscan", "Hash-LL", "Adapt"] },
     ];
-    // Finished RocksDB runs of the scenarios (results.js): { scenario: { x: labels, xTitle, kops: { buffer: [Kops/s per label] }, total: { buffer: s }, look, setup } }.
+    // Finished RocksDB runs of the scenarios (results.js): { scenario: { x: labels, xTitle, kops: { buffer: [Kops/s per label] }, total: { buffer: s }, runs, setup } }.
     const MEASURED = window.RESULTS || {};
     // The two workloads that Scenario 1 runs on the same buffers.
     const PAIR = [
-      { preset: "write_only", label: "Inserts only", look: "V-Qsort only appends each insert." },
-      { preset: "insert_pq", label: "10% PQ", look: "V-Qsort now sorts its buffer for every point query." },
+      { preset: "write_only", label: "Inserts only" },
+      { preset: "insert_pq", label: "10% PQ" },
     ];
 
     /* Guided tour: each entry loads one DEMO_SCENARIOS preset. */
     const TOUR = [
       { sc: 0, title: "One Buffer, Two Workloads", ref: "Inserts only, then 10% point queries" },
-      { sc: 1, title: "Switching Buffers as the Workload Shifts", ref: "5 phases, 4 MB buffer", look: "Adapt switches buffers and stays close to the fastest in every phase." },
+      { sc: 1, title: "Switching Buffers as the Workload Shifts", ref: "5 phases, 4 MB buffer" },
     ];
     function renderTour() {
       const el = document.getElementById("tourGrid");
@@ -2196,7 +2181,7 @@
       const cfg = getGlobalCfg(), sel = rqSel();
       const k = calcBufCap("InSkip-L", cfg.M_mb * 1024 * 1024, cfg.E, cfg.H, cfg.cBytes).k;
       const returned = sel * k < 1 ? "less than one entry on average" : `about ${Number((sel * k).toPrecision(2)).toLocaleString()} entries`;
-      document.getElementById("selNote").textContent = `Each range query returns ${Number((sel * 100).toPrecision(3))}% of the buffer, ${returned}.`;
+      document.getElementById("selRow").title = `Each range query returns ${Number((sel * 100).toPrecision(3))}% of the buffer, ${returned}.`;
     }
 
     function syncMixRows() {
@@ -2228,7 +2213,7 @@
       add.hidden = !single && !edit;
       add.disabled = n >= MAX_PHASES;
       add.textContent = single ? "Change the mix over time" : "+ Add phase";
-      document.getElementById("mixNote").textContent = single ? ""
+      document.getElementById("mixRows").title = single ? ""
         : `The mix changes from phase to phase. ${equal ? "All phases run the same number of operations." : "P1 runs 8 times as many operations as each other phase."}`;
       syncMixRows();
     }
@@ -2617,7 +2602,7 @@
               const v = s.vals[i], x = x0 + j * bw, tip = `onmousemove="showTip(event,'<strong>${g}</strong><br>${s.name}: <b>${v + suffix}</b>')" onmouseout="hideTip()"`;
               if (!isFinite(v)) { svg += `<text x="${x + bw / 2}" y="${y0 - 5}" font-size="9.5" fill="#dc2626" text-anchor="middle">no room</text>`; return; }
               const y = yOf(v), h = Math.max(2, Math.abs(y - y0));
-              svg += `<rect x="${(x + 2).toFixed(1)}" y="${(h === 2 ? y0 - 1 : Math.min(y, y0)).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.color}" ${tip}/>` + `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" font-size="10" fill="#52606d" text-anchor="middle">${v.toLocaleString()}</text>`;
+              svg += `<rect x="${(x + 2).toFixed(1)}" y="${(h === 2 ? y0 - 1 : Math.min(y, y0)).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.colors ? s.colors[i] : s.color}" fill-opacity="${s.opacity ?? 1}" ${tip}/>` + `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" font-size="10" fill="#52606d" text-anchor="middle">${(v >= 10 ? Math.round(v) : v).toLocaleString()}</text>`;
             });
             svg += `<text x="${padL + gw * (i + 0.5)}" y="${H - padB + 14}" font-size="10.5" fill="#52606d" text-anchor="middle">${g}</text>`;
           });
@@ -2655,15 +2640,19 @@
         function keepLive(area) {
           try { localStorage.setItem(liveKey(), JSON.stringify({ at: new Date().toLocaleString(), html: area.innerHTML })); } catch (_) { }
         }
+        const PAIR_OPACITY = [1, 0.45];
+        const drawPairFrame = (title, bufs, labels, kops) => drawBarFrame(title, bufs, labels.map((l, i) => ({ name: l, colors: bufs.map(bufColor), opacity: PAIR_OPACITY[i], vals: kops.map(v => v[i]) })), { suffix: " Kops/s", yTitle: "throughput (Kops/s)", W: 640, H: 210 });
+        const pairLegend = labels => labels.map((l, i) => `<div class="hl-i"><span class="hl-sw" style="height:12px;background:#52606d;opacity:${PAIR_OPACITY[i]};"></span>${l}</div>`).join("");
+        const runsLine = run => `<p class="runs-line" onmousemove="showTip(event,'${run.setup}')" onmouseout="hideTip()">${run.runs}</p>`;
         function renderSaved() {
           const el = document.getElementById("savedResults"), area = document.getElementById("liveResultArea"), run = MEASURED[state.activeScenario];
           if (run) {
-            const names = Object.keys(run.kops), series = names.map(b => ({ name: b, color: bufColor(b), vals: run.kops[b] })), size = { W: 760, H: 270 };
-            const chart = drawChartFrame("Throughput (higher is better)", run.x, series, " Kops/s", true, null, null, run.xTitle, "throughput (Kops/s)", { ...size, padR: 44 });
-            const total = run.total ? drawBarFrame("Total time (lower is better)", [""], names.map(b => ({ name: b, color: bufColor(b), vals: [Math.round(run.total[b])] })), { suffix: " s", yTitle: "total time (s)", W: 380, H: 270 }) : "";
-            el.innerHTML = `<div class="hero-chart" style="padding:0;margin:0;"><div class="${total ? "saved-2" : ""}">${chart}${total}</div>
-              <div class="hero-legend">${names.map(b => `<div class="hl-i"><span class="hl-sw" style="background:${bufColor(b)};"></span>${b}</div>`).join("")}</div></div>
-              <p style="margin:10px 0 0;font-size:0.96rem;color:var(--muted);">${run.look ? `<b style="color:var(--text);">Look for:</b> ${run.look}<br>` : ""}${run.setup}</p>`;
+            const names = Object.keys(run.kops), series = names.map(b => ({ name: b, color: bufColor(b), vals: run.kops[b] })), size = { W: 640, H: 210 };
+            const chart = run.separate ? drawPairFrame("Throughput", names, run.x, names.map(b => run.kops[b])) : drawChartFrame("Throughput", run.x, series, " Kops/s", true, null, null, run.xTitle, "throughput (Kops/s)", { ...size, padR: 44 });
+            const total = run.total ? drawBarFrame("Total time", [""], names.map(b => ({ name: b, color: bufColor(b), vals: [Math.round(run.total[b])] })), { suffix: " s", yTitle: "total time (s)", W: 320, H: 210 }) : "";
+            el.innerHTML = `<div class="hero-chart" style="padding:0;margin:0;"><div class="${total ? "saved-2" : "saved-1"}">${chart}${total}</div>
+              <div class="hero-legend">${run.separate ? pairLegend(run.x) : names.map(b => `<div class="hl-i"><span class="hl-sw" style="background:${bufColor(b)};"></span>${b}</div>`).join("")}</div></div>
+              ${runsLine(run)}`;
           } else el.innerHTML = `<p style="margin:0;">${state.activeScenario === null ? "There are no saved results for your own workload. Pick a scenario above to see its results." + (getGlobalCfg().M_mb < 0.0625 ? " RocksDB cannot use a buffer below 64 KB, so live runs use a larger one." : "") : "The RocksDB runs of this scenario have not finished yet."}</p>`;
           let live = null;
           try { live = JSON.parse(localStorage.getItem(liveKey())); } catch (_) { }
@@ -2791,15 +2780,12 @@
           document.getElementById("pairBar").style.display = isPair ? "" : "none";
           document.querySelectorAll("#pairBar button").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.pair) === state.pair ? "true" : "false"));
           const run = MEASURED[state.activeScenario], shown = run ? models.filter(m => m.selected in run.kops) : [];
-          const look = run && !shown.length ? "" : isPair ? PAIR[state.pair].look : (TOUR.find(t => t.sc === state.activeScenario) || state).look;
           document.getElementById("heroChart").innerHTML = shown.length
-            ? drawChartFrame("Throughput measured on RocksDB (higher is better)", run.x, shown.map(m => ({ name: m.label, color: m.color, dash: m.dup ? "5,3" : "", vals: run.kops[m.selected] })), " Kops/s", true, null, isPair ? state.pair : models[0].phaseIdx, run.xTitle, "throughput (Kops/s)", { W: 760, H: 220, padR: 44 })
-            : state.activeScenario === null ? "" : `<div class="plot-frame"><h5>Throughput measured on RocksDB</h5><p style="margin:0;padding:34px 0;text-align:center;color:var(--muted);">${run ? "These buffers are not in the finished runs." : "The RocksDB runs of this scenario have not finished yet."}</p></div>`;
-          document.getElementById("heroLegend").innerHTML = shown.map(m => `<div class="hl-i"><span class="hl-sw" style="background:${m.color};"></span>${m.label}${m.selected === "Adapt" ? ` <span style="color:var(--muted);font-weight:500;">&rarr; ${m.activeBuf}</span>` : ""}</div>`).join("");
-          const watch = look ? (shown.length ? `<b style="color:var(--text);">Look for:</b> ${look}` : look[0].toUpperCase() + look.slice(1))
-            : state.activeScenario === null && state.phases.length === 1 ? `For this mix, <code>Adapt</code> picks <code>${computeColModel(0, cfg, { buf: "Adapt", phases: getPhases() })[0]}</code>.` : "";
-          document.getElementById("watchLine").innerHTML = watch;
-          document.getElementById("heroChartWrap").style.display = watch || state.activeScenario !== null ? "" : "none";
+            ? run.separate ? drawPairFrame("Throughput measured on RocksDB", shown.map(m => m.selected), run.x, shown.map(m => run.kops[m.selected])) : drawChartFrame("Throughput measured on RocksDB", run.x, shown.map(m => ({ name: m.label, color: m.color, dash: m.dup ? "5,3" : "", vals: run.kops[m.selected] })), " Kops/s", true, null, models[0].phaseIdx, run.xTitle, "throughput (Kops/s)", { W: 640, H: 200, padR: 44 })
+            : state.activeScenario === null ? "" : `<div class="plot-frame"><h5>Throughput measured on RocksDB</h5><p style="margin:0;padding:14px 0;text-align:center;color:var(--muted);">${run ? "These buffers are not in the finished runs." : "The RocksDB runs of this scenario have not finished yet."}</p></div>`;
+          document.getElementById("heroLegend").innerHTML = shown.length && run.separate ? pairLegend(run.x) : shown.map(m => `<div class="hl-i"><span class="hl-sw" style="background:${m.color};"></span>${m.label}${m.selected === "Adapt" ? ` <span style="color:var(--muted);font-weight:500;">&rarr; ${m.activeBuf}</span>` : ""}</div>`).join("");
+          document.getElementById("heroRuns").innerHTML = shown.length ? runsLine(run) : "";
+          document.getElementById("heroChartWrap").style.display = state.activeScenario !== null ? "" : "none";
           if (state.runMode === "real") renderSaved();
           document.getElementById("plotsGridCore3").innerHTML = plotA + plotB + plotC;
         }
@@ -2814,7 +2800,6 @@
           const openRes = opts.openRes !== false;
           state.activeScenario = idx;
           state.pair = 0;
-          state.look = "";
           const scSel = document.getElementById("scenarioSel");
           if (scSel) scSel.value = String(idx);
           const c = DEMO_SCENARIOS[idx];
@@ -2857,7 +2842,7 @@
         window.exploreFree = () => {
           stopPlay();
           setRunMode("sim");
-          if (state.activeScenario !== null) { loadScenario(0, { openRes: false }); ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"].forEach((b, i) => { state.cols[i].buf = b; }); loadPreset("custom"); setBufSize(START.M); document.getElementById("inE").value = START.E; document.getElementById("inH").value = START.H; }
+          if (state.activeScenario !== null) { loadScenario(0, { openRes: false }); ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"].forEach((b, i) => { state.cols[i].buf = b; }); loadPreset("setup7"); setBufSize(START.M); document.getElementById("inE").value = START.E; document.getElementById("inH").value = START.H; }
           clearScenarioActive();
           renderAll();
           openStep("work");
@@ -2866,7 +2851,6 @@
         function clearScenarioActive() {
           const was = state.activeScenario;
           state.activeScenario = null;
-          state.look = "";
           if (was !== null) renderTour();
           const scSel = document.getElementById("scenarioSel");
           if (scSel && scSel.querySelector('option[value=""]')) scSel.value = "";
@@ -3042,7 +3026,7 @@
               }
               const kops = runs[0].results.map((r, i) => runs.map(x => x.results[i].phases[0].throughput_kops));
               area.innerHTML = `<p style="margin:0 0 8px;color:var(--text);">Each buffer ran both workloads on a new database (${opBudget.toLocaleString()} operations, M=${sizeText(liveM)}, H=${liveH.toLocaleString()}).</p>` +
-                drawChartFrame("Measured throughput on two workloads (log scale, higher is better)", PAIR.map(p => p.label), bufs.map((b, i) => ({ name: b, color: bufColor(b), vals: kops[i] })), " Kops/s", true, null, null, "workload", "throughput (Kops/s)", { W: 760, H: 220, padR: 44 }) +
+                `<div class="saved-1">${drawPairFrame("Throughput", bufs, PAIR.map(p => p.label), kops)}<div class="hero-legend">${pairLegend(PAIR.map(p => p.label))}</div></div>` +
                 `<table class="booktabs"><thead><tr><th>Buffer</th>${PAIR.map(p => `<th>${p.label} (Kops/s)</th>`).join("")}<th>Slowdown</th></tr></thead><tbody>${bufs.map((b, i) =>
                   `<tr><td>${b}</td><td>${kops[i][0]}</td><td>${kops[i][1]}</td><td>${(kops[i][0] / kops[i][1]).toFixed(1)}&times;</td></tr>`).join("")}</tbody></table>`;
               keepLive(area);

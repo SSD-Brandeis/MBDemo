@@ -14,13 +14,19 @@ from typing import Any, Dict, List
 DEMO_DIR = Path(__file__).resolve().parent
 RESULTS_JS = DEMO_DIR / "static" / "results.js"
 
-# Text only. The key is the scenario's index in the page.
+# Text only. The key is the scenario's index in the page, and x gives the label of each phase in the CSV file.
 SCENARIOS: Dict[str, Dict[str, Any]] = {
+    "0": {
+        "csv": "scenario1.csv",
+        "x": {"inserts only": "Inserts only", "90% insert / 10% point query": "10% PQ"},
+        # Every workload is a run of its own, so the times have no meaningful total.
+        "separate": True,
+        "show": ["V-Qsort", "V-Qscan", "InSkip-L", "Hash-SL", "Hash-LL"],
+    },
     "1": {
         "csv": "scenario2.csv",
-        "x": ["P1: inserts", "P2: 10% PQ", "P3: inserts", "P4: 5% RQ", "P5: inserts"],
+        "x": {"P1": "P1: inserts", "P2": "P2: 10% PQ", "P3": "P3: inserts", "P4": "P4: 5% RQ", "P5": "P5: inserts"},
         "xTitle": "workload phase",
-        "look": "Adapt stays close to the fastest buffer in every phase. InSkip-L comes close in total time.",
     },
 }
 
@@ -37,36 +43,61 @@ def only(rows: List[Dict[str, str]], column: str) -> str:
     return values.pop()
 
 
-def summarize(rows: List[Dict[str, str]]) -> Dict[str, Any]:
-    # Operations and nanoseconds of every run, by phase.
-    runs: Dict[str, Dict[str, Dict[str, List[int]]]] = {}
+def kops_label(value: float) -> float:
+    return round(value, 1) if value >= 1 else float(f"{value:.2g}")
+
+
+def run_counts(runs: Dict[str, int]) -> str:
+    """For example "3 runs", or "3 runs (V-Qsort: 1)" if some buffers have another number of runs."""
+    counts = list(runs.values())
+    usual = max(set(counts), key=counts.count)
+    others = ", ".join(f"{buf}: {n}" for buf, n in runs.items() if n != usual)
+    return f"{usual} run{'s' if usual > 1 else ''}" + (f" ({others})" if others else "")
+
+
+def summarize(text: Dict[str, Any], rows: List[Dict[str, str]]) -> Dict[str, Any]:
+    # Operations and nanoseconds by buffer, phase and repeat.
+    cells: Dict[str, Dict[str, Dict[str, List[int]]]] = {}
     for row in rows:
-        cell = runs.setdefault(row["buffer"], {}).setdefault(row["repeat"], {}).setdefault(row["phase"], [0, 0])
+        cell = cells.setdefault(row["buffer"], {}).setdefault(row["phase"], {}).setdefault(row["repeat"], [0, 0])
         cell[0] += int(row["ops"])
         cell[1] += int(row["total_ns"])
-    shapes = {tuple((phase, cell[0]) for phase, cell in sorted(run.items())) for by_run in runs.values() for run in by_run.values()}
-    counts = {len(by_run) for by_run in runs.values()}
-    if len(shapes) != 1 or len(counts) != 1:
-        raise ValueError("the buffers have different phases, operations or numbers of runs")
-    shape = shapes.pop()
-    kops = {buf: [round(mean([run[phase][0] / run[phase][1] * 1e6 for run in by_run.values()]), 1) for phase, _ in shape]
-            for buf, by_run in runs.items()}
-    total = {buf: round(mean([sum(cell[1] for cell in run.values()) / 1e9 for run in by_run.values()]), 1)
-             for buf, by_run in runs.items()}
+    phases = text["x"]
+    ops = {}
+    for phase in phases:
+        found = {cell[0] for by_phase in cells.values() for cell in by_phase[phase].values()}
+        if len(found) != 1:
+            raise ValueError(f"the runs of {phase} have different numbers of operations: {sorted(found)}")
+        ops[phase] = found.pop()
+    if any(set(by_phase) != set(phases) for by_phase in cells.values()):
+        raise ValueError("the buffers have different phases")
+    shown = text.get("show", list(cells))
+    out: Dict[str, Any] = {
+        "kops": {buf: [kops_label(mean([n / ns * 1e6 for n, ns in cells[buf][phase].values()])) for phase in phases] for buf in shown}
+    }
     setup = (
-        f"Mean of {counts.pop()} RocksDB runs with M = {only(rows, 'M_MB')} MB, E = {only(rows, 'E_bytes')} B, "
-        f"H = {int(only(rows, 'H')):,}, T = {only(rows, 'T')}, low_pri = {only(rows, 'low_pri')} "
-        f"and {sum(ops for _, ops in shape) / 1e6:g}M operations."
+        f"M = {only(rows, 'M_MB')} MB, E = {only(rows, 'E_bytes')} B, "
+        f"H = {int(only(rows, 'H')):,}, T = {only(rows, 'T')}, low_pri = {only(rows, 'low_pri')}"
     )
-    return {"kops": kops, "total": total, "setup": setup}
+    if text.get("separate"):
+        if len(set(ops.values())) != 1:
+            raise ValueError("the workloads have different numbers of operations")
+        counts = ", ".join(f"{label}: {run_counts({buf: len(cells[buf][phase]) for buf in shown})}" for phase, label in phases.items())
+        return out | {"separate": True, "runs": f"{counts}, {only(rows, 'M_MB')} MB buffer", "setup": f"{setup}, {next(iter(ops.values())):,} operations per workload"}
+    repeats = {tuple(sorted(by_repeat)) for by_phase in cells.values() for by_repeat in by_phase.values()}
+    if len(repeats) != 1:
+        raise ValueError("the buffers have different runs")
+    names = repeats.pop()
+    out["total"] = {buf: round(mean([sum(cells[buf][phase][r][1] for phase in phases) / 1e9 for r in names]), 1) for buf in shown}
+    return out | {"runs": f"Mean of {len(names)} runs, {only(rows, 'M_MB')} MB buffer", "setup": f"{setup}, {sum(ops.values()) / 1e6:g}M operations"}
 
 
 def build() -> str:
     out = {}
     for key, text in SCENARIOS.items():
         with (DEMO_DIR / "results" / text["csv"]).open(newline="") as f:
-            data = summarize(list(csv.DictReader(f)))
-        out[key] = {k: v for k, v in text.items() if k != "csv"} | data
+            data = summarize(text, list(csv.DictReader(f)))
+        out[key] = {"x": list(text["x"].values()), "xTitle": text.get("xTitle", "")} | data
     return (
         "// Generated by build_results.py from the CSV files in demo/results. Do not edit.\n"
         f"window.RESULTS = {json.dumps(out, indent=2, ensure_ascii=False)};\n"

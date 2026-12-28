@@ -1,0 +1,51 @@
+buffer,repeat,M_MB,E_bytes,H,T,low_pri,phase,op,ops,total_ns
+InSkip-L,0,64,128,100000,6,1,inserts only,insert,580000,898422430
+InSkip-L,1,64,128,100000,6,1,inserts only,insert,580000,898057861
+InSkip-L,2,64,128,100000,6,1,inserts only,insert,580000,904135128
+InSkip-L,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,807916632
+InSkip-L,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,88687754
+Hash-LL,0,64,128,100000,6,1,inserts only,insert,580000,495745121
+Hash-LL,1,64,128,100000,6,1,inserts only,insert,580000,490035830
+Hash-LL,2,64,128,100000,6,1,inserts only,insert,580000,496032697
+Hash-LL,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,457516975
+Hash-LL,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,35670217
+Hash-SL,0,64,128,100000,6,1,inserts only,insert,580000,587067011
+Hash-SL,1,64,128,100000,6,1,inserts only,insert,580000,588926746
+Hash-SL,2,64,128,100000,6,1,inserts only,insert,580000,601136480
+Hash-SL,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,538030075
+Hash-SL,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,51345245
+Hash-V,0,64,128,100000,6,1,inserts only,insert,580000,532241503
+Hash-V,1,64,128,100000,6,1,inserts only,insert,580000,511274034
+Hash-V,2,64,128,100000,6,1,inserts only,insert,580000,527266468
+Hash-V,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,471092499
+Hash-V,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,40449102
+ART,0,64,128,100000,6,1,inserts only,insert,580000,548514831
+ART,1,64,128,100000,6,1,inserts only,insert,580000,532996242
+ART,2,64,128,100000,6,1,inserts only,insert,580000,547129226
+ART,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,476928353
+ART,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,276048383
+B+-tree,0,64,128,100000,6,1,inserts only,insert,580000,952422356
+B+-tree,1,64,128,100000,6,1,inserts only,insert,580000,922599875
+B+-tree,2,64,128,100000,6,1,inserts only,insert,580000,921952076
+B+-tree,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,835116472
+B+-tree,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,85622195
+Skip-L,0,64,128,100000,6,1,inserts only,insert,580000,1096959812
+Skip-L,1,64,128,100000,6,1,inserts only,insert,580000,1066637833
+Skip-L,2,64,128,100000,6,1,inserts only,insert,580000,1064932140
+Skip-L,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,974725829
+Skip-L,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,188531524
+V-Qsort,0,64,128,100000,6,1,inserts only,insert,580000,392609078
+V-Qsort,1,64,128,100000,6,1,inserts only,insert,580000,398513231
+V-Qsort,2,64,128,100000,6,1,inserts only,insert,580000,396108439
+V-Qsort,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,1140216386
+V-Qsort,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,5345981798507
+V-Qscan,0,64,128,100000,6,1,inserts only,insert,580000,401580683
+V-Qscan,1,64,128,100000,6,1,inserts only,insert,580000,398119009
+V-Qscan,2,64,128,100000,6,1,inserts only,insert,580000,391878042
+V-Qscan,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,724586600
+V-Qscan,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,142585643099
+V-Sorted,0,64,128,100000,6,1,inserts only,insert,580000,13582349209
+V-Sorted,1,64,128,100000,6,1,inserts only,insert,580000,13561732688
+V-Sorted,2,64,128,100000,6,1,inserts only,insert,580000,13556168885
+V-Sorted,0,64,128,100000,6,1,90% insert / 10% point query,insert,522000,12972232934
+V-Sorted,0,64,128,100000,6,1,90% insert / 10% point query,point query,58000,6447230052
