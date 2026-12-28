@@ -19,7 +19,6 @@ from analytical_model import (
 from rocksdb_runner import (
     find_working_version_bin,
     find_working_version_mt_bin,
-    run_live_knobs_comparison,
     run_live_multithread,
     run_live_rocksdb_comparison,
 )
@@ -113,12 +112,6 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 preallocation_entries=int(data.get("preallocation_entries", 0)),
                 common_prefix_len=int(data.get("common_prefix_len", 0)),
                 selectivity=float(data.get("selectivity", 0.001)),
-            )
-            self._send_json(res)
-        elif self.path == "/api/run/knobs":
-            res = run_live_knobs_comparison(
-                buffer_mb=float(data.get("buffer_mb", 0.5)),
-                size_ratio=int(data.get("size_ratio", 4)),
             )
             self._send_json(res)
         elif self.path == "/api/run/multithread":

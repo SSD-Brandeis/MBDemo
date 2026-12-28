@@ -300,20 +300,6 @@ def run_live_rocksdb_comparison(
     }
 
 
-def run_live_knobs_comparison(buffer_mb: float = 0.25, size_ratio: int = 4) -> Dict[str, Any]:
-    """Run live RocksDB comparison for low_pri=0 vs low_pri=1 to expose real level fullness & compaction."""
-    phases = [{"name": "P1_BulkWrite", "writes": 1.0, "pqs": 0.0, "rqs": 0.0, "ops": 40000}]
-    res0 = run_live_rocksdb_comparison(["InSkip-L"], phases, buffer_mb=buffer_mb, size_ratio=size_ratio, low_pri=0, wal=0)
-    if not res0.get("available"):
-        return res0
-    res1 = run_live_rocksdb_comparison(["InSkip-L"], phases, buffer_mb=buffer_mb, size_ratio=size_ratio, low_pri=1, wal=0)
-    return {
-        "available": True,
-        "low_pri_0": res0["results"][0],
-        "low_pri_1": res1["results"][0],
-    }
-
-
 def run_live_multithread(
     buffers: List[str] | None = None,
     threads_list: List[int] | None = None,

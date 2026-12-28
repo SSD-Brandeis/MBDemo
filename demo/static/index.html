@@ -958,12 +958,6 @@
       font-size: 0.92rem;
     }
 
-    .btn-group-2 {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 7px;
-    }
-
     .btn-policy {
       flex: 1;
       padding: 7px 10px;
@@ -1806,7 +1800,7 @@
 
           <div class="igs" style="grid-template-columns:repeat(4,minmax(0,1fr));" id="bufPickRow"></div>
 
-          <div class="igs">
+          <div class="igs" style="grid-template-columns:repeat(2,minmax(0,1fr));">
             <div class="ig">
               <span class="ig-lbl" onmousemove="showTip(event,'Write buffer capacity M (write_buffer_size).')" onmouseout="hideTip()" style="cursor:help;">Buffer Size (<span class="math"><i>M</i></span>)</span>
               <input id="inM" type="number" value="5" min="0" max="1024" step="any" autocomplete="off" />
@@ -1816,10 +1810,6 @@
               <span class="ig-lbl" onmousemove="showTip(event,'Number of hash buckets H (reserves H &middot; p bytes up front).')" onmouseout="hideTip()" style="cursor:help;">Buckets (<span class="math"><i>H</i></span>)</span>
               <input id="inH" type="number" value="256" min="1" max="1000000" step="1" autocomplete="off" />
             </div>
-            <div class="btn-group-2" style="margin-bottom:0;">
-              <button id="btnLp0" class="btn-policy" type="button" style="font-size:0.8rem;padding-left:4px;padding-right:4px;" onmousemove="showTip(event,'Writes go ahead of compaction, so data piles up in the upper disk levels.')" onmouseout="hideTip()"><code>low_pri=0</code> (writes first)</button>
-              <button id="btnLp1" class="btn-policy active" type="button" style="font-size:0.8rem;padding-left:4px;padding-right:4px;" onmousemove="showTip(event,'Compaction goes ahead of writes, so every disk level stays within its size.')" onmouseout="hideTip()"><code>low_pri=1</code> (compaction first)</button>
-            </div>
           </div>
 
           <div id="extra-advtune" class="ctrl-extra" style="border-top:none;padding-top:0;">
@@ -1827,7 +1817,6 @@
               <div class="ig"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'Bytes that RocksDB stores with every entry, such as its sequence number and type. They count as part of the entry, not as overhead.')" onmouseout="hideTip()">Metadata&nbsp;<span class="math"><i>c</i></span></span><input id="inC" type="number" value="12" min="0" max="64" step="0.5" autocomplete="off" /><span class="ig-unit">B</span></div>
               <div class="ig"><span class="ig-lbl">Prefix Len (<span class="math"><i>X</i></span>)</span><input id="inX" type="number" value="6" min="1" max="8" step="1" autocomplete="off" /><span class="ig-unit">chars</span></div>
               <div class="ig"><span class="ig-lbl">Size Ratio (<span class="math"><i>T</i></span>)</span><input id="inT" type="number" value="6" min="2" max="10" step="1" autocomplete="off" /></div>
-              <div id="rowR" class="ig" style="grid-column:1 / -1;max-width:420px;"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'How many bytes compaction can write while one byte is ingested. Work beyond this becomes compaction debt.')" onmouseout="hideTip()">Compaction Speed</span><input id="inR" type="number" value="4" min="0.5" max="100" step="0.5" autocomplete="off" /><span class="ig-unit">&times; write rate</span></div>
             </div>
           </div>
 
@@ -1862,7 +1851,6 @@
                   <option value="full">2. Full Run (256 KB)</option>
                 </select>
                 <button class="btn btn-teal" id="btnRunLiveCols" type="button">Run 4 Columns</button>
-                <button class="btn btn-outline" id="btnRunKnobsLive" type="button">Run lp=0 vs 1</button>
                 <button class="btn btn-outline" id="btnRunMtLive" type="button">Run 1–4 Threads (MT)</button>
               </span>
             </h3>
@@ -1988,7 +1976,6 @@
       backendLive: false,
       hasEvaluated: false,
       activeStep: "work",
-      low_pri: 1,
       progress: 100,
       colProgress: [100, 100, 100, 100],
       showAllMetrics: false,
@@ -1998,10 +1985,10 @@
       pair: 0,
       look: "",
       cols: [
-        { buf: "InSkip-L", M: null, H: null, X: null, lp: null },
-        { buf: "V-Qscan", M: null, H: null, X: null, lp: null },
-        { buf: "Hash-V", M: null, H: null, X: null, lp: null },
-        { buf: "Adapt", M: null, H: null, X: null, lp: null },
+        { buf: "InSkip-L", M: null, H: null, X: null },
+        { buf: "V-Qscan", M: null, H: null, X: null },
+        { buf: "Hash-V", M: null, H: null, X: null },
+        { buf: "Adapt", M: null, H: null, X: null },
       ]
     };
 
@@ -2096,8 +2083,8 @@
     // The page opens with the settings behind Fig. 4C of Mind the Buffer.
     const START = { M: 5 / 1024, E: 16, H: 256 };
     const DEMO_SCENARIOS = [
-      { preset: "write_only", M: 64, E: 128, H: 100000, X: 6, lp: 1, T: 6, prog: 100, b: ["V-Qsort", "InSkip-L", "Hash-SL", "Hash-LL"] },
-      { preset: "mixed5", M: 4, E: 128, H: 10000, X: 6, lp: 0, T: 6, prog: 100, b: ["InSkip-L", "V-Qscan", "Hash-LL", "Adapt"] },
+      { preset: "write_only", M: 64, E: 128, H: 100000, X: 6, T: 6, prog: 100, b: ["V-Qsort", "InSkip-L", "Hash-SL", "Hash-LL"] },
+      { preset: "mixed5", M: 4, E: 128, H: 10000, X: 6, T: 6, prog: 100, b: ["InSkip-L", "V-Qscan", "Hash-LL", "Adapt"] },
     ];
     // Finished RocksDB runs of the scenarios (results.js): { scenario: { x: labels, xTitle, kops: { buffer: [Kops/s per label] }, total: { buffer: s }, look, setup } }.
     const MEASURED = window.RESULTS || {};
@@ -2168,8 +2155,6 @@
         H: Math.max(1, parseInt(document.getElementById("inH").value, 10) || 100000),
         X: Math.max(1, parseInt(document.getElementById("inX").value, 10) || 6),
         T: Math.max(2, parseInt(document.getElementById("inT").value, 10) || 6),
-        lp: state.low_pri,
-        compSpeed: Math.max(0.1, parseFloat(document.getElementById("inR").value) || 4),
       };
     }
 
@@ -2283,7 +2268,6 @@
       const M_mb = (indiv && cState.M != null) ? cState.M : globalCfg.M_mb;
       const H = (indiv && cState.H != null) ? cState.H : globalCfg.H;
       const X = (indiv && cState.X != null) ? cState.X : globalCfg.X;
-      const lp = (indiv && cState.lp != null) ? cState.lp : globalCfg.lp;
       const E = globalCfg.E, M = M_mb * 1024 * 1024;
       const cBytes = globalCfg.cBytes;
       const prog = state.colProgress[colIdx] / 100;
@@ -2340,7 +2324,7 @@
       // Replays the flushes and leveled compactions of the whole workload. Level i holds M * T^i, and L0 is merged into L1
       // at four files. Moving x bytes down also rewrites the same share of the next level, as keys are uniform.
       function runLsm() {
-        const totalW = globalCfg.N * avgWriteFrac * E, r = globalCfg.compSpeed;
+        const totalW = globalCfg.N * avgWriteFrac * E;
         const share = p => { const i = Math.min(lastPh, Math.floor(p * phases.length)); return (phWriteRaw.slice(0, i).reduce((a, b) => a + b, 0) + phWriteRaw[i] * (p * phases.length - i)) / totalPhW; };
         // One mark per progress step (0 to 100%).
         const marks = Array.from({ length: 101 }, (_, i) => ({ i, at: share(i / 100) * totalW }));
@@ -2351,17 +2335,16 @@
         // Tiny buffers flush millions of times. Beyond half a million, several flushes are replayed at once, so that the page stays responsive.
         const batch = Math.max(1, Math.ceil(totalW / Math.min(...fbs) / 5e5));
         const cap = i => M * Math.pow(globalCfg.T, i), lv = [0, 0];
-        let files = 0, merged = 0, budget = 0, waited = 0, flushes = 0, compactions = 0, done = 0, ph = 0, next = 0;
+        let files = 0, merged = 0, flushes = 0, compactions = 0, done = 0, ph = 0, next = 0;
         const snap = at => {
-          const over = lv.reduce((a, v, i) => a + (i ? Math.max(0, v - cap(i)) : v * Math.max(0, 1 - 4 / Math.max(4, files))), 0);
           return {
-            flushes, compactions: Math.round(compactions), dataMovedGB: (done + merged) / 1e9, debtGB: over / 1e9,
+            flushes, compactions: Math.round(compactions), dataMovedGB: (done + merged) / 1e9,
             fillFrac: ((at - done) / fbs[ph]) % 1, levels: lv.map((v, i) => i ? v / cap(i) : files / 4),
           };
         };
         // A buffer without room for one entry flushes after every write.
         if (fbs.some((f, i) => f <= 0 && phWriteRaw[i] > 0)) {
-          marks.forEach(m => { out[m.i] = { flushes: Math.floor(m.at / E), compactions: 0, dataMovedGB: 0, debtGB: 0, fillFrac: 0, levels: [0, 0] }; });
+          marks.forEach(m => { out[m.i] = { flushes: Math.floor(m.at / E), compactions: 0, dataMovedGB: 0, fillFrac: 0, levels: [0, 0] }; });
           return out;
         }
         for (;;) {
@@ -2369,39 +2352,33 @@
           const f = fbs[ph] * batch;
           while (next < marks.length && marks[next].at < done + f) { out[marks[next].i] = snap(marks[next].at); next++; }
           if (next >= marks.length) return out;
-          done += f; lv[0] += f; files += batch; flushes += batch; budget += r * f;
+          done += f; lv[0] += f; files += batch; flushes += batch;
           for (;;) {
-            // The fullest level goes first. RocksDB stops writes while L0 has 36 files, so they then wait for compaction.
+            // The fullest level goes first, until every level is within its limit.
             let pick = -1, score = 1 + 1e-9;
             for (let i = 1; i < lv.length; i++) if (lv[i] / cap(i) > score) { pick = i; score = lv[i] / cap(i); }
             if (files >= 4 && files / 4 >= score) pick = 0;
-            const wait = cost => { if (cost > budget) { waited += (cost - budget) / r; budget = cost; } };
-            if (pick < 0) { budget = 0; break; }
+            if (pick < 0) break;
             if (pick === 0) {
               const cost = lv[0] + lv[1];
-              if (lp !== 1 && files >= 36) wait(cost);
-              if (lp !== 1 && cost > budget) break;
-              budget -= cost; merged += cost; lv[1] = cost; lv[0] = 0; files = 0; compactions++;
+              merged += cost; lv[1] = cost; lv[0] = 0; files = 0; compactions++;
             } else {
               if (pick === lv.length - 1) lv.push(0);
               const perByte = 1 + lv[pick + 1] / lv[pick], over = lv[pick] - cap(pick);
-              if (lp !== 1 && files >= 36) wait(over * perByte);
-              const x = lp === 1 ? over : Math.min(over, budget / perByte);
-              if (x < 1) break;
-              budget -= x * perByte; merged += x * perByte; lv[pick] -= x; lv[pick + 1] += x; compactions += x / M;
+              if (over < 1) break;
+              merged += over * perByte; lv[pick] -= over; lv[pick + 1] += over; compactions += over / M;
             }
           }
-          if (lp === 1) budget = 0;
         }
       }
       // Moving the playback position needs no new replay.
-      const lsmKey = JSON.stringify([cState.buf, M, E, H, X, cBytes, lp, globalCfg.T, globalCfg.compSpeed, globalCfg.N, phases]);
+      const lsmKey = JSON.stringify([cState.buf, M, E, H, X, cBytes, globalCfg.T, globalCfg.N, phases]);
       const lsmCache = computeColModel.cache ||= new Map();
       if (!lsmCache.has(lsmKey)) { if (lsmCache.size > 60) lsmCache.clear(); lsmCache.set(lsmKey, runLsm()); }
       const lsm = lsmCache.get(lsmKey), now = lsm[Math.round(prog * 100)];
 
       const series = phases.map(phItem => ({ label: phItem.id, picked: cState.buf === "Adapt" ? adaptPick(phItem) : cState.buf }));
-      return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, H, X, T: globalCfg.T, lp, K, ohPct, kappa, ...now, series };
+      return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, H, X, T: globalCfg.T, K, ohPct, kappa, ...now, series };
     }
 
     function drawMiniBufferSvg(model, fillPct = 50) {
@@ -2495,19 +2472,15 @@
             const capW = Math.max(4, capWidths[lvl] * fitScale);
             const actW = Math.max(0, capWidths[lvl] * ratio * fitScale);
             const inCapW = Math.min(actW, capW);
-            const overW = Math.max(0, actW - capW);
             out += `<text x="4" y="${y + 10}" font-size="9.5" font-weight="700" fill="#2f3b48">L${lvl}</text>`;
             out += `<rect x="${barLeft}" y="${y + 1}" width="${capW.toFixed(1)}" height="12" rx="2" fill="none" stroke="#c5d6ed" stroke-dasharray="2,2"/>`;
             if (inCapW > 0.5) {
               out += `<rect x="${barLeft + 1}" y="${y + 2.5}" width="${Math.max(2, inCapW - 1).toFixed(1)}" height="9" rx="1.5" fill="${model.color}" fill-opacity="0.82"/>`;
             }
-            if (overW > 0.5) {
-              out += `<rect x="${(barLeft + capW).toFixed(1)}" y="${y + 2.5}" width="${overW.toFixed(1)}" height="9" rx="1.5" fill="#dc2626" fill-opacity="0.88"/>`;
-            }
             for (let tx = 8; tx < actW - 3; tx += 8) {
               out += `<line x1="${(barLeft + tx).toFixed(1)}" y1="${y + 2.5}" x2="${(barLeft + tx).toFixed(1)}" y2="${y + 11.5}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1"/>`;
             }
-            out += `<text x="${W - 4}" y="${y + 10}" font-size="9" font-family="monospace" font-weight="700" fill="${ratio > 1.2 ? '#1f2933' : '#52606d'}" text-anchor="end">${ratio >= 100 ? Math.round(ratio) : ratio.toFixed(2)}x</text>`;
+            out += `<text x="${W - 4}" y="${y + 10}" font-size="9" font-family="monospace" font-weight="700" fill="#52606d" text-anchor="end">${Math.round(ratio * 100)}%</text>`;
           });
           return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${out}</svg>`;
         }
@@ -2710,13 +2683,12 @@
           });
 
           syncSelRow();
-          document.getElementById("rowR").style.display = cfg.lp === 0 ? "" : "none";
           // Always keep Step 1/2/4 headers, Step 2 Buffer selectors, and Tectonic spec in sync
           const presetSel = document.getElementById("inPreset"), p0 = state.phases[0];
           const workLbl = presetSel.value !== "custom" ? presetSel.options[presetSel.selectedIndex].text.split(" (")[0]
             : (state.phases.length > 1 ? `Custom, ${state.phases.length} phases` : `Custom, ${p0.w}% W / ${p0.pq}% PQ / ${p0.rq}% RQ`);
           document.getElementById("hs-work-sum").textContent = `${workLbl} • E=${cfg.E}B`;
-          document.getElementById("hs-tune-sum").textContent = `${models.map(m => m.selected).join(", ")} • ${sizeText(cfg.M_mb)}, lp=${cfg.lp}`;
+          document.getElementById("hs-tune-sum").textContent = `${models.map(m => m.selected).join(", ")} • ${sizeText(cfg.M_mb)}`;
           document.getElementById("hs-res-sum").textContent = state.runMode === "sim"
             ? (state.hasEvaluated ? `${models[0].activePhase.id} • ${state.progress}%` : "Analytical sweep")
             : ("Measured on RocksDB");
@@ -2746,7 +2718,7 @@
             const adaptRibbon = m.selected === "Adapt"
               ? `<div class="adapt-strip" style="grid-template-columns:repeat(${m.series.length},minmax(0,1fr));">${m.series.map((s, idx) => `<span class="adapt-chip ${idx === m.phaseIdx ? 'now' : ''}" style="background:${chipBg(s.picked)};color:#2f3b48;" title="${s.label}: ${s.picked}">${s.label}<br>${ABBR[s.picked] || s.picked}</span>`).join("")}</div>` : "";
             window.__colTips[m.colIdx] = `<strong>${m.selected}${m.selected === "Adapt" ? " (" + m.activeBuf + ")" : ""}</strong><br>Op: <b>${opB.txt}</b><br>Capacity K: <b>${m.K.toLocaleString()}</b> (${m.ohPct.toFixed(1)}% OH)<br>Fill: ${fillPct}% &bull; Flushes: <b>${m.flushes.toLocaleString()}</b>` + (m.kappa !== null ? `<br>&kappa; = ${m.kappa.toFixed(2)} entries/bucket` : "");
-            window.__lsmTips[m.colIdx] = `<strong>LSM Shape (T=${cfg.T}, low_pri=${m.lp})</strong><br>Data movement: <b>${m.dataMovedGB.toFixed(1)} GB</b><br>${m.lp === 0 ? `Compaction debt: <b>${m.debtGB.toFixed(2)} GB</b><br>` : ""}Size against limit: ${m.levels.map((v, i) => `L${i} ${v.toFixed(2)}x`).join(" &bull; ")}`;
+            window.__lsmTips[m.colIdx] = `<strong>Disk levels (T=${cfg.T})</strong><br>Data movement: <b>${m.dataMovedGB.toFixed(1)} GB</b><br>Filled: ${m.levels.map((v, i) => `L${i} ${Math.round(v * 100)}%`).join(" &bull; ")}`;
             return `
       <div class="col-card" style="border-color:var(--border);border-top:3px solid ${m.color};">
         <div class="col-banner" style="background:${m.color}16;"><select onchange="setColBuf(${m.colIdx}, this.value)">${opts}</select>${activeBadge}</div>
@@ -2755,7 +2727,7 @@
           ${drawMiniBufferSvg(m, fillPct)}
         </div>
         <div class="viz-box" onmousemove="showTip(event,window.__lsmTips[${m.colIdx}])" onmouseout="hideTip()" style="cursor:help;">
-          <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">${m.K === 0 && m.flushes > 0 ? 'a flush for every write' : m.lp === 1 ? `data movement ${m.dataMovedGB.toFixed(1)} GB` : `debt ${m.debtGB < 0.01 ? '0' : m.debtGB.toFixed(2) + ' GB'}`}</span></div>${drawLsmBushSvg(m)}
+          <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">${m.K === 0 && m.flushes > 0 ? 'a flush for every write' : `data movement ${m.dataMovedGB.toFixed(1)} GB`}</span></div>${drawLsmBushSvg(m)}
         </div>
         <div class="col-details open">
           <div class="col-mini-scrub"><span>t=${state.colProgress[m.colIdx]}%</span><input type="range" min="0" max="100" value="${state.colProgress[m.colIdx]}" style="accent-color:${m.color};" oninput="setColProg(${m.colIdx}, this.value)" /></div>
@@ -2774,8 +2746,7 @@
             [false, "Active Buffer Type", "<span class=\"math\">Live data structure at <i>t</i>%: <i>C</i>(<i>b</i>) = <i>P</i>&middot;<i>f</i><sub><i>P</i></sub> + <i>G</i>&middot;<i>f</i><sub><i>G</i></sub> + <i>S</i>&middot;<i>f</i><sub><i>S</i></sub></span>", m => m.activeBuf, null],
             [true, "Flush Count (at <span class=\"math\"><i>t</i></span>%)", "<span class=\"math\">Flush count = <i>N</i><sub><i>w</i></sub> / <i>K</i><sup><i>i</i></sup> &mdash; small <i>K</i><sup><i>i</i></sup> leads to frequent flushes</span>", m => m.flushes.toLocaleString(), "min"],
             [false, "Compaction Count", "L0 is merged into L1 once it has four files. Every other compaction moves one file of size <i>M</i> down a level", m => blocked(m) || m.compactions.toLocaleString(), "min"],
-            [cfg.lp === 1, "Data Movement (GB)", "Bytes written by flushes and leveled compaction.<br>Level <i>i</i> holds <i>M</i> &middot; <i>T</i><sup><i>i</i></sup>. Moving <i>x</i> bytes to the next level writes <i>x</i> &middot; (1 + size of the next level / size of this level)", m => blocked(m) || `${m.dataMovedGB.toFixed(1)} GB`, "min"],
-            [cfg.lp === 0, "Compaction Debt (GB)", "Data above the size limit of its level, summed over all levels. Level <i>i</i> holds <i>M</i> &middot; <i>T</i><sup><i>i</i></sup>, and L0 holds four files.<br><code>low_pri=0</code>: compaction can write only Compaction Speed bytes per byte ingested, and the rest stays as debt. Writes wait only while L0 has 36 files<br><code>low_pri=1</code>: writes wait, so there is no debt", m => blocked(m) || m.debtGB.toFixed(2) + " GB", Math.max(...models.map(m => m.debtGB)) < 1.05 * Math.min(...models.map(m => m.debtGB)) + 0.05 ? null : "min"],
+            [true, "Data Movement (GB)", "Bytes written by flushes and leveled compaction.<br>Level <i>i</i> holds <i>M</i> &middot; <i>T</i><sup><i>i</i></sup>. Moving <i>x</i> bytes to the next level writes <i>x</i> &middot; (1 + size of the next level / size of this level)", m => blocked(m) || `${m.dataMovedGB.toFixed(1)} GB`, "min"],
           ];
           const visibleMetrics = state.showAllMetrics ? metricDefs : [];
           window.__metricTips = visibleMetrics.map(d => d[2]);
@@ -2834,7 +2805,7 @@
         }
 
         function resetKnobs(c) {
-          const v = { inN: 80000000, inE: 128, inH: 100000, inX: 6, inT: 6, inSel: 0.001, inC: 12, inR: 4 };
+          const v = { inN: 80000000, inE: 128, inH: 100000, inX: 6, inT: 6, inSel: 0.001, inC: 12 };
           for (const id in v) document.getElementById(id).value = v[id];
           setBufSize(c.M);
         }
@@ -2854,12 +2825,9 @@
           document.getElementById("inH").value = c.H;
           document.getElementById("inX").value = c.X;
           document.getElementById("inT").value = c.T ?? 6;
-          state.low_pri = c.lp;
           state.progress = c.prog;
           document.getElementById("globalProg").value = c.prog;
           state.colProgress = [c.prog, c.prog, c.prog, c.prog];
-          document.getElementById("btnLp0").classList.toggle("active", c.lp === 0);
-          document.getElementById("btnLp1").classList.toggle("active", c.lp === 1);
           c.b.forEach((b, i) => { state.cols[i].buf = b; });
           if (openRes) state.hasEvaluated = true;
           renderAll();
@@ -2941,20 +2909,11 @@
           onMixEdit();
         });
 
-        ["inN", "inE", "inM", "inMUnit", "inH", "inX", "inT", "inSel", "inC", "inR"].forEach(id => {
+        ["inN", "inE", "inM", "inMUnit", "inH", "inX", "inT", "inSel", "inC"].forEach(id => {
           document.getElementById(id).addEventListener("change", () => { clearScenarioActive(); renderAll(); });
           document.getElementById(id).addEventListener("input", () => { clearScenarioActive(); renderAll(); });
         });
         document.getElementById("inSel").addEventListener("change", e => { e.target.value = rqSel(); });
-        document.getElementById("btnLp0").addEventListener("click", () => { if (state.activeScenario !== 4) clearScenarioActive(); state.low_pri = 0; document.getElementById("btnLp0").classList.add("active"); document.getElementById("btnLp1").classList.remove("active"); renderAll(); });
-        document.getElementById("btnLp1").addEventListener("click", () => { if (state.activeScenario !== 4) clearScenarioActive(); state.low_pri = 1; document.getElementById("btnLp1").classList.add("active"); document.getElementById("btnLp0").classList.remove("active"); renderAll(); });
-
-        window.setLowPri = v => {
-          state.low_pri = v;
-          document.getElementById("btnLp0").classList.toggle("active", v === 0);
-          document.getElementById("btnLp1").classList.toggle("active", v === 1);
-          renderAll();
-        };
 
         function syncPlayBtn(playing) {
           const btn = document.getElementById("btnPlay");
@@ -3070,7 +3029,7 @@
               entry_bytes: liveE,
               bucket_count: liveH,
               prefix_len: cfg.X,
-              low_pri: cfg.lp,
+              low_pri: 0,
               size_ratio: cfg.T,
               selectivity: rqSel(),
             });
@@ -3121,7 +3080,7 @@
               ) +
               `<div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Measured flush capacity &amp; flush count from <code>workload.log</code>.</div></div>`;
 
-            area.innerHTML = `<div style="color:var(--text);font-weight:700;margin-bottom:6px;">Completed ${res.total_ops.toLocaleString()} ops via <code>${res.binary}</code> (lp=${cfg.lp}, T=${cfg.T})${capNote}${res.preload_ops ? ` <span style="color:var(--muted);font-weight:400;">The first phase has no writes, so ${res.preload_ops.toLocaleString()} entries were loaded before it (not timed).</span>` : ""}</div>${adaptTrace}` +
+            area.innerHTML = `<div style="color:var(--text);font-weight:700;margin-bottom:6px;">Completed ${res.total_ops.toLocaleString()} ops via <code>${res.binary}</code> (low_pri=0, T=${cfg.T})${capNote}${res.preload_ops ? ` <span style="color:var(--muted);font-weight:400;">The first phase has no writes, so ${res.preload_ops.toLocaleString()} entries were loaded before it (not timed).</span>` : ""}</div>${adaptTrace}` +
               liveLegend +
               `<div class="plots-grid-3" style="margin-bottom:14px;">${liveChartTput}${liveChartP99}${liveCapCard}</div>` +
               `<table class="booktabs"><thead><tr><th>Buffer</th><th>Elapsed</th><th>Flushes</th><th>Entries / flush</th><th>Avg Kops/s</th>${phaseHdrs}</tr></thead><tbody>` +
@@ -3135,34 +3094,6 @@
             renderLiveOfflineMessage(area);
           } finally {
             btn.disabled = false; btn.textContent = "Run 4 Columns";
-          }
-        });
-
-        document.getElementById("btnRunKnobsLive").addEventListener("click", async () => {
-          const btn = document.getElementById("btnRunKnobsLive");
-          const area = document.getElementById("liveResultArea");
-          if (!state.backendLive) { renderLiveOfflineMessage(area); return; }
-          btn.disabled = true; btn.textContent = "Running lp=0 vs 1...";
-          try {
-            const res = await api("/api/run/knobs", { buffer_mb: 0.25, size_ratio: 4 });
-            if (!res.available) { area.innerHTML = `<div style="color:var(--text);">${res.error}</div>`; return; }
-            const lvls = ["L0", "L1", "L2", "L3"];
-            const mbOf = (r, l) => Number((((r.levels[l] && r.levels[l].bytes) || 0) / 1048576).toFixed(2));
-            const lvlPlot = drawChartFrame(
-              "Experimental Level Occupancy: low_pri=0 vs 1 (RocksDB C++)",
-              lvls,
-              [
-                { name: "low_pri=0 (writes first)", color: "#8d6e63", vals: lvls.map(l => mbOf(res.low_pri_0, l)) },
-                { name: "low_pri=1 (compaction first)", color: "#78909c", vals: lvls.map(l => mbOf(res.low_pri_1, l)) },
-              ],
-              " MB", false, null, null, "LSM level", "level size (MB)"
-            );
-            const row = (lbl, r) => `<tr><td>${lbl}</td><td>${r.elapsed_ms} ms</td><td>${r.flushes}</td><td>${JSON.stringify(r.levels)}</td></tr>`;
-            area.innerHTML = `<div class="grid-2" style="margin-bottom:12px;"><div>${lvlPlot}</div><div class="white-card" style="box-shadow:none;"><h3>Experimental Level Distribution</h3><table class="booktabs"><thead><tr><th>Setting (40k writes)</th><th>Time</th><th>Flushes</th><th>Live Level Bytes</th></tr></thead><tbody>${row("low_pri=0 (writes first)", res.low_pri_0)}${row("low_pri=1 (compaction first)", res.low_pri_1)}</tbody></table></div></div>`;
-          } catch (err) {
-            renderLiveOfflineMessage(area);
-          } finally {
-            btn.disabled = false; btn.textContent = "Run lp=0 vs 1";
           }
         });
 
@@ -3233,7 +3164,7 @@
           state.activeStep = "work";
           state.showAllMetrics = false;
           state.hoverCol = null;
-          state.cols.forEach(c => { c.M = null; c.H = null; c.X = null; c.lp = null; });
+          state.cols.forEach(c => { c.M = null; c.H = null; c.X = null; });
           document.getElementById("inN").value = "80000000";
           document.getElementById("inSel").value = "0.001";
           document.getElementById("inC").value = "12";

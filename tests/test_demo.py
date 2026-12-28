@@ -26,7 +26,6 @@ from rocksdb_runner import (  # noqa: E402
     find_working_version_bin,
     find_working_version_mt_bin,
     generate_synthetic_workload,
-    run_live_knobs_comparison,
     run_live_multithread,
     run_live_rocksdb_comparison,
 )
@@ -151,14 +150,9 @@ class LiveRocksDBAndServerTests(unittest.TestCase):
             if r["buffer"] == "Adapt":
                 self.assertGreaterEqual(len(r["adapt_selections"]), 1)
 
-    def test_live_knobs_and_multithread(self) -> None:
+    def test_live_multithread(self) -> None:
         if not find_working_version_bin() or not find_working_version_mt_bin():
             self.skipTest("working_version or working_version_mt binary not present")
-        knobs = run_live_knobs_comparison(buffer_mb=0.125, size_ratio=4)
-        self.assertTrue(knobs["available"])
-        self.assertEqual(knobs["low_pri_0"]["returncode"], 0)
-        self.assertEqual(knobs["low_pri_1"]["returncode"], 0)
-
         mt = run_live_multithread(buffers=["InSkip-L", "B+-tree"], threads_list=[1, 2], ops_per_thread=800)
         self.assertTrue(mt["available"])
         self.assertEqual(len(mt["results"]), 2)
