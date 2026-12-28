@@ -1940,7 +1940,7 @@
 
           <div id="extra-advtune" class="ctrl-extra" style="border-top:none;padding-top:0;">
             <div class="igs">
-              <div class="ig"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'Extra bytes stored with every entry. RocksDB uses 8: the sequence number and the entry type.')" onmouseout="hideTip()">Metadata&nbsp;<span class="math"><i>c</i></span></span><input id="inC" type="number" value="8" min="0" max="64" step="0.5" autocomplete="off" /><span class="ig-unit">B</span></div>
+              <div class="ig"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'Bytes that RocksDB stores with every entry, such as its sequence number and type. They count as part of the entry, not as overhead.')" onmouseout="hideTip()">Metadata&nbsp;<span class="math"><i>c</i></span></span><input id="inC" type="number" value="12" min="0" max="64" step="0.5" autocomplete="off" /><span class="ig-unit">B</span></div>
               <div class="ig"><span class="ig-lbl">Prefix Len (<span class="math"><i>X</i></span>)</span><input id="inX" type="number" value="6" min="1" max="8" step="1" autocomplete="off" /><span class="ig-unit">chars</span></div>
               <div class="ig"><span class="ig-lbl">Size Ratio (<span class="math"><i>T</i></span>)</span><input id="inT" type="number" value="6" min="2" max="10" step="1" autocomplete="off" /></div>
               <div id="rowR" class="ig" style="grid-column:1 / -1;max-width:420px;"><span class="ig-lbl" style="cursor:help;" onmousemove="showTip(event,'How many bytes compaction can write while one byte is ingested. Work beyond this becomes compaction debt.')" onmouseout="hideTip()">Compaction Speed</span><input id="inR" type="number" value="4" min="0.5" max="100" step="0.5" autocomplete="off" /><span class="ig-unit">&times; write rate</span></div>
@@ -2469,19 +2469,20 @@
       return getPhases().map(p => ({ name: `${p.id}_${p.name}`, writes: p.w, pqs: p.pq, rqs: p.rq, ops: 10000 * p.len }));
     }
 
-    // Entries that fit in the buffer, by the closed-form capacities of Mind the Buffer (Sections 3.1 to 3.5).
+    // Entries that fit in the buffer and their metadata overhead, with the constants behind Fig. 4 of Mind the Buffer:
+    // skip-lists of up to l = 4 levels with promotion probability 1/2 keep E[fwd] = (1 - 1/2^l) / (1 - 1/2) forward pointers per entry.
     function calcBufCap(bid, mBytes, eBytes, hBuckets, cBytes) {
-      const p = 8, lmax = 12, express = 1 / 3; // E[l - 1] = 1 / (b - 1) with branching factor b = 4
+      const p = 8, l = 4, fwd = (1 - Math.pow(0.5, l)) / 0.5;
       const perEntry = {
-        "V-Qsort": p, "V-Qscan": p, "V-Sorted": p, "Link-L": 2 * p, "Skip-L": p * (2 + express),
-        "Hash-V": p, "Hash-LL": 2 * p, "Hash-SL": p * (2 + express),
+        "V-Qsort": p, "V-Qscan": p, "V-Sorted": p, "Link-L": 2 * p, "Skip-L": p * (1 + fwd),
+        "Hash-V": p, "Hash-LL": 2 * p, "Hash-SL": p * (1 + fwd),
         "B+-tree": (17 * p + 8) / 8 + (33 * p + 16) / 128, "ART": 28 + 4 * p,
       };
       const inline = !(bid in perEntry); // InSkip-L, which Adapt also starts from
-      const pe = eBytes + cBytes + (inline ? p * (1 + express) : perEntry[bid]);
-      const fx = inline ? 2 * (lmax + 2) * p + 8 : (bid.startsWith("Hash-") ? hBuckets * p : 0);
+      const pe = eBytes + cBytes + (inline ? p * fwd : perEntry[bid]);
+      const fx = inline ? 2 * l * p + 4 * l : (bid.startsWith("Hash-") ? hBuckets * p : 0);
       const k = Math.max(0, Math.floor((mBytes - fx) / pe));
-      const oh = k > 0 ? ((mBytes - k * eBytes) / mBytes) * 100 : 100;
+      const oh = k > 0 ? ((mBytes - k * (eBytes + cBytes)) / mBytes) * 100 : 100; // c is part of the stored entry
       return { k, oh, pe, fx };
     }
 
@@ -2975,8 +2976,8 @@
 
           const blocked = m => m.K === 0 && m.flushes > 0 ? "No room" : "";
           const metricDefs = [
-            [true, "Usable Capacity (<span class=\"math\"><i>K</i><sup><i>i</i></sup></span>)", "<span class=\"math\">Vec: <i>M</i>/(<i>E</i>+<i>p</i>+<i>c</i>) | Link: <i>M</i>/(<i>E</i>+2<i>p</i>+<i>c</i>) | Skip: <i>M</i>/(<i>E</i>+<i>p</i>(2+E[<i>l</i>&minus;1])+<i>c</i>) | InSkip: (<i>M</i>&minus;<i>splice</i>)/(<i>E</i>+<i>p</i>(1+E[<i>l</i>&minus;1])+<i>c</i>) | Hash: (<i>M</i>&minus;<i>H</i>&middot;<i>p</i>)/entry | B+-tree: <i>M</i>/(<i>E</i>+<i>c</i>+(17<i>p</i>+8)/8+(33<i>p</i>+16)/128) | ART: <i>M</i>/(<i>E</i>+28+4<i>p</i>+<i>c</i>)</span>", m => m.K.toLocaleString(), "max"],
-            [true, "Metadata Overhead (%)", "<span class=\"math\">Overhead = <i>M</i> &minus; (<i>K</i><sup>*</sup> &middot; <i>E</i>); Overhead% = 100 &middot; (<i>M</i> &minus; <i>K</i><sup>*</sup> &middot; <i>E</i>) / <i>M</i></span>", m => m.ohPct.toFixed(1) + "%", "min"],
+            [true, "Usable Capacity (<span class=\"math\"><i>K</i><sup><i>i</i></sup></span>)", "<span class=\"math\">Vec: <i>M</i>/(<i>E</i>+<i>p</i>+<i>c</i>) | Link: <i>M</i>/(<i>E</i>+2<i>p</i>+<i>c</i>) | Skip: <i>M</i>/(<i>E</i>+<i>p</i>(2+E[<i>l</i>&minus;1])+<i>c</i>) | InSkip: (<i>M</i>&minus;<i>splice</i>)/(<i>E</i>+<i>p</i>(1+E[<i>l</i>&minus;1])+<i>c</i>), E[<i>l</i>&minus;1] = 0.875 | Hash: (<i>M</i>&minus;<i>H</i>&middot;<i>p</i>)/entry | B+-tree: <i>M</i>/(<i>E</i>+<i>c</i>+(17<i>p</i>+8)/8+(33<i>p</i>+16)/128) | ART: <i>M</i>/(<i>E</i>+28+4<i>p</i>+<i>c</i>)</span>", m => m.K.toLocaleString(), "max"],
+            [true, "Metadata Overhead (%)", "<span class=\"math\">Overhead = <i>M</i> &minus; <i>K</i><sup>*</sup> &middot; (<i>E</i>+<i>c</i>); Overhead% = 100 &middot; Overhead / <i>M</i></span>", m => m.ohPct.toFixed(1) + "%", "min"],
             [false, "Entries / Bucket (<span class=\"math\">&kappa;</span>)", "<span class=\"math\">&kappa; = <i>K</i><sup><i>i</i></sup> / min(<i>H</i>, <i>D</i><sup><i>X</i></sup>) with <i>D</i> = 128 ASCII domain (hash-hybrids)</span>", m => m.kappa === null ? "n/a" : m.kappa.toFixed(2), null],
             [false, "Active Buffer Type", "<span class=\"math\">Live data structure at <i>t</i>%: <i>C</i>(<i>b</i>) = <i>P</i>&middot;<i>f</i><sub><i>P</i></sub> + <i>G</i>&middot;<i>f</i><sub><i>G</i></sub> + <i>S</i>&middot;<i>f</i><sub><i>S</i></sub></span>", m => m.activeBuf, null],
             [true, "Flush Count (at <span class=\"math\"><i>t</i></span>%)", "<span class=\"math\">Flush count = <i>N</i><sub><i>w</i></sub> / <i>K</i><sup><i>i</i></sup> &mdash; small <i>K</i><sup><i>i</i></sup> leads to frequent flushes</span>", m => m.flushes.toLocaleString(), "min"],
@@ -3015,10 +3016,10 @@
           // Adapt has the line of the buffer it uses now, dashed so that both stay visible.
           const curves = models.map(m => ({ ...m, name: m.selected === "Adapt" ? `Adapt (${m.activeBuf})` : m.label, dash: m.dup || m.selected === "Adapt" ? "5,4" : "" }));
           const cap = (m, M, E) => calcBufCap(m.activeBuf, M, E, m.H, cfg.cBytes).k || NaN, num = v => Number(v.toPrecision(3)), MB = 1024 * 1024;
-          const plotA = drawCurveFrame("Metadata Overhead vs. Buffer Size", curves, (m, x) => (x * MB - cap(m, x * MB, cfg.E) * cfg.E) / 1e6,
+          const plotA = drawCurveFrame("Metadata Overhead vs. Buffer Size", curves, (m, x) => (x * MB - cap(m, x * MB, cfg.E) * (cfg.E + cfg.cBytes)) / 1e6,
             { x: [1, 64], xTicks: [1, 16, 32, 48, 64], xTitle: "buffer size (MB)", yTitle: "metadata overhead (&times;10&#8310; B)", tip: (x, y) => `${num(x)} MB buffer: <b>${num(y)} &times; 10&#8310; B</b>` });
-          const plotB = drawCurveFrame("Metadata Overhead vs. Entry Size", curves, (m, x) => { const data = cap(m, m.M_mb * MB, x) * x; return 100 * (m.M_mb * MB - data) / data; },
-            { x: [8, 1024], xLog: true, yLog: true, xTicks: [8, 32, 128, 1024], xTitle: "entry size (B)", yTitle: "overhead (% of entry data)", tip: (x, y) => `${Math.round(x)} B entries: <b>${num(y)}%</b>` });
+          const plotB = drawCurveFrame("Metadata Overhead vs. Entry Size", curves, (m, x) => { const data = cap(m, m.M_mb * MB, x) * (x + cfg.cBytes); return 100 * (m.M_mb * MB - data) / data; },
+            { x: [4, 1024], xLog: true, yLog: true, xTicks: [4, 16, 64, 256, 1024], xTitle: "entry size (B)", yTitle: "overhead (% of entry data)", tip: (x, y) => `${Math.round(x)} B entries: <b>${num(y)}%</b>` });
           const plotC = drawCurveFrame("Flush Count vs. Entries Count", curves, (m, x) => x * 1e6 / cap(m, m.M_mb * MB, cfg.E),
             { x: [1, 100], xLog: true, xTicks: [1, 10, 100], xTitle: "entries count (M)", yTitle: "flush count", tip: (x, y) => `${num(x)}M entries: <b>${Math.ceil(y).toLocaleString()} flushes</b>` });
 
@@ -3040,7 +3041,7 @@
         }
 
         function resetKnobs(c) {
-          const v = { inN: 80000000, inM: c.M, inE: 128, inH: 100000, inX: 6, inT: 6, inSel: 0.001, inC: 8, inR: 4 };
+          const v = { inN: 80000000, inM: c.M, inE: 128, inH: 100000, inX: 6, inT: 6, inSel: 0.001, inC: 12, inR: 4 };
           for (const id in v) document.getElementById(id).value = v[id];
         }
 
@@ -3644,7 +3645,7 @@
           state.cols.forEach(c => { c.M = null; c.H = null; c.X = null; c.lp = null; });
           document.getElementById("inN").value = "80000000";
           document.getElementById("inSel").value = "0.001";
-          document.getElementById("inC").value = "8";
+          document.getElementById("inC").value = "12";
           const lrProf = document.getElementById("liveRunProfile");
           if (lrProf) lrProf.value = "quick";
           document.getElementById("workloadSpecWrap").style.display = "none";

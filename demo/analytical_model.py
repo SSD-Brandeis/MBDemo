@@ -25,38 +25,38 @@ BUFFERS: List[Dict[str, Any]] = [
 ]
 
 
-def expected_skiplist_extra_levels(b: float) -> float:
-    """Expected extra express-lane pointers E[l - 1] = 1 / (b - 1) for branching factor b."""
-    return 1.0 / max(b - 1.0, 0.1)
+def expected_forward_pointers(levels: int, promote: float) -> float:
+    """Expected forward pointers per skip-list entry, for a height capped at `levels`."""
+    return (1.0 - promote ** levels) / (1.0 - promote)
 
 
 def compute_buffer_capacities(
     buffer_mb: float = 64.0,
     entry_bytes: int = 128,
     pointer_bytes: int = 8,
-    meta_bytes: float = 8.0,
+    meta_bytes: float = 12.0,
     bucket_count: int = 100_000,
     prefix_len: int = 6,
-    branching_b: int = 4,
-    lmax: int = 12,
+    skiplist_levels: int = 4,
+    skiplist_promote: float = 0.5,
     total_entries_m: float = 80.0,
     page_bytes: int = 4096,
 ) -> Dict[str, Any]:
     """Compute usable entry capacity K^i, metadata overhead %, and flush I/Os (§3.1–3.7).
 
-    Closed-form capacities of Mind the Buffer, Sections 3.1 to 3.5. The metadata c defaults to the
-    8 bytes that RocksDB keeps with each key (sequence number and entry type).
+    Closed-form capacities of Mind the Buffer with the constants behind its Fig. 4. The bytes c that
+    RocksDB stores with every entry count as part of the entry, not as overhead.
     """
     M = buffer_mb * 1024.0 * 1024.0
     E = float(entry_bytes)
     p = float(pointer_bytes)
     c = float(meta_bytes)
     H = float(bucket_count)
-    el_minus_1 = expected_skiplist_extra_levels(float(branching_b))
+    fwd = expected_forward_pointers(skiplist_levels, skiplist_promote)
     B_per_page = max(1.0, page_bytes / E)
     N = total_entries_m * 1e6
 
-    splice_bytes = 2.0 * (lmax + 2.0) * p + 8.0
+    splice_bytes = 2.0 * skiplist_levels * p + 4.0 * skiplist_levels
     btree_node_overhead = (17.0 * p + 8.0) / 8.0 + (33.0 * p + 16.0) / 128.0
     art_node_overhead = 28.0 + 4.0 * p
 
@@ -65,9 +65,9 @@ def compute_buffer_capacities(
         "V-Qscan":  E + p + c,
         "V-Sorted": E + p + c,
         "Link-L":   E + 2.0 * p + c,
-        "Skip-L":   E + p * (2.0 + el_minus_1) + c,
-        "InSkip-L": E + p * (1.0 + el_minus_1) + c,
-        "Hash-SL":  E + p * (2.0 + el_minus_1) + c,
+        "Skip-L":   E + p * (1.0 + fwd) + c,
+        "InSkip-L": E + p * fwd + c,
+        "Hash-SL":  E + p * (1.0 + fwd) + c,
         "Hash-LL":  E + 2.0 * p + c,
         "Hash-V":   E + p + c,
         "B+-tree":  E + c + btree_node_overhead,
@@ -93,7 +93,7 @@ def compute_buffer_capacities(
         usable_M = max(0.0, M - fixed_bytes[bid])
         k_cap = int(math.floor(usable_M / per_entry_bytes[bid])) if usable_M > 0 else 0
         raw_payload = k_cap * E
-        overhead_bytes = max(0.0, M - raw_payload)
+        overhead_bytes = max(0.0, M - k_cap * (E + c))
         overhead_pct = min(100.0, (overhead_bytes / M) * 100.0) if M > 0 else 100.0
         flush_ios = (N * E * B_per_page) / max(1.0, raw_payload) if k_cap > 0 else float("inf")
         rows.append({

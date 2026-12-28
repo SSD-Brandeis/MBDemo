@@ -43,21 +43,21 @@ class AnalyticalModelTests(unittest.TestCase):
         self.assertGreater(by_id["V-Qscan"]["capacity_entries"], by_id["ART"]["capacity_entries"])
 
     def test_capacity_follows_closed_forms(self) -> None:
-        # M / (E + p + c) for vectors, (M - H p) / (E + p + c) for Hash-V, and so on (E=128, p=8, c=8, H=100k).
+        # M / (E + p + c) for vectors, (M - H p) / (E + p + c) for Hash-V, and so on (E=128, p=8, c=12, H=100k).
         res64 = compute_buffer_capacities(buffer_mb=64.0, entry_bytes=128, bucket_count=100_000)
         by_id64 = {b["id"]: b for b in res64["buffers"]}
-        self.assertAlmostEqual(by_id64["V-Qsort"]["overhead_pct"], 11.11, delta=0.05)
-        self.assertAlmostEqual(by_id64["B+-tree"]["overhead_pct"], 18.05, delta=0.05)
-        self.assertAlmostEqual(by_id64["ART"]["overhead_pct"], 34.69, delta=0.05)
-        self.assertAlmostEqual(by_id64["InSkip-L"]["overhead_pct"], 12.73, delta=0.05)
-        self.assertAlmostEqual(by_id64["Hash-V"]["overhead_pct"], 12.17, delta=0.05)
-        self.assertAlmostEqual(by_id64["Hash-LL"]["overhead_pct"], 16.79, delta=0.05)
-        self.assertAlmostEqual(by_id64["Hash-SL"]["overhead_pct"], 18.23, delta=0.05)
+        self.assertAlmostEqual(by_id64["V-Qsort"]["overhead_pct"], 5.41, delta=0.05)
+        self.assertAlmostEqual(by_id64["B+-tree"]["overhead_pct"], 12.60, delta=0.05)
+        self.assertAlmostEqual(by_id64["ART"]["overhead_pct"], 30.00, delta=0.05)
+        self.assertAlmostEqual(by_id64["InSkip-L"]["overhead_pct"], 9.68, delta=0.05)
+        self.assertAlmostEqual(by_id64["Hash-V"]["overhead_pct"], 6.53, delta=0.05)
+        self.assertAlmostEqual(by_id64["Hash-LL"]["overhead_pct"], 11.33, delta=0.05)
+        self.assertAlmostEqual(by_id64["Hash-SL"]["overhead_pct"], 15.13, delta=0.05)
 
         res1 = compute_buffer_capacities(buffer_mb=1.0, entry_bytes=128, bucket_count=100_000)
         by_id1 = {b["id"]: b for b in res1["buffers"]}
         self.assertFalse(by_id1["Hash-LL"]["flush_blocked"])
-        self.assertAlmostEqual(by_id1["Hash-LL"]["capacity_entries"], 1635, delta=1)
+        self.assertAlmostEqual(by_id1["Hash-LL"]["capacity_entries"], 1593, delta=1)
 
     def test_adapt_shifting_and_tectonic_export(self) -> None:
         picks = [adapt_select_buffer(p["writes"], p["pqs"], p["rqs"])["selected"] for p in DEFAULT_SEVEN_PHASES]

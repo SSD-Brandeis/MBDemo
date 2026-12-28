@@ -88,7 +88,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 buffer_mb=float(data.get("buffer_mb", 64)),
                 entry_bytes=int(data.get("entry_bytes", 128)),
                 pointer_bytes=int(data.get("pointer_bytes", 8)),
-                meta_bytes=float(data.get("meta_bytes", 8)),
+                meta_bytes=float(data.get("meta_bytes", 12)),
                 bucket_count=int(data.get("bucket_count", 100_000)),
                 prefix_len=int(data.get("prefix_len", 6)),
             )
