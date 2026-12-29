@@ -2991,7 +2991,7 @@
             );
             const liveCapCard = drawBarFrame("Entries per flush", res.results.map(r => r.buffer), [{ name: "entries per flush", colors: res.results.map(r => bufColor(r.buffer)), vals: res.results.map(r => r.avg_flush_entries || 0) }], { yTitle: "entries per flush", xTitle: "buffer" });
 
-            area.innerHTML = `<div style="color:var(--text);font-weight:700;margin-bottom:6px;">Completed ${res.total_ops.toLocaleString()} ops via <code>${res.binary}</code> (low_pri=0, T=${cfg.T})${capNote}${res.preload_ops ? ` <span style="color:var(--muted);font-weight:400;">The first phase has no writes, so ${res.preload_ops.toLocaleString()} entries were loaded before it (not timed).</span>` : ""}</div>${adaptTrace}` +
+            area.innerHTML = `<div style="color:var(--text);font-weight:700;margin-bottom:6px;">Completed ${res.total_ops.toLocaleString()} ops via <code>${res.binary}</code> (T=${cfg.T})${capNote}${res.preload_ops ? ` <span style="color:var(--muted);font-weight:400;">The first phase has no writes, so ${res.preload_ops.toLocaleString()} entries were loaded before it (not timed).</span>` : ""}</div>${adaptTrace}` +
               liveLegend +
               `<div class="plots-grid-3" style="margin-bottom:14px;">${liveChartTput}${liveChartP99}${liveCapCard}</div>` +
               `<table class="booktabs"><thead><tr><th>Buffer</th><th>Elapsed</th><th>Flushes</th><th>Entries / flush</th><th>Avg Kops/s</th>${phaseHdrs}</tr></thead><tbody>` +

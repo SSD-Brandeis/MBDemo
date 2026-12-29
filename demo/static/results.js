@@ -399,7 +399,7 @@ window.RESULTS = {
     },
     "separate": true,
     "runs": "5 runs (10% PQ: 3 runs), p95 and p99 per run",
-    "setup": "M = 16 MB, E = 128 B, H = 40,000, T = 6, low_pri = 0, 580K operations per workload"
+    "setup": "M = 16 MB, E = 128 B, H = 40,000, T = 6, 580K operations per workload"
   },
   "1": {
     "x": [
@@ -1014,7 +1014,7 @@ window.RESULTS = {
       "V-Qsort": 1361.8
     },
     "runs": "mean of 3 runs, p99 per run",
-    "setup": "M = 4 MB, E = 128 B, H = 10,000, T = 6, low_pri = 0, 16M operations"
+    "setup": "M = 4 MB, E = 128 B, H = 10,000, T = 6, 16M operations"
   },
   "start": {
     "x": [
@@ -2189,6 +2189,6 @@ window.RESULTS = {
       "Skip-L": 93.2
     },
     "runs": "mean of 3 runs, p99 per run",
-    "setup": "M = 1 MB, E = 128 B, H = 2,500, T = 6, low_pri = 0, 5M operations"
+    "setup": "M = 1 MB, E = 128 B, H = 2,500, T = 6, 5M operations"
   }
 };

@@ -117,8 +117,9 @@ def summarize(text: Dict[str, Any], rows: List[Dict[str, str]]) -> Dict[str, Any
         out["moved"] = whole_run(rows, "moved_bytes", list(phases), bool(text.get("separate")), 1e9)
     setup = (
         f"M = {only(rows, 'M_MB')} MB, E = {only(rows, 'E_bytes')} B, "
-        f"H = {int(only(rows, 'H')):,}, T = {only(rows, 'T')}, low_pri = {only(rows, 'low_pri')}"
+        f"H = {int(only(rows, 'H')):,}, T = {only(rows, 'T')}"
     )
+    only(rows, "low_pri")  # 0, the RocksDB default: recorded in the result files, not shown
     if text.get("separate"):
         if len(set(ops.values())) != 1:
             raise ValueError("the workloads have different numbers of operations")
