@@ -412,132 +412,237 @@ window.RESULTS = {
     "xTitle": "workload phase",
     "kops": {
       "Adapt": [
-        105.8,
-        40.2,
-        124.4,
-        14.7,
-        136.3
+        100.7,
+        34.1,
+        106.0,
+        14.4,
+        117.9
       ],
       "InSkip-L": [
-        103.9,
-        36.9,
-        116.0,
-        15.2,
-        115.9
+        92.0,
+        35.6,
+        101.0,
+        14.8,
+        101.4
+      ],
+      "V-Sorted": [
+        95.9,
+        34.2,
+        104.4,
+        14.3,
+        119.3
+      ],
+      "B+-tree": [
+        96.8,
+        35.6,
+        104.7,
+        14.9,
+        99.8
+      ],
+      "ART": [
+        95.0,
+        32.2,
+        102.4,
+        14.6,
+        107.2
+      ],
+      "Skip-L": [
+        84.7,
+        35.5,
+        93.1,
+        14.5,
+        106.9
       ],
       "V-Qscan": [
-        117.8,
-        26.0,
-        136.2,
+        104.4,
+        24.8,
+        126.0,
         3.9,
-        131.6
+        127.4
       ],
       "Hash-LL": [
-        97.0,
-        38.5,
-        113.0,
+        86.5,
+        34.3,
+        100.6,
         3.0,
-        111.8
+        101.7
       ],
       "Hash-V": [
-        97.9,
-        36.9,
-        102.1,
+        83.3,
+        35.9,
+        96.3,
         2.9,
-        104.7
+        88.7
+      ],
+      "Hash-SL": [
+        68.7,
+        33.6,
+        75.1,
+        3.5,
+        73.5
       ],
       "V-Qsort": [
-        108.9,
+        102.4,
         2.7,
-        117.6,
+        118.3,
         3.9,
-        130.0
+        123.8
       ]
     },
     "latency": {
       "insert": {
         "Adapt": [
-          9.45,
-          1.42,
-          8.13,
-          3.1,
-          7.34
+          9.94,
+          2.89,
+          9.47,
+          3.17,
+          8.49
         ],
         "InSkip-L": [
-          9.63,
-          3.82,
-          8.64,
-          3.09,
-          8.63
+          10.9,
+          2.52,
+          9.91,
+          3.12,
+          9.87
+        ],
+        "V-Sorted": [
+          10.4,
+          4.02,
+          9.59,
+          4.92,
+          8.5
+        ],
+        "B+-tree": [
+          10.3,
+          2.62,
+          9.56,
+          3.18,
+          10.0
+        ],
+        "ART": [
+          10.5,
+          3.49,
+          9.77,
+          2.34,
+          9.33
+        ],
+        "Skip-L": [
+          11.8,
+          2.71,
+          10.8,
+          3.36,
+          9.37
         ],
         "V-Qscan": [
-          8.51,
-          1.83,
-          7.35,
-          2.05,
-          7.67
+          9.6,
+          1.74,
+          7.94,
+          2.11,
+          7.87
         ],
         "Hash-LL": [
-          10.3,
-          2.22,
-          8.85,
-          2.15,
-          8.94
+          11.6,
+          3.11,
+          9.94,
+          2.16,
+          9.85
         ],
         "Hash-V": [
-          10.2,
-          3.6,
-          9.87,
-          2.32,
-          9.62
+          12.0,
+          1.74,
+          10.5,
+          2.3,
+          11.4
+        ],
+        "Hash-SL": [
+          14.6,
+          1.59,
+          13.3,
+          2.4,
+          13.6
         ],
         "V-Qsort": [
-          9.18,
-          1.87,
-          8.6,
-          2.05,
-          7.79
+          9.79,
+          1.89,
+          8.56,
+          2.08,
+          8.08
         ]
       },
       "point query": {
         "Adapt": [
           null,
-          236.0,
+          269.0,
           null,
           null,
           null
         ],
         "InSkip-L": [
           null,
-          237.0,
+          258.0,
+          null,
+          null,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          256.0,
+          null,
+          null,
+          null
+        ],
+        "B+-tree": [
+          null,
+          257.0,
+          null,
+          null,
+          null
+        ],
+        "ART": [
+          null,
+          279.0,
+          null,
+          null,
+          null
+        ],
+        "Skip-L": [
+          null,
+          257.0,
           null,
           null,
           null
         ],
         "V-Qscan": [
           null,
-          368.0,
+          388.0,
           null,
           null,
           null
         ],
         "Hash-LL": [
           null,
-          240.0,
+          264.0,
           null,
           null,
           null
         ],
         "Hash-V": [
           null,
-          239.0,
+          263.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          283.0,
           null,
           null,
           null
         ],
         "V-Qsort": [
           null,
-          3640.0,
+          3660.0,
           null,
           null,
           null
@@ -548,42 +653,77 @@ window.RESULTS = {
           null,
           null,
           null,
-          1300.0,
+          1330.0,
           null
         ],
         "InSkip-L": [
           null,
           null,
           null,
-          1250.0,
+          1290.0,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          null,
+          null,
+          1310.0,
+          null
+        ],
+        "B+-tree": [
+          null,
+          null,
+          null,
+          1280.0,
+          null
+        ],
+        "ART": [
+          null,
+          null,
+          null,
+          1330.0,
+          null
+        ],
+        "Skip-L": [
+          null,
+          null,
+          null,
+          1310.0,
           null
         ],
         "V-Qscan": [
           null,
           null,
           null,
-          5040.0,
+          5100.0,
           null
         ],
         "Hash-LL": [
           null,
           null,
           null,
-          6610.0,
+          6630.0,
           null
         ],
         "Hash-V": [
           null,
           null,
           null,
-          6780.0,
+          6810.0,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          null,
+          null,
+          5610.0,
           null
         ],
         "V-Qsort": [
           null,
           null,
           null,
-          5040.0,
+          5100.0,
           null
         ]
       }
@@ -598,87 +738,157 @@ window.RESULTS = {
     "p99": {
       "insert": {
         "Adapt": [
-          9.17,
-          6.65,
-          5.19,
-          10.7,
-          5.21
+          9.33,
+          8.21,
+          6.58,
+          10.8,
+          7.24
         ],
         "InSkip-L": [
+          11.9,
+          10.7,
+          8.13,
+          10.6,
+          7.12
+        ],
+        "V-Sorted": [
+          14.8,
+          16.6,
+          13.0,
+          17.8,
+          12.0
+        ],
+        "B+-tree": [
           11.5,
-          11.6,
-          7.03,
           10.5,
-          6.84
+          8.25,
+          10.6,
+          8.6
+        ],
+        "ART": [
+          10.8,
+          9.61,
+          6.02,
+          9.16,
+          5.26
+        ],
+        "Skip-L": [
+          12.7,
+          11.0,
+          9.64,
+          11.1,
+          8.49
         ],
         "V-Qscan": [
-          7.83,
-          9.42,
-          3.88,
-          10.7,
-          4.18
+          9.48,
+          9.46,
+          3.74,
+          11.0,
+          4.69
         ],
         "Hash-LL": [
-          9.7,
-          6.93,
-          6.36,
+          9.78,
+          7.89,
+          6.12,
           11.9,
-          8.19
+          7.03
         ],
         "Hash-V": [
-          10.2,
-          7.3,
-          6.88,
-          12.2,
-          7.22
+          10.5,
+          7.03,
+          8.77,
+          12.3,
+          9.85
+        ],
+        "Hash-SL": [
+          11.2,
+          8.12,
+          10.5,
+          12.0,
+          10.7
         ],
         "V-Qsort": [
-          8.99,
-          14.1,
-          5.68,
+          9.09,
+          14.2,
+          5.84,
           11.0,
-          3.96
+          6.34
         ]
       },
       "point query": {
         "Adapt": [
           null,
-          2490.0,
+          3510.0,
           null,
           null,
           null
         ],
         "InSkip-L": [
           null,
-          2500.0,
+          3240.0,
+          null,
+          null,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          2950.0,
+          null,
+          null,
+          null
+        ],
+        "B+-tree": [
+          null,
+          3250.0,
+          null,
+          null,
+          null
+        ],
+        "ART": [
+          null,
+          3770.0,
+          null,
+          null,
+          null
+        ],
+        "Skip-L": [
+          null,
+          3150.0,
           null,
           null,
           null
         ],
         "V-Qscan": [
           null,
-          2800.0,
+          3680.0,
           null,
           null,
           null
         ],
         "Hash-LL": [
           null,
-          2590.0,
+          3550.0,
           null,
           null,
           null
         ],
         "Hash-V": [
           null,
-          2570.0,
+          3540.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          3990.0,
           null,
           null,
           null
         ],
         "V-Qsort": [
           null,
-          8220.0,
+          8260.0,
           null,
           null,
           null
@@ -689,28 +899,56 @@ window.RESULTS = {
           null,
           null,
           null,
-          8290.0,
+          8750.0,
           null
         ],
         "InSkip-L": [
           null,
           null,
           null,
-          7410.0,
+          7890.0,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          null,
+          null,
+          7880.0,
+          null
+        ],
+        "B+-tree": [
+          null,
+          null,
+          null,
+          7840.0,
+          null
+        ],
+        "ART": [
+          null,
+          null,
+          null,
+          8070.0,
+          null
+        ],
+        "Skip-L": [
+          null,
+          null,
+          null,
+          8070.0,
           null
         ],
         "V-Qscan": [
           null,
           null,
           null,
-          9670.0,
+          10400.0,
           null
         ],
         "Hash-LL": [
           null,
           null,
           null,
-          12700.0,
+          12800.0,
           null
         ],
         "Hash-V": [
@@ -720,11 +958,18 @@ window.RESULTS = {
           13100.0,
           null
         ],
+        "Hash-SL": [
+          null,
+          null,
+          null,
+          11600.0,
+          null
+        ],
         "V-Qsort": [
           null,
           null,
           null,
-          9650.0,
+          10500.0,
           null
         ]
       }
@@ -732,26 +977,41 @@ window.RESULTS = {
     "flushes": {
       "Adapt": 575.0,
       "InSkip-L": 614.0,
+      "V-Sorted": 559.0,
+      "B+-tree": 582.0,
+      "ART": 645.0,
+      "Skip-L": 646.0,
       "V-Qscan": 559.0,
       "Hash-LL": 640.0,
       "Hash-V": 645.0,
+      "Hash-SL": 835.0,
       "V-Qsort": 559.0
     },
     "moved": {
-      "Adapt": 41.9,
-      "InSkip-L": 42.7,
-      "V-Qscan": 40.0,
-      "Hash-LL": 44.2,
+      "Adapt": 41.2,
+      "InSkip-L": 42.6,
+      "V-Sorted": 40.9,
+      "B+-tree": 41.2,
+      "ART": 43.5,
+      "Skip-L": 44.7,
+      "V-Qscan": 40.2,
+      "Hash-LL": 44.3,
       "Hash-V": 44.3,
-      "V-Qsort": 40.6
+      "Hash-SL": 52.0,
+      "V-Qsort": 40.0
     },
     "total": {
-      "Adapt": 292.1,
-      "InSkip-L": 297.2,
-      "V-Qscan": 682.6,
-      "Hash-LL": 834.9,
-      "Hash-V": 857.3,
-      "V-Qsort": 1346.2
+      "Adapt": 313.2,
+      "InSkip-L": 317.8,
+      "V-Sorted": 318.3,
+      "B+-tree": 312.4,
+      "ART": 321.7,
+      "Skip-L": 328.8,
+      "V-Qscan": 702.5,
+      "Hash-LL": 858.2,
+      "Hash-V": 880.5,
+      "Hash-SL": 795.7,
+      "V-Qsort": 1361.8
     },
     "runs": "mean of 3 runs, p99 per run",
     "setup": "M = 4 MB, E = 128 B, H = 10,000, T = 6, low_pri = 0, 16M operations"
