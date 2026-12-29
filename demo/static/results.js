@@ -8,49 +8,398 @@ window.RESULTS = {
     "xTitle": "",
     "kops": {
       "V-Qsort": [
-        1465.7,
-        0.11
+        1539.9,
+        0.62
       ],
       "V-Qscan": [
-        1460.4,
-        4.0
-      ],
-      "Hash-LL": [
-        1174.3,
-        1176.0
-      ],
-      "Hash-V": [
-        1108.1,
-        1133.8
+        1529.4,
+        19.8
       ],
       "ART": [
-        1068.6,
-        770.3
+        1252.9,
+        90.9
+      ],
+      "Hash-LL": [
+        1080.6,
+        114.7
+      ],
+      "Hash-V": [
+        1040.7,
+        112.5
       ],
       "Hash-SL": [
-        979.2,
-        984.1
+        963.6,
+        91.8
       ],
       "InSkip-L": [
-        644.3,
-        646.9
+        791.5,
+        92.2
       ],
       "B+-tree": [
-        622.2,
-        629.9
+        778.5,
+        93.3
       ],
       "Skip-L": [
-        539.0,
-        498.6
+        693.5,
+        84.5
       ],
       "V-Sorted": [
-        42.8,
-        29.9
+        223.2,
+        57.6
+      ]
+    },
+    "latency": {
+      "insert": {
+        "V-Qsort": [
+          0.65,
+          1.93
+        ],
+        "V-Qscan": [
+          0.655,
+          1.39
+        ],
+        "V-Sorted": [
+          4.48,
+          7.33
+        ],
+        "InSkip-L": [
+          1.26,
+          2.85
+        ],
+        "Hash-LL": [
+          0.926,
+          1.55
+        ],
+        "Hash-SL": [
+          1.04,
+          1.85
+        ],
+        "Hash-V": [
+          0.961,
+          1.69
+        ],
+        "ART": [
+          0.799,
+          1.94
+        ],
+        "B+-tree": [
+          1.28,
+          2.89
+        ],
+        "Skip-L": [
+          1.44,
+          3.28
+        ]
+      },
+      "point query": {
+        "V-Qscan": [
+          null,
+          492.0
+        ],
+        "V-Sorted": [
+          null,
+          107.0
+        ],
+        "InSkip-L": [
+          null,
+          82.9
+        ],
+        "Hash-LL": [
+          null,
+          73.3
+        ],
+        "Hash-SL": [
+          null,
+          92.4
+        ],
+        "Hash-V": [
+          null,
+          73.7
+        ],
+        "ART": [
+          null,
+          92.5
+        ],
+        "B+-tree": [
+          null,
+          81.1
+        ],
+        "Skip-L": [
+          null,
+          88.8
+        ],
+        "V-Qsort": [
+          null,
+          16000.0
+        ]
+      }
+    },
+    "knobs": {
+      "M": 16,
+      "E": 128,
+      "H": 40000,
+      "T": 6,
+      "N": 580000
+    },
+    "p95": {
+      "insert": {
+        "V-Qsort": [
+          0.699,
+          10.2
+        ],
+        "V-Qscan": [
+          0.697,
+          4.64
+        ],
+        "V-Sorted": [
+          11.0,
+          21.8
+        ],
+        "InSkip-L": [
+          1.64,
+          5.95
+        ],
+        "Hash-LL": [
+          1.13,
+          3.1
+        ],
+        "Hash-SL": [
+          1.31,
+          3.49
+        ],
+        "Hash-V": [
+          1.22,
+          3.22
+        ],
+        "ART": [
+          0.934,
+          4.64
+        ],
+        "B+-tree": [
+          1.81,
+          6.67
+        ],
+        "Skip-L": [
+          1.97,
+          7.19
+        ]
+      },
+      "point query": {
+        "V-Qscan": [
+          null,
+          983.0
+        ],
+        "V-Sorted": [
+          null,
+          220.0
+        ],
+        "InSkip-L": [
+          null,
+          162.0
+        ],
+        "Hash-LL": [
+          null,
+          158.0
+        ],
+        "Hash-SL": [
+          null,
+          160.0
+        ],
+        "Hash-V": [
+          null,
+          159.0
+        ],
+        "ART": [
+          null,
+          170.0
+        ],
+        "B+-tree": [
+          null,
+          161.0
+        ],
+        "Skip-L": [
+          null,
+          163.0
+        ],
+        "V-Qsort": [
+          null,
+          38100.0
+        ]
+      }
+    },
+    "p99": {
+      "insert": {
+        "V-Qsort": [
+          2.96,
+          18.0
+        ],
+        "V-Qscan": [
+          2.96,
+          10.4
+        ],
+        "V-Sorted": [
+          14.2,
+          37.0
+        ],
+        "InSkip-L": [
+          3.63,
+          9.15
+        ],
+        "Hash-LL": [
+          3.18,
+          6.01
+        ],
+        "Hash-SL": [
+          3.22,
+          6.7
+        ],
+        "Hash-V": [
+          3.19,
+          6.36
+        ],
+        "ART": [
+          3.21,
+          7.26
+        ],
+        "B+-tree": [
+          3.6,
+          9.0
+        ],
+        "Skip-L": [
+          3.76,
+          12.1
+        ]
+      },
+      "point query": {
+        "V-Qscan": [
+          null,
+          1280.0
+        ],
+        "V-Sorted": [
+          null,
+          267.0
+        ],
+        "InSkip-L": [
+          null,
+          186.0
+        ],
+        "Hash-LL": [
+          null,
+          194.0
+        ],
+        "Hash-SL": [
+          null,
+          311.0
+        ],
+        "Hash-V": [
+          null,
+          190.0
+        ],
+        "ART": [
+          null,
+          206.0
+        ],
+        "B+-tree": [
+          null,
+          180.0
+        ],
+        "Skip-L": [
+          null,
+          205.0
+        ],
+        "V-Qsort": [
+          null,
+          40900.0
+        ]
+      }
+    },
+    "flushes": {
+      "V-Qsort": [
+        6.0,
+        5.0
+      ],
+      "V-Qscan": [
+        6.0,
+        5.0
+      ],
+      "V-Sorted": [
+        6.0,
+        5.0
+      ],
+      "InSkip-L": [
+        6.0,
+        6.0
+      ],
+      "Hash-LL": [
+        6.0,
+        6.0
+      ],
+      "Hash-SL": [
+        8.0,
+        7.0
+      ],
+      "Hash-V": [
+        6.0,
+        6.0
+      ],
+      "ART": [
+        7.0,
+        6.0
+      ],
+      "B+-tree": [
+        6.0,
+        5.0
+      ],
+      "Skip-L": [
+        6.0,
+        6.0
+      ]
+    },
+    "moved": {
+      "V-Qsort": [
+        0.0951,
+        0.243
+      ],
+      "V-Qscan": [
+        0.0951,
+        0.246
+      ],
+      "V-Sorted": [
+        0.0951,
+        0.228
+      ],
+      "InSkip-L": [
+        0.095,
+        0.24
+      ],
+      "Hash-LL": [
+        0.0965,
+        0.225
+      ],
+      "Hash-SL": [
+        0.128,
+        0.366
+      ],
+      "Hash-V": [
+        0.0965,
+        0.226
+      ],
+      "ART": [
+        0.095,
+        0.248
+      ],
+      "B+-tree": [
+        0.0951,
+        0.224
+      ],
+      "Skip-L": [
+        0.095,
+        0.247
       ]
     },
     "separate": true,
-    "runs": "3 runs (10% PQ: 1 run)",
-    "setup": "M = 64 MB, E = 128 B, H = 100,000, T = 6, low_pri = 1, 580,000 operations per workload"
+    "runs": "5 runs (10% PQ: 3 runs), p95 and p99 per run",
+    "setup": "M = 16 MB, E = 128 B, H = 40,000, T = 6, low_pri = 0, 580K operations per workload"
   },
   "1": {
     "x": [
@@ -105,6 +454,297 @@ window.RESULTS = {
         130.0
       ]
     },
+    "latency": {
+      "insert": {
+        "Adapt": [
+          9.45,
+          1.42,
+          8.13,
+          3.1,
+          7.34
+        ],
+        "InSkip-L": [
+          9.63,
+          3.82,
+          8.64,
+          3.09,
+          8.63
+        ],
+        "V-Qscan": [
+          8.51,
+          1.83,
+          7.35,
+          2.05,
+          7.67
+        ],
+        "Hash-LL": [
+          10.3,
+          2.22,
+          8.85,
+          2.15,
+          8.94
+        ],
+        "Hash-V": [
+          10.2,
+          3.6,
+          9.87,
+          2.32,
+          9.62
+        ],
+        "V-Qsort": [
+          9.18,
+          1.87,
+          8.6,
+          2.05,
+          7.79
+        ]
+      },
+      "point query": {
+        "Adapt": [
+          null,
+          236.0,
+          null,
+          null,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          237.0,
+          null,
+          null,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          368.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          240.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-V": [
+          null,
+          239.0,
+          null,
+          null,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          3640.0,
+          null,
+          null,
+          null
+        ]
+      },
+      "range query": {
+        "Adapt": [
+          null,
+          null,
+          null,
+          1300.0,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          null,
+          null,
+          1250.0,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          null,
+          null,
+          5040.0,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          null,
+          null,
+          6610.0,
+          null
+        ],
+        "Hash-V": [
+          null,
+          null,
+          null,
+          6780.0,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          null,
+          null,
+          5040.0,
+          null
+        ]
+      }
+    },
+    "knobs": {
+      "M": 4,
+      "E": 128,
+      "H": 10000,
+      "T": 6,
+      "N": 16000000
+    },
+    "p99": {
+      "insert": {
+        "Adapt": [
+          9.17,
+          6.65,
+          5.19,
+          10.7,
+          5.21
+        ],
+        "InSkip-L": [
+          11.5,
+          11.6,
+          7.03,
+          10.5,
+          6.84
+        ],
+        "V-Qscan": [
+          7.83,
+          9.42,
+          3.88,
+          10.7,
+          4.18
+        ],
+        "Hash-LL": [
+          9.7,
+          6.93,
+          6.36,
+          11.9,
+          8.19
+        ],
+        "Hash-V": [
+          10.2,
+          7.3,
+          6.88,
+          12.2,
+          7.22
+        ],
+        "V-Qsort": [
+          8.99,
+          14.1,
+          5.68,
+          11.0,
+          3.96
+        ]
+      },
+      "point query": {
+        "Adapt": [
+          null,
+          2490.0,
+          null,
+          null,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          2500.0,
+          null,
+          null,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          2800.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          2590.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-V": [
+          null,
+          2570.0,
+          null,
+          null,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          8220.0,
+          null,
+          null,
+          null
+        ]
+      },
+      "range query": {
+        "Adapt": [
+          null,
+          null,
+          null,
+          8290.0,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          null,
+          null,
+          7410.0,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          null,
+          null,
+          9670.0,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          null,
+          null,
+          12700.0,
+          null
+        ],
+        "Hash-V": [
+          null,
+          null,
+          null,
+          13100.0,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          null,
+          null,
+          9650.0,
+          null
+        ]
+      }
+    },
+    "flushes": {
+      "Adapt": 575.0,
+      "InSkip-L": 614.0,
+      "V-Qscan": 559.0,
+      "Hash-LL": 640.0,
+      "Hash-V": 645.0,
+      "V-Qsort": 559.0
+    },
+    "moved": {
+      "Adapt": 41.9,
+      "InSkip-L": 42.7,
+      "V-Qscan": 40.0,
+      "Hash-LL": 44.2,
+      "Hash-V": 44.3,
+      "V-Qsort": 40.6
+    },
     "total": {
       "Adapt": 292.1,
       "InSkip-L": 297.2,
@@ -113,7 +753,1182 @@ window.RESULTS = {
       "Hash-V": 857.3,
       "V-Qsort": 1346.2
     },
-    "runs": "mean of 3 runs",
+    "runs": "mean of 3 runs, p99 per run",
     "setup": "M = 4 MB, E = 128 B, H = 10,000, T = 6, low_pri = 0, 16M operations"
+  },
+  "start": {
+    "x": [
+      "P1: inserts",
+      "P2: 10% PQ",
+      "P3: updates",
+      "P4: 10% PQ",
+      "P5: ins+del",
+      "P6: 5% RQ",
+      "P7: inserts"
+    ],
+    "xTitle": "workload phase",
+    "kops": {
+      "Adapt": [
+        112.3,
+        36.1,
+        91.9,
+        36.3,
+        280.8,
+        14.8,
+        141.4
+      ],
+      "InSkip-L": [
+        109.3,
+        36.1,
+        87.8,
+        37.1,
+        218.6,
+        15.1,
+        116.8
+      ],
+      "V-Qscan": [
+        126.0,
+        31.0,
+        83.8,
+        32.8,
+        295.4,
+        9.0,
+        137.5
+      ],
+      "Hash-V": [
+        99.3,
+        36.5,
+        89.6,
+        37.4,
+        216.2,
+        7.7,
+        117.2
+      ],
+      "V-Qsort": [
+        121.5,
+        9.9,
+        36.2,
+        10.2,
+        294.5,
+        9.0,
+        127.8
+      ],
+      "V-Sorted": [
+        117.7,
+        36.4,
+        92.4,
+        37.2,
+        299.6,
+        15.0,
+        144.7
+      ],
+      "Hash-LL": [
+        102.6,
+        36.5,
+        93.0,
+        37.7,
+        232.1,
+        7.8,
+        117.9
+      ],
+      "Hash-SL": [
+        81.1,
+        34.2,
+        77.2,
+        34.9,
+        151.1,
+        8.5,
+        89.0
+      ],
+      "ART": [
+        99.7,
+        35.3,
+        86.5,
+        35.8,
+        181.7,
+        14.8,
+        111.3
+      ],
+      "B+-tree": [
+        115.2,
+        36.7,
+        91.7,
+        37.4,
+        244.5,
+        15.2,
+        124.0
+      ],
+      "Skip-L": [
+        105.3,
+        35.5,
+        86.6,
+        36.0,
+        214.1,
+        14.8,
+        114.9
+      ]
+    },
+    "latency": {
+      "insert": {
+        "Adapt": [
+          8.92,
+          1.73,
+          null,
+          1.64,
+          3.63,
+          2.89,
+          7.08
+        ],
+        "InSkip-L": [
+          9.18,
+          2.8,
+          null,
+          2.43,
+          4.6,
+          2.85,
+          8.58
+        ],
+        "V-Qscan": [
+          7.94,
+          2.58,
+          null,
+          1.74,
+          3.5,
+          1.99,
+          7.34
+        ],
+        "Hash-V": [
+          10.1,
+          2.01,
+          null,
+          1.71,
+          4.83,
+          2.2,
+          8.54
+        ],
+        "V-Qsort": [
+          8.23,
+          1.46,
+          null,
+          1.44,
+          3.49,
+          1.97,
+          7.93
+        ],
+        "V-Sorted": [
+          8.5,
+          2.74,
+          null,
+          2.71,
+          3.35,
+          3.11,
+          6.91
+        ],
+        "Hash-LL": [
+          9.76,
+          1.63,
+          null,
+          1.57,
+          4.34,
+          2.09,
+          8.48
+        ],
+        "Hash-SL": [
+          12.3,
+          2.32,
+          null,
+          1.9,
+          6.73,
+          2.33,
+          11.2
+        ],
+        "ART": [
+          10.0,
+          2.54,
+          null,
+          1.89,
+          5.54,
+          2.23,
+          9.03
+        ],
+        "B+-tree": [
+          8.69,
+          2.51,
+          null,
+          2.51,
+          4.16,
+          2.93,
+          8.12
+        ],
+        "Skip-L": [
+          9.53,
+          2.55,
+          null,
+          2.55,
+          4.78,
+          2.97,
+          8.74
+        ]
+      },
+      "point query": {
+        "Adapt": [
+          null,
+          263.0,
+          447.0,
+          261.0,
+          null,
+          null,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          252.0,
+          490.0,
+          248.0,
+          null,
+          null,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          299.0,
+          549.0,
+          290.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-V": [
+          null,
+          256.0,
+          470.0,
+          252.0,
+          null,
+          null,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          995.0,
+          1330.0,
+          968.0,
+          null,
+          null,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          250.0,
+          461.0,
+          244.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          260.0,
+          445.0,
+          251.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          272.0,
+          466.0,
+          270.0,
+          null,
+          null,
+          null
+        ],
+        "ART": [
+          null,
+          260.0,
+          481.0,
+          262.0,
+          null,
+          null,
+          null
+        ],
+        "B+-tree": [
+          null,
+          250.0,
+          470.0,
+          245.0,
+          null,
+          null,
+          null
+        ],
+        "Skip-L": [
+          null,
+          259.0,
+          487.0,
+          255.0,
+          null,
+          null,
+          null
+        ]
+      },
+      "update": {
+        "Adapt": [
+          null,
+          null,
+          2.01,
+          null,
+          null,
+          null,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          null,
+          1.66,
+          null,
+          null,
+          null,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          null,
+          0.972,
+          null,
+          null,
+          null,
+          null
+        ],
+        "Hash-V": [
+          null,
+          null,
+          1.8,
+          null,
+          null,
+          null,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          null,
+          1.06,
+          null,
+          null,
+          null,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          null,
+          1.64,
+          null,
+          null,
+          null,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          null,
+          1.9,
+          null,
+          null,
+          null,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          null,
+          3.72,
+          null,
+          null,
+          null,
+          null
+        ],
+        "ART": [
+          null,
+          null,
+          1.98,
+          null,
+          null,
+          null,
+          null
+        ],
+        "B+-tree": [
+          null,
+          null,
+          1.53,
+          null,
+          null,
+          null,
+          null
+        ],
+        "Skip-L": [
+          null,
+          null,
+          1.86,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "delete": {
+        "Adapt": [
+          null,
+          null,
+          null,
+          null,
+          3.52,
+          null,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          null,
+          null,
+          null,
+          4.56,
+          null,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          null,
+          null,
+          null,
+          3.33,
+          null,
+          null
+        ],
+        "Hash-V": [
+          null,
+          null,
+          null,
+          null,
+          4.43,
+          null,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          null,
+          null,
+          null,
+          3.31,
+          null,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          null,
+          null,
+          null,
+          3.33,
+          null,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          null,
+          null,
+          null,
+          4.29,
+          null,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          null,
+          null,
+          null,
+          6.56,
+          null,
+          null
+        ],
+        "ART": [
+          null,
+          null,
+          null,
+          null,
+          5.49,
+          null,
+          null
+        ],
+        "B+-tree": [
+          null,
+          null,
+          null,
+          null,
+          4.12,
+          null,
+          null
+        ],
+        "Skip-L": [
+          null,
+          null,
+          null,
+          null,
+          4.56,
+          null,
+          null
+        ]
+      },
+      "range query": {
+        "Adapt": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1300.0,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1270.0,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          2200.0,
+          null
+        ],
+        "Hash-V": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          2560.0,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          2180.0,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1280.0,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          2540.0,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          2320.0,
+          null
+        ],
+        "ART": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1310.0,
+          null
+        ],
+        "B+-tree": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1260.0,
+          null
+        ],
+        "Skip-L": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1290.0,
+          null
+        ]
+      }
+    },
+    "knobs": {
+      "M": 1,
+      "E": 128,
+      "H": 2500,
+      "T": 6,
+      "N": 5000000
+    },
+    "p99": {
+      "insert": {
+        "Adapt": [
+          8.18,
+          7.38,
+          null,
+          7.71,
+          3.23,
+          9.85,
+          4.68
+        ],
+        "InSkip-L": [
+          10.1,
+          10.6,
+          null,
+          10.2,
+          5.15,
+          10.0,
+          8.08
+        ],
+        "V-Qscan": [
+          6.3,
+          9.51,
+          null,
+          9.3,
+          2.87,
+          10.2,
+          4.94
+        ],
+        "Hash-V": [
+          9.71,
+          7.98,
+          null,
+          7.55,
+          4.77,
+          11.2,
+          9.07
+        ],
+        "V-Qsort": [
+          7.87,
+          11.5,
+          null,
+          11.4,
+          2.75,
+          10.2,
+          5.39
+        ],
+        "V-Sorted": [
+          8.63,
+          10.6,
+          null,
+          10.5,
+          5.58,
+          10.9,
+          6.15
+        ],
+        "Hash-LL": [
+          9.09,
+          7.02,
+          null,
+          7.03,
+          3.56,
+          10.9,
+          7.52
+        ],
+        "Hash-SL": [
+          10.6,
+          8.41,
+          null,
+          8.32,
+          5.99,
+          11.3,
+          10.0
+        ],
+        "ART": [
+          10.1,
+          8.9,
+          null,
+          8.64,
+          5.32,
+          9.01,
+          8.98
+        ],
+        "B+-tree": [
+          9.7,
+          10.3,
+          null,
+          10.3,
+          5.15,
+          9.83,
+          5.98
+        ],
+        "Skip-L": [
+          11.1,
+          11.0,
+          null,
+          11.2,
+          5.7,
+          10.1,
+          7.75
+        ]
+      },
+      "point query": {
+        "Adapt": [
+          null,
+          2910.0,
+          3540.0,
+          2790.0,
+          null,
+          null,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          2710.0,
+          3700.0,
+          2630.0,
+          null,
+          null,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          2840.0,
+          4030.0,
+          2720.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-V": [
+          null,
+          2790.0,
+          3580.0,
+          2640.0,
+          null,
+          null,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          3780.0,
+          5100.0,
+          3330.0,
+          null,
+          null,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          2630.0,
+          3480.0,
+          2570.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          2810.0,
+          3430.0,
+          2650.0,
+          null,
+          null,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          2910.0,
+          3460.0,
+          2830.0,
+          null,
+          null,
+          null
+        ],
+        "ART": [
+          null,
+          2700.0,
+          3580.0,
+          2690.0,
+          null,
+          null,
+          null
+        ],
+        "B+-tree": [
+          null,
+          2680.0,
+          3550.0,
+          2600.0,
+          null,
+          null,
+          null
+        ],
+        "Skip-L": [
+          null,
+          2830.0,
+          3610.0,
+          2670.0,
+          null,
+          null,
+          null
+        ]
+      },
+      "update": {
+        "Adapt": [
+          null,
+          null,
+          4.44,
+          null,
+          null,
+          null,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          null,
+          6.1,
+          null,
+          null,
+          null,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          null,
+          4.83,
+          null,
+          null,
+          null,
+          null
+        ],
+        "Hash-V": [
+          null,
+          null,
+          4.81,
+          null,
+          null,
+          null,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          null,
+          6.46,
+          null,
+          null,
+          null,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          null,
+          6.69,
+          null,
+          null,
+          null,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          null,
+          4.21,
+          null,
+          null,
+          null,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          null,
+          6.32,
+          null,
+          null,
+          null,
+          null
+        ],
+        "ART": [
+          null,
+          null,
+          5.45,
+          null,
+          null,
+          null,
+          null
+        ],
+        "B+-tree": [
+          null,
+          null,
+          6.36,
+          null,
+          null,
+          null,
+          null
+        ],
+        "Skip-L": [
+          null,
+          null,
+          6.41,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "delete": {
+        "Adapt": [
+          null,
+          null,
+          null,
+          null,
+          2.6,
+          null,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          null,
+          null,
+          null,
+          4.75,
+          null,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          null,
+          null,
+          null,
+          2.37,
+          null,
+          null
+        ],
+        "Hash-V": [
+          null,
+          null,
+          null,
+          null,
+          3.86,
+          null,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          null,
+          null,
+          null,
+          2.35,
+          null,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          null,
+          null,
+          null,
+          5.34,
+          null,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          null,
+          null,
+          null,
+          3.06,
+          null,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          null,
+          null,
+          null,
+          5.08,
+          null,
+          null
+        ],
+        "ART": [
+          null,
+          null,
+          null,
+          null,
+          4.62,
+          null,
+          null
+        ],
+        "B+-tree": [
+          null,
+          null,
+          null,
+          null,
+          4.88,
+          null,
+          null
+        ],
+        "Skip-L": [
+          null,
+          null,
+          null,
+          null,
+          5.32,
+          null,
+          null
+        ]
+      },
+      "range query": {
+        "Adapt": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          6620.0,
+          null
+        ],
+        "InSkip-L": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          6480.0,
+          null
+        ],
+        "V-Qscan": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          7210.0,
+          null
+        ],
+        "Hash-V": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          7700.0,
+          null
+        ],
+        "V-Qsort": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          7030.0,
+          null
+        ],
+        "V-Sorted": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          6410.0,
+          null
+        ],
+        "Hash-LL": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          7440.0,
+          null
+        ],
+        "Hash-SL": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          7690.0,
+          null
+        ],
+        "ART": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          6710.0,
+          null
+        ],
+        "B+-tree": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          6300.0,
+          null
+        ],
+        "Skip-L": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          6780.0,
+          null
+        ]
+      }
+    },
+    "flushes": {
+      "Adapt": 701.0,
+      "InSkip-L": 733.0,
+      "V-Qscan": 666.0,
+      "Hash-V": 771.0,
+      "V-Qsort": 666.0,
+      "V-Sorted": 666.0,
+      "Hash-LL": 765.0,
+      "Hash-SL": 999.0,
+      "ART": 821.0,
+      "B+-tree": 693.0,
+      "Skip-L": 774.0
+    },
+    "moved": {
+      "Adapt": 13.2,
+      "InSkip-L": 13.4,
+      "V-Qscan": 12.8,
+      "Hash-V": 14.0,
+      "V-Qsort": 13.0,
+      "V-Sorted": 12.8,
+      "Hash-LL": 13.7,
+      "Hash-SL": 16.4,
+      "ART": 14.4,
+      "B+-tree": 13.0,
+      "Skip-L": 14.0
+    },
+    "total": {
+      "Adapt": 90.2,
+      "InSkip-L": 91.0,
+      "V-Qscan": 114.5,
+      "Hash-V": 124.5,
+      "V-Qsort": 190.9,
+      "V-Sorted": 88.1,
+      "Hash-LL": 122.7,
+      "Hash-SL": 128.1,
+      "ART": 95.0,
+      "B+-tree": 88.8,
+      "Skip-L": 93.2
+    },
+    "runs": "mean of 3 runs, p99 per run",
+    "setup": "M = 1 MB, E = 128 B, H = 2,500, T = 6, low_pri = 0, 5M operations"
   }
 };

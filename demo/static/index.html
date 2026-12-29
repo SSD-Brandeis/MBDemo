@@ -1411,18 +1411,47 @@
     .tour-card .tc-n { font-size:0.8rem; font-weight:700; color:var(--ui); text-transform:uppercase; letter-spacing:.05em; }
     .tour-card .tc-t { font-size:1rem; font-weight:700; line-height:1.3; }
     .tour-card.free { background:transparent; border-style:dashed; }
-    .plots-grid-3.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    @media (max-width: 1180px) { .plots-grid-3.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .plots-grid-3.four { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 1360px) { .tour-card .tc-t { font-size: 0.95rem; letter-spacing: -0.01em; } }
     .plots-grid-3 .plot-frame { display: flex; flex-direction: column; }
-    .plots-grid-3 .plot-frame svg { margin-top: auto; }
+    .plot-frame svg text { font-size: 12px; }
     .plot-cap { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); text-align: center; }
     .plot-cap.help { cursor: help; }
-    .saved-2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
-    @media (max-width: 960px) { .saved-2 { grid-template-columns: minmax(0, 1fr); } }
-    .saved-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-top: 8px; font-size: 0.92rem; }
-    .saved-foot .legend-bar { margin: 0; border: none; padding: 0; background: none; }
-    .saved-foot .leg-item { cursor: default; }
+    .exp-setup { flex: 1 1 300px; min-width: 0; font-size: 0.78rem; line-height: 1.3; color: var(--muted); }
+
+    @media (max-width: 1120px) { .phase-bar { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } #statsTable { display: block; overflow-x: auto; } }
+    .flushes { color: #52606d; white-space: nowrap; }
+    .buf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .buf-chips button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .buf-chips i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--c); }
+    .buf-chips [aria-pressed="true"] { border-color: var(--c); color: var(--text); font-weight: 700; }
+    .buf-chips [aria-pressed="true"] i { background: var(--c); }
+    .buf-chips button:disabled { opacity: 0.4; cursor: not-allowed; border-style: dashed; }
+    .buf-chips .buf-all { background: var(--ui-soft); border-color: var(--ui-border); color: var(--ui-strong); }
+
+    /* One or two buffers use the width of the row; more than four use small cards. */
+    .cols-4 { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+    .cols-4.n1 .col-card, .cols-4.n2 .col-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols-4.n1 .col-card { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cols-4.n1 .col-banner, .cols-4.n2 .col-banner, .cols-4.n2 .col-details { grid-column: 1 / -1; }
+    @media (max-width: 1120px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols-4.n1 { grid-template-columns: minmax(0, 1fr); } .cols-4.compact { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+    @media (max-width: 640px) { .cols-4:not(.compact) { grid-template-columns: minmax(0, 1fr); } .cols-4.n1 .col-card, .cols-4.n2 .col-card { display: flex; } }
+    .cols-4.compact { gap: 8px; }
+    .compact .col-card { padding: 6px; gap: 5px; }
+    .col-banner { min-height: 42px; box-sizing: border-box; }
+    .compact .col-banner { min-height: 0; height: 32px; padding: 3px 4px; font-size: 0.82rem; }
+    .compact .col-banner select { font-size: 0.82rem; padding: 2px 2px 2px 4px; }
+    .compact .viz-box { padding: 4px; }
+    .compact .viz-title { font-size: 0.7rem; letter-spacing: 0; margin-bottom: 2px; }
+    .compact .viz-title > :first-child, .compact .col-mini-scrub { display: none; }
+    .compact .col-details { gap: 4px; padding-top: 4px; }
+    .compact .op-pill { font-size: 0.72rem; padding: 1px 5px; }
+    .compact .op-meta-row, .compact .fill-row { font-size: 0.72rem; margin: 0; }
+    .many .leg-item { font-size: 0.85rem; gap: 5px; }
+    .many .leg-swatch { width: 16px; }
+    .many.legend-bar { gap: 2px 12px; flex: 1 1 0; min-width: 0; }
+    #statsTable.many { font-size: 0.8rem; }
+    #statsTable.many th, #statsTable.many td { padding: 6px 4px; }
+    #statsTable.many th:first-child, #statsTable.many td:first-child { min-width: 130px; }
     .viz-title { flex-wrap:wrap; gap:2px 8px; }
 
     .op-meta-row {
@@ -1531,7 +1560,7 @@
         <h2 id="ovTitle">LSM buffer is an important design decision</h2>
         <div class="ov-kicker">Based on <i>Mind the Buffer</i> (PVLDB 2026)</div>
       </div>
-      <p>Every write and every read in an LSM-engine passes through its in-memory <strong>buffer</strong>, yet the choice of buffer is often neglected. <strong>The same buffer can go from the best to the worst just because the workload changes.</strong> So no single buffer is right for every workload, and <strong>the choice should follow the workload.</strong></p>
+      <p>Every write and read in an LSM system passes through its in-memory <strong>buffer</strong>. However, the choice of buffer is often neglected. <strong>The same buffer can go from one of the fastest to the slowest when the workload changes.</strong> No single buffer is best for every workload, and <strong>the choice should depend on the workload.</strong></p>
       <div aria-label="The buffer families">
           <div class="ov-ds-grid">
             <div class="ov-ds-item">
@@ -1541,10 +1570,10 @@
                 <rect x="48" y="6" width="44" height="24" rx="3" fill="#ffffff" stroke="#8fa6c8"/>
                 <rect x="92" y="6" width="44" height="24" rx="3" fill="#ffffff" stroke="#8fa6c8"/>
                 <rect x="136" y="6" width="44" height="24" rx="3" fill="#ffffff" stroke="#c5d6ed" stroke-dasharray="3,2"/>
-                <text x="26" y="21" text-anchor="middle" font-size="10" fill="#52606d">k1</text>
-                <text x="70" y="21" text-anchor="middle" font-size="10" fill="#52606d">k2</text>
-                <text x="114" y="21" text-anchor="middle" font-size="10" fill="#52606d">k3</text>
-                <text x="158" y="21" text-anchor="middle" font-size="10" fill="#8fa6c8">+</text>
+                <text x="26" y="21" text-anchor="middle" font-size="11" fill="#52606d">k1</text>
+                <text x="70" y="21" text-anchor="middle" font-size="11" fill="#52606d">k2</text>
+                <text x="114" y="21" text-anchor="middle" font-size="11" fill="#52606d">k3</text>
+                <text x="158" y="21" text-anchor="middle" font-size="11" fill="#8fa6c8">+</text>
               </svg>
             </div>
 
@@ -1561,7 +1590,7 @@
                 <line x1="32" y1="26" x2="58" y2="26" stroke="#8fa6c8" stroke-width="1"/>
                 <line x1="82" y1="26" x2="108" y2="26" stroke="#8fa6c8" stroke-width="1"/>
                 <line x1="132" y1="26" x2="158" y2="26" stroke="#8fa6c8" stroke-width="1"/>
-                <text x="195" y="13" font-size="9" fill="#4a6fa5" text-anchor="end">splice</text>
+                <text x="195" y="13" font-size="11" fill="#4a6fa5" text-anchor="end">splice</text>
               </svg>
             </div>
 
@@ -1569,16 +1598,16 @@
               <div class="ov-ds-title">Prefix-Hash <small><code>Hash-V</code>, <code>Hash-LL</code>, <code>Hash-SL</code></small></div>
               <svg viewBox="0 0 210 38" style="width:100%;height:auto;display:block;" role="img" aria-label="Prefix hash buckets pointing to mini structures">
                 <rect x="6" y="11" width="38" height="16" rx="3" fill="#eef3fa" stroke="#93b0d6"/>
-                <text x="25" y="22" text-anchor="middle" font-size="9.5" fill="#375a8c">f(pre)</text>
+                <text x="25" y="22" text-anchor="middle" font-size="11" fill="#375a8c">f(pre)</text>
                 <line x1="44" y1="19" x2="62" y2="10" stroke="#8fa6c8" stroke-width="1"/>
                 <line x1="44" y1="19" x2="62" y2="28" stroke="#8fa6c8" stroke-width="1"/>
                 <rect x="62" y="4" width="26" height="12" rx="2" fill="#ffffff" stroke="#8fa6c8"/>
                 <rect x="62" y="22" width="26" height="12" rx="2" fill="#ffffff" stroke="#8fa6c8"/>
-                <text x="75" y="13" text-anchor="middle" font-size="8.5" fill="#52606d">B0</text>
-                <text x="75" y="31" text-anchor="middle" font-size="8.5" fill="#52606d">B1</text>
+                <text x="75" y="13.8" text-anchor="middle" font-size="10.5" fill="#52606d">B0</text>
+                <text x="75" y="31.8" text-anchor="middle" font-size="10.5" fill="#52606d">B1</text>
                 <line x1="88" y1="10" x2="102" y2="10" stroke="#8fa6c8" stroke-width="1"/>
-                <rect x="102" y="4" width="76" height="12" rx="2" fill="#ffffff" stroke="#c5d6ed"/>
-                <text x="140" y="12.5" text-anchor="middle" font-size="8.5" fill="#52606d">bucket vec / list</text>
+                <rect x="102" y="4" width="92" height="12" rx="2" fill="#ffffff" stroke="#c5d6ed"/>
+                <text x="148" y="13.5" text-anchor="middle" font-size="10.5" fill="#52606d">bucket vec / list</text>
                 <line x1="88" y1="28" x2="102" y2="28" stroke="#8fa6c8" stroke-width="1"/>
                 <rect x="102" y="22" width="52" height="12" rx="2" fill="#ffffff" stroke="#c5d6ed"/>
               </svg>
@@ -1587,8 +1616,8 @@
             <div class="ov-ds-item">
               <div class="ov-ds-title">Tree <small><code>B+-tree</code>, <code>ART</code></small></div>
               <svg viewBox="0 0 210 38" style="width:100%;height:auto;display:block;" role="img" aria-label="Tree root branching to chained leaf nodes">
-                <rect x="78" y="3" width="54" height="12" rx="2" fill="#eef3fa" stroke="#93b0d6"/>
-                <text x="105" y="11.5" text-anchor="middle" font-size="8.5" fill="#375a8c">inner / N4</text>
+                <rect x="73" y="2" width="64" height="13" rx="2" fill="#eef3fa" stroke="#93b0d6"/>
+                <text x="105" y="12.3" text-anchor="middle" font-size="10.5" fill="#375a8c">inner / N4</text>
                 <line x1="92" y1="15" x2="42" y2="23" stroke="#8fa6c8" stroke-width="1"/>
                 <line x1="105" y1="15" x2="105" y2="23" stroke="#8fa6c8" stroke-width="1"/>
                 <line x1="118" y1="15" x2="168" y2="23" stroke="#8fa6c8" stroke-width="1"/>
@@ -1603,16 +1632,16 @@
             <div class="ov-ds-item wide">
               <div class="ov-ds-title">Adaptive Switcher <small><code>Adapt</code></small></div>
               <svg viewBox="0 0 440 30" style="width:100%;height:auto;display:block;" role="img" aria-label="Workload monitor selecting the lowest-cost buffer on flush">
-                <rect x="4" y="4" width="128" height="22" rx="4" fill="#ffffff" stroke="#c5d6ed"/>
-                <text x="68" y="18" text-anchor="middle" font-size="9.8" fill="#52606d">Ops Monitor (P, G, S)</text>
-                <line x1="132" y1="15" x2="158" y2="15" stroke="#8fa6c8" stroke-width="1.3"/>
-                <polygon points="158,12 164,15 158,18" fill="#8fa6c8"/>
-                <rect x="166" y="4" width="122" height="22" rx="4" fill="#eef3fa" stroke="#93b0d6"/>
-                <text x="227" y="18" text-anchor="middle" font-size="9.8" fill="#375a8c">min C(b) Cost Model</text>
-                <line x1="288" y1="15" x2="314" y2="15" stroke="#8fa6c8" stroke-width="1.3"/>
-                <polygon points="314,12 320,15 314,18" fill="#8fa6c8"/>
-                <rect x="322" y="4" width="114" height="22" rx="4" fill="#ffffff" stroke="#8fa6c8"/>
-                <text x="379" y="18" text-anchor="middle" font-size="9.8" fill="#52606d">Switch at Flush</text>
+                <rect x="1" y="4" width="147" height="22" rx="4" fill="#ffffff" stroke="#c5d6ed"/>
+                <text x="74.5" y="19.5" text-anchor="middle" font-size="12.5" fill="#52606d">Ops Monitor (P, G, S)</text>
+                <line x1="148" y1="15" x2="163" y2="15" stroke="#8fa6c8" stroke-width="1.3"/>
+                <polygon points="162,12 168,15 162,18" fill="#8fa6c8"/>
+                <rect x="169" y="4" width="140" height="22" rx="4" fill="#eef3fa" stroke="#93b0d6"/>
+                <text x="239" y="19.5" text-anchor="middle" font-size="12.5" fill="#375a8c">min C(b) Cost Model</text>
+                <line x1="309" y1="15" x2="324" y2="15" stroke="#8fa6c8" stroke-width="1.3"/>
+                <polygon points="323,12 329,15 323,18" fill="#8fa6c8"/>
+                <rect x="330" y="4" width="109" height="22" rx="4" fill="#ffffff" stroke="#8fa6c8"/>
+                <text x="384.5" y="19.5" text-anchor="middle" font-size="12.5" fill="#52606d">Switch at Flush</text>
               </svg>
             </div>
           </div>
@@ -1630,21 +1659,21 @@
           <li>
             <button type="button" class="hstep" id="hs-work" aria-expanded="true" onclick="toggleStep('work')">
               <span class="step-badge">1</span>
-              <span class="hs-txt"><b>Workload</b><small id="hs-work-sum">7-Phase Shifting &bull; E=128B</small></span>
+              <span class="hs-txt"><b>Workload Configuration</b><small id="hs-work-sum">7-Phase Shifting &bull; E=128B</small></span>
               <span class="chev">&#9656;</span>
             </button>
           </li>
           <li>
             <button type="button" class="hstep" id="hs-tune" aria-expanded="false" onclick="toggleStep('tune')">
               <span class="step-badge">2</span>
-              <span class="hs-txt"><b>Buffers &amp; Knobs</b><small id="hs-tune-sum">InSkip-L, V-Qscan, Hash-V, Adapt &bull; 5 KB</small></span>
+              <span class="hs-txt"><b>Buffers and Knobs Tuning</b><small id="hs-tune-sum">InSkip-L, V-Qscan, Hash-V, Adapt &bull; 1 MB</small></span>
               <span class="chev">&#9656;</span>
             </button>
           </li>
           <li>
             <button type="button" class="hstep run" id="hs-res" aria-expanded="false" onclick="if(state.activeStep==='res'){toggleStep('res');}else{runActiveStep();}">
               <span class="step-badge">3</span>
-              <span class="hs-txt"><b id="hs-res-label">Evaluate &amp; inspect</b><small id="hs-res-sum">Analytical sweep</small></span>
+              <span class="hs-txt"><b id="hs-res-label">Evaluation and Playback</b><small id="hs-res-sum">Analytical sweep</small></span>
               <span class="chev">&#9656;</span>
             </button>
           </li>
@@ -1705,7 +1734,7 @@
 
         <!-- STEP 2: BUFFERS & LSM TUNING -->
         <div class="step-pane" id="pane-tune">
-          <div class="igs" style="grid-template-columns:repeat(4,minmax(0,1fr));" id="bufPickRow"></div>
+          <div class="buf-chips" id="bufPickRow" role="group" aria-label="Buffers to compare"></div>
 
           <div class="igs" style="grid-template-columns:repeat(2,minmax(0,1fr));">
             <div class="ig">
@@ -1751,12 +1780,13 @@
             </div>
             <div class="sim-tools" id="expTools" style="display:none;">
               <h3>Experimental results</h3>
+              <span id="expSetup" class="exp-setup"></span>
               <span id="liveBtnGroup" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
                 <select id="liveRunProfile" autocomplete="off" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.94rem;font-weight:600;color:var(--text);background:#fff;">
                   <option value="quick" selected>1. Quick Run (64 KB)</option>
                   <option value="full">2. Full Run (256 KB)</option>
                 </select>
-                <button class="btn btn-teal" id="btnRunLiveCols" type="button">Run 4 Columns</button>
+                <button class="btn btn-teal" id="btnRunLiveCols" type="button">Run selected buffers</button>
                 <button class="btn btn-outline" id="btnRunMtLive" type="button">Run 1–4 Threads (MT)</button>
               </span>
               <button id="btnLiveHelp" class="ctrl-chevron" type="button" onclick="toggleLiveHelp()">Run your own workload</button>
@@ -1770,6 +1800,8 @@
             </div>
           </div>
 
+          <div class="buf-chips" id="bufChips" role="group" aria-label="Buffers to compare"></div>
+
           <div id="liveModePanel" style="display:none;">
             <div id="savedResults"></div>
             <div id="liveResultArea" style="font-size:1rem;color:var(--muted);margin-top:10px;"></div>
@@ -1780,7 +1812,7 @@
           <div id="fourCols" class="cols-4"></div>
 
           <div class="res-views">
-            <h3 id="plotsTitle">Analytical plots</h3>
+            <h3>Analytical plots</h3>
             <div class="legend-bar" id="plotsLegend" style="margin-bottom:0;padding:4px 12px;"></div>
             <button id="btnToggleAllMetrics" class="ctrl-chevron" type="button" onclick="toggleAllMetrics()">+ Show metrics table &#9662;</button>
           </div>
@@ -1798,7 +1830,7 @@
     /* One fixed color per buffer, used everywhere (columns, plots, legends).
        Reserved elsewhere: green/amber/red = status only; steel blue = navigation; teal = Run actions. */
     const BUF_COLORS = {
-      "InSkip-L": "#7E57C2", "Skip-L": "#B39DDB",
+      "InSkip-L": "#7E57C2", "Skip-L": "#B39DDB", "Link-L": "#D16BA5",
       "V-Qscan": "#0288D1", "V-Qsort": "#4FC3F7", "V-Sorted": "#01579B",
       "Hash-V": "#827717", "Hash-LL": "#C0CA33", "Hash-SL": "#556B2F",
       "B+-tree": "#8D6E63", "ART": "#C0A062", "Adapt": "#F9A825"
@@ -1810,12 +1842,12 @@
       return k ? BUF_COLORS[k] : NEUTRAL_BAR;
     };
     const BUFFER_LIST = [
-      { id: "InSkip-L", fid: 1, family: "Skip-list", label: "Inline Skip-list" },
       { id: "V-Qsort", fid: 2, family: "Vector", label: "Sort-on-Query Vector" },
       { id: "V-Qscan", fid: 5, family: "Vector", label: "Scan-on-Query Vector" },
       { id: "V-Sorted", fid: 6, family: "Vector", label: "Sorted Vector" },
-      { id: "Skip-L", fid: 8, family: "Skip-list", label: "Classical Skip-list" },
       { id: "Link-L", fid: 7, family: "Linked-list", label: "Linked-list" },
+      { id: "Skip-L", fid: 8, family: "Skip-list", label: "Classical Skip-list" },
+      { id: "InSkip-L", fid: 1, family: "Skip-list", label: "Inline Skip-list" },
       { id: "Hash-SL", fid: 3, family: "Prefix-Hash-Hybrid", label: "Hash Skip-list" },
       { id: "Hash-LL", fid: 4, family: "Prefix-Hash-Hybrid", label: "Hash Linked-list" },
       { id: "Hash-V", fid: 9, family: "Prefix-Hash-Hybrid", label: "Hash Vector" },
@@ -1825,22 +1857,13 @@
     ];
     const BUF_BY_ID = Object.fromEntries(BUFFER_LIST.map(b => [b.id, b]));
 
-    const PHASES_7 = [
-      { id: "P1", name: "Load data", w: 1.00, pq: 0.00, rq: 0.00 },
-      { id: "P2", name: "Point queries", w: 0.01, pq: 0.99, rq: 0.00 },
-      { id: "P3", name: "Updates", w: 0.98, pq: 0.02, rq: 0.00 },
-      { id: "P4", name: "Point queries", w: 0.01, pq: 0.99, rq: 0.00 },
-      { id: "P5", name: "Inserts, deletes", w: 1.00, pq: 0.00, rq: 0.00 },
-      { id: "P6", name: "Range queries", w: 0.01, pq: 0.00, rq: 0.99 },
-      { id: "P7", name: "Inserts", w: 1.00, pq: 0.00, rq: 0.00 },
-    ];
     /* Workload composition. Each phase holds whole percentages (w + pq + rq = 100) and a relative length:
-       the 7-phase workload loads 8M entries in P1 and runs 1M operations in each later phase; all other phases are equal.
+       the 7-phase workload inserts 2M entries in P1 and runs 500K operations in each later phase.
        upd marks a phase whose writes include updates in the RocksDB run. */
     const MAX_PHASES = 7;
     const onePhase = (name, w, pq, rq) => [{ name, w, pq, rq, len: 1 }];
     const WORKLOAD_PRESETS = {
-      setup7: PHASES_7.map((p, i) => ({ name: p.name, w: Math.round(p.w * 100), pq: Math.round(p.pq * 100), rq: Math.round(p.rq * 100), len: i === 0 ? 8 : 1, upd: p.id === "P3" })),
+      setup7: [["Inserts", 100, 0, 0, 4], ["Inserts + 10% PQ", 90, 10, 0, 1], ["Updates + 2% PQ", 98, 2, 0, 1], ["Inserts + 10% PQ", 90, 10, 0, 1], ["Inserts, deletes", 100, 0, 0, 1], ["Inserts + 5% RQ", 95, 0, 5, 1], ["Inserts", 100, 0, 0, 1]].map(([name, w, pq, rq, len], i) => ({ name, w, pq, rq, len, upd: i === 2 })),
       mixed5: [["Load", 100, 0, 0, 4], ["Inserts + 10% PQ", 90, 10, 0, 1], ["Inserts", 100, 0, 0, 1], ["Inserts + 5% RQ", 95, 0, 5, 1], ["Inserts", 100, 0, 0, 1]].map(([name, w, pq, rq, len]) => ({ name, w, pq, rq, len })),
       write_only: onePhase("Write Batch", 100, 0, 0),
       write_heavy: onePhase("Write Batch", 95, 5, 0),
@@ -1859,19 +1882,17 @@
       hasEvaluated: false,
       activeStep: "work",
       progress: 100,
-      colProgress: [100, 100, 100, 100],
+      colProgress: [],
       showAllMetrics: false,
       timer: null,
       hoverCol: null,
       liveHelp: false,
       activeScenario: 1,
+      base: 1, // the scenario, or "start", that the settings come from
+      baseInput: "",
       pair: 0,
-      cols: [
-        { buf: "InSkip-L", M: null, H: null, X: null },
-        { buf: "V-Qscan", M: null, H: null, X: null },
-        { buf: "Hash-V", M: null, H: null, X: null },
-        { buf: "Adapt", M: null, H: null, X: null },
-      ]
+      cols: [], // the buffers on the screen, as { buf }
+      defaultBufs: [],
     };
 
     window.openStep = (k, opts = {}) => {
@@ -1907,6 +1928,7 @@
 
     // Step 3 shows either the model with its playback controls or the finished RocksDB runs.
     function showResults() {
+      syncSelRow();
       const real = state.runMode === "real";
       document.getElementById("simTools").style.display = real ? "none" : "contents";
       document.getElementById("expTools").style.display = real ? "contents" : "none";
@@ -1922,15 +1944,16 @@
       state.runMode = rm;
       document.getElementById("btnModeSim").setAttribute("aria-pressed", rm === "sim" ? "true" : "false");
       document.getElementById("btnModeReal").setAttribute("aria-pressed", rm === "real" ? "true" : "false");
-      document.getElementById("hs-res-label").textContent = rm === "sim" ? "Evaluate & inspect" : "Inspect results";
+      document.getElementById("hs-res-label").textContent = rm === "sim" ? "Evaluation and Playback" : "Evaluation";
       document.getElementById("hs-res-sum").textContent = rm === "sim"
         ? (state.hasEvaluated ? "Model ready" : "Analytical sweep")
         : ("Measured on RocksDB");
       const ctaBtn = document.getElementById("btnTuneRunCta");
       if (ctaBtn) ctaBtn.innerHTML = rm === "sim" ? "Evaluate &amp; inspect &rarr;" : "Show RocksDB results &rarr;";
-      if (rm === "sim" && state.activeStep === "res" && !state.hasEvaluated) { state.hasEvaluated = true; renderAll(); }
+      if (rm === "sim" && state.activeStep === "res") state.hasEvaluated = true;
+      if (rm === "real" && !state.cols.some(c => canShow(c.buf))) setBufs(state.defaultBufs);
+      renderAll();
       showResults();
-      if (rm === "real") renderSaved();
     };
 
     window.runActiveStep = async () => {
@@ -1954,14 +1977,18 @@
 
     window.toggleAllMetrics = () => { state.showAllMetrics = !state.showAllMetrics; renderAll(); };
 
-    // The page opens with the settings behind Fig. 4C of Mind the Buffer.
-    const START = { M: 5 / 1024, E: 16, H: 256 };
+    // The settings that the page opens with. A result file of its default workload overrides them.
+    const START = { preset: "setup7", M: 1, E: 128, H: 2500, X: 6, T: 6, N: 5000000, b: ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"] };
     const DEMO_SCENARIOS = [
-      { preset: "write_only", M: 64, E: 128, H: 100000, X: 6, T: 6, prog: 100, b: ["V-Qsort", "InSkip-L", "Hash-SL", "Hash-LL"] },
+      { preset: "write_only", M: 16, E: 128, H: 40000, X: 6, T: 6, prog: 100, b: ["V-Qsort", "InSkip-L", "Hash-SL", "Hash-LL"] },
       { preset: "mixed5", M: 4, E: 128, H: 10000, X: 6, T: 6, prog: 100, b: ["InSkip-L", "V-Qscan", "Hash-LL", "Adapt"] },
     ];
     // Finished RocksDB runs of the scenarios (results.js): { scenario: { x: labels, xTitle, kops: { buffer: [Kops/s per label] }, total: { buffer: s }, runs, setup } }.
     const MEASURED = window.RESULTS || {};
+    // Settings that have finished runs come from the result file.
+    [...DEMO_SCENARIOS.entries(), ["start", START]].forEach(([key, c]) => Object.assign(c, MEASURED[key] && MEASURED[key].knobs));
+    // How a scenario opens: "real" shows its finished runs, "sim" plays the model.
+    const SCENARIO_MODE = "real";
     // The two workloads that Scenario 1 runs on the same buffers.
     const PAIR = [
       { preset: "write_only", label: "Inserts only" },
@@ -1970,14 +1997,14 @@
 
     /* Guided tour: each entry loads one DEMO_SCENARIOS preset. */
     const TOUR = [
-      { sc: 0, title: "One Buffer, Two Workloads", ref: "Inserts only, then 10% point queries" },
-      { sc: 1, title: "Switching Buffers as the Workload Shifts", ref: "5 phases, 4 MB buffer" },
+      { sc: 0, title: "Impact of Buffer Choice under Changing Workload", ref: "Inserts only, then 10% point queries" },
+      { sc: 1, title: "Switching Buffers as the Workload Shifts", ref: `5 phases, ${DEMO_SCENARIOS[1].M} MB buffer` },
     ];
     function renderTour() {
       const el = document.getElementById("tourGrid");
       if (!el) return;
       el.innerHTML = TOUR.map((t, i) => `<button type="button" class="tour-card ${state.activeScenario === t.sc ? "active" : ""}" onclick="startTour(${i})"><span class="tc-n">Scenario ${i + 1}</span><span class="tc-t">${t.title}</span><span class="tc-r">${t.ref}</span></button>`).join("") +
-        `<button type="button" class="tour-card free ${state.activeScenario === null ? "active" : ""}" onclick="exploreFree()"><span class="tc-n">Bonus Scenario</span><span class="tc-t">Plug In Your Own Workload</span><span class="tc-r">Set your own mix and compare four buffers</span></button>`;
+        `<button type="button" class="tour-card free ${state.activeScenario === null ? "active" : ""}" onclick="exploreFree()"><span class="tc-n">Scenario 3</span><span class="tc-t">Explore Customized Workload</span><span class="tc-r">Set your own mix and compare the buffers</span></button>`;
     }
 
     let API_BASE = new URLSearchParams(location.search).get("backend") || "";
@@ -2065,11 +2092,12 @@
     }
 
     function syncSelRow() {
-      document.getElementById("selRow").hidden = !state.phases.some(p => p.rq > 0);
+      // Only RocksDB runs use it, so the analytical mode does not show it.
+      document.getElementById("selRow").hidden = !(state.backendLive && state.runMode === "real" && state.phases.some(p => p.rq > 0));
       const cfg = getGlobalCfg(), sel = rqSel();
       const k = calcBufCap("InSkip-L", cfg.M_mb * 1024 * 1024, cfg.E, cfg.H, cfg.cBytes).k;
       const returned = sel * k < 1 ? "less than one entry on average" : `about ${Number((sel * k).toPrecision(2)).toLocaleString()} entries`;
-      document.getElementById("selRow").title = `Each range query returns ${Number((sel * 100).toPrecision(3))}% of the buffer, ${returned}. It is part of the workload spec and the RocksDB runs. The analytical metrics do not depend on it.`;
+      document.getElementById("selRow").title = `Each range query returns ${Number((sel * 100).toPrecision(3))}% of the buffer, ${returned}.`;
     }
 
     function syncMixRows() {
@@ -2181,12 +2209,6 @@
         return bestId;
       }
 
-      let activeBuf = cState.buf === "Adapt" ? adaptPick(ph) : cState.buf;
-      const baseCap = calcBufCap(activeBuf, M, E, H, cBytes);
-      const K = baseCap.k, ohPct = baseCap.oh;
-      const effBuckets = Math.max(1, Math.min(H, Math.pow(128, X)));
-      const kappa = activeBuf.startsWith("Hash-") ? (K > 0 ? K / effBuckets : 0) : null;
-
       const phWeights = phases.map(p => p.len);
       const phWriteRaw = phases.map((phObj, i) => phObj.w * phWeights[i]);
       const totalPhW = Math.max(0.01, phWriteRaw.reduce((a, b) => a + b, 0));
@@ -2204,24 +2226,24 @@
         const out = Array(marks.length);
         marks.sort((a, b) => a.at - b.at);
         const ends = phases.map((_, i) => share((i + 1) / phases.length) * totalW);
-        const fbs = phases.map(p => calcBufCap(cState.buf === "Adapt" ? adaptPick(p) : cState.buf, M, E, H, cBytes).k * E);
+        const bufs = phases.map(p => cState.buf === "Adapt" ? adaptPick(p) : cState.buf), fbs = bufs.map(b => calcBufCap(b, M, E, H, cBytes).k * E);
         // Tiny buffers flush millions of times. Beyond half a million, several flushes are replayed at once, so that the page stays responsive.
         const batch = Math.max(1, Math.ceil(totalW / Math.min(...fbs) / 5e5));
         const cap = i => M * Math.pow(globalCfg.T, i), lv = [0, 0];
-        let files = 0, merged = 0, flushes = 0, compactions = 0, done = 0, ph = 0, next = 0;
+        let files = 0, merged = 0, flushes = 0, compactions = 0, done = 0, ph = 0, next = 0; // ph is the phase in which the current buffer started
         const snap = at => {
           return {
-            flushes, compactions: Math.round(compactions), dataMovedGB: (done + merged) / 1e9,
+            buf: bufs[ph], flushes, compactions: Math.round(compactions), dataMovedGB: (done + merged) / 1e9,
             fillFrac: ((at - done) / fbs[ph]) % 1, levels: lv.map((v, i) => i ? v / cap(i) : files / 4),
           };
         };
         // A buffer without room for one entry flushes after every write.
         if (fbs.some((f, i) => f <= 0 && phWriteRaw[i] > 0)) {
-          marks.forEach(m => { out[m.i] = { flushes: Math.floor(m.at / E), compactions: 0, dataMovedGB: 0, fillFrac: 0, levels: [0, 0] }; });
+          marks.forEach(m => { out[m.i] = { buf: bufs[Math.min(lastPh, Math.floor(m.i / 100 * phases.length))], flushes: Math.floor(m.at / E), compactions: 0, dataMovedGB: 0, fillFrac: 0, levels: [0, 0] }; });
           return out;
         }
         for (;;) {
-          while (ph < lastPh && done >= ends[ph] - 1) ph++;
+          while (flushes && ph < lastPh && done >= ends[ph] - 1) ph++;
           const f = fbs[ph] * batch;
           while (next < marks.length && marks[next].at < done + f) { out[marks[next].i] = snap(marks[next].at); next++; }
           if (next >= marks.length) return out;
@@ -2247,93 +2269,89 @@
       // Moving the playback position needs no new replay.
       const lsmKey = JSON.stringify([cState.buf, M, E, H, X, cBytes, globalCfg.T, globalCfg.N, phases]);
       const lsmCache = computeColModel.cache ||= new Map();
-      if (!lsmCache.has(lsmKey)) { if (lsmCache.size > 60) lsmCache.clear(); lsmCache.set(lsmKey, runLsm()); }
+      if (!lsmCache.has(lsmKey)) { if (lsmCache.size > 120) lsmCache.clear(); lsmCache.set(lsmKey, runLsm()); }
       const lsm = lsmCache.get(lsmKey), now = lsm[Math.round(prog * 100)];
+      const activeBuf = now.buf; // Adapt switches only when a flush starts a new buffer
+      const baseCap = calcBufCap(activeBuf, M, E, H, cBytes);
+      const K = baseCap.k, ohPct = baseCap.oh;
+      const effBuckets = Math.max(1, Math.min(H, Math.pow(128, X)));
+      const kappa = activeBuf.startsWith("Hash-") ? (K > 0 ? K / effBuckets : 0) : null;
 
-      const series = phases.map(phItem => ({ label: phItem.id, picked: cState.buf === "Adapt" ? adaptPick(phItem) : cState.buf }));
+      const series = phases.map((phItem, i) => ({ label: phItem.id, picked: lsm[i === lastPh ? 100 : Math.ceil((i + 1) * 100 / phases.length) - 1].buf }));
       return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, H, X, T: globalCfg.T, K, ohPct, kappa, ...now, series };
     }
 
-    function drawMiniBufferSvg(model, fillPct = 50) {
-          const W = 250, H = 74, id = model.activeBuf, col = model.color;
-          const prog = state.colProgress[model.colIdx] || 0;
-          const tick = Math.round(prog / 5) + Math.floor((model.flushes || 0) * 0.1);
-          const isPQ = model.activePhase.pq > 0.35;
-          const isRQ = model.activePhase.rq > 0.35;
-          const fillRatio = Math.max(0, Math.min(1, fillPct / 100));
-          const keyPool = Array.from({ length: 9 }, (_, i) => 11 + ((i * 19 + tick * 7) % 88));
-          let inner = "";
-          if (model.K === 0) {
-            inner = `<rect x="6" y="10" width="${W - 12}" height="52" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4,2"/>
-             <text x="${W / 2}" y="33" font-size="10" font-weight="700" fill="#1f2933" text-anchor="middle">NO ROOM: FLUSH EVERY WRITE</text>
-             <text x="${W / 2}" y="49" font-size="9.5" fill="#52606d" text-anchor="middle">H &middot; p = ${(model.H * 8 / 1024).toFixed(0)} KB &ge; M</text>`;
-          } else if (id.startsWith("V-")) {
-            const pqAlert = (id === "V-Qsort" && (model.activePhase.pq > 0 || model.activePhase.rq > 0.3)) || (id === "V-Qscan" && model.activePhase.rq > 0.3);
-            const blocks = prog === 0 ? 0 : Math.max(1, Math.min(9, Math.round(fillRatio * 9)));
-            const vals = id === "V-Sorted" ? keyPool.slice(0, blocks).sort((a, b) => a - b) : keyPool.slice(0, blocks);
-            const hotIdx = blocks > 0 ? (isPQ || isRQ ? (tick % blocks) : (blocks - 1)) : -1;
-            for (let i = 0; i < 9; i++) {
-              const x = 8 + i * 26, filled = i < blocks, isHot = i === hotIdx;
-              const strokeCol = isHot ? (pqAlert ? '#dc2626' : '#52606d') : (filled ? (pqAlert ? '#f87171' : col) : '#c5d6ed');
-              const fillCol = isHot ? (pqAlert ? '#fecaca' : col + '55') : (filled ? (pqAlert ? '#fee2e2' : col + '22') : '#fff');
-              inner += `<rect x="${x}" y="14" width="22" height="26" rx="3" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isHot ? 2 : 1}"/>
-                <text x="${x + 11}" y="31" font-size="9.5" font-weight="700" fill="#2f3b48" text-anchor="middle">${filled ? vals[i] : ''}</text>`;
-            }
-            inner += pqAlert
-              ? `<text x="${W / 2}" y="58" font-size="9.5" font-weight="700" fill="#1f2933" text-anchor="middle">SNAPSHOT COPY + O(K log K) SORT!</text>`
-              : `<text x="${W / 2}" y="58" font-size="9.5" font-weight="700" fill="#52606d" text-anchor="middle">${id === 'V-Sorted' ? 'Always-Sorted Vector' : 'Contiguous O(1) Vector'} (${model.ohPct.toFixed(1)}% OH)</text>`;
-          } else if (id === "Link-L") {
-            const nodes = prog === 0 ? 0 : Math.max(1, Math.min(4, Math.ceil(fillRatio * 4)));
-            const hot = nodes > 0 ? (tick % nodes) : -1;
-            const sVals = keyPool.slice(0, nodes).sort((a, b) => a - b);
-            for (let i = 0; i < 4; i++) {
-              const x = 14 + i * 60, filled = i < nodes, isHot = i === hot;
-              inner += `<rect x="${x}" y="22" width="42" height="20" rx="3" fill="${isHot ? col + '44' : (filled ? col + '22' : '#fff')}" stroke="${isHot ? '#52606d' : (filled ? col : '#c5d6ed')}" stroke-width="${isHot ? 2 : 1}"/><text x="${x + 21}" y="35" font-size="9" font-weight="700" fill="#2f3b48" text-anchor="middle">${filled ? 'K:' + sVals[i] : 'free'}</text>`;
-              if (i < 3) inner += `<line x1="${x + 42}" y1="29" x2="${x + 60}" y2="29" stroke="#52606d" stroke-width="1.2"/><line x1="${x + 60}" y1="35" x2="${x + 42}" y2="35" stroke="#8fa6c8" stroke-width="1.2"/>`;
-            }
-            inner += `<text x="${W / 2}" y="62" font-size="9.5" font-weight="700" fill="${col}" text-anchor="middle">Doubly Linked-list (O(K<tspan baseline-shift="super" font-size="70%">link</tspan>) traversal)</text>`;
-          } else if (id.includes("Skip")) {
-            const nodes = prog === 0 ? 0 : Math.max(1, Math.min(6, Math.round(fillRatio * 6)));
-            const hot = nodes > 0 ? (tick % nodes) : -1;
-            const sVals = keyPool.slice(0, nodes).sort((a, b) => a - b);
-            for (let i = 0; i < 6; i++) {
-              const x = 14 + i * 38, lvls = i % 3 === 0 ? 3 : (i % 2 === 0 ? 2 : 1), filled = i < nodes, isHot = i === hot;
-              for (let l = 0; l < lvls; l++) {
-                const y = 46 - l * 16, spl = (id === "InSkip-L" && i === hot) || isHot;
-                inner += `<rect x="${x}" y="${y}" width="28" height="12" rx="2.5" fill="${filled ? (spl ? col + '44' : col + '18') : '#fff'}" stroke="${spl && filled ? col : '#c5d6ed'}" stroke-width="${spl && filled ? 1.8 : 1}"/>`;
-                if (l === 0 && filled) inner += `<text x="${x + 14}" y="${y + 9}" font-size="8" font-weight="700" fill="#2f3b48" text-anchor="middle">${sVals[i]}</text>`;
-              }
-              if (i < 5) inner += `<line x1="${x + 28}" y1="52" x2="${x + 38}" y2="52" stroke="#52606d" stroke-width="1.2"/>`;
-            }
-            inner += `<text x="${W / 2}" y="68" font-size="9.5" font-weight="700" fill="${col}" text-anchor="middle">${id === 'InSkip-L' ? 'Inline Node + Splice Cache (0-sort RQ)' : 'Classical Heap Skip-List (pointer chasing)'}</text>`;
-          } else if (id.startsWith("Hash-")) {
-            const activeB = tick % 4;
-            const chainLen = prog === 0 ? 0 : Math.max(1, Math.min(4, Math.round(fillRatio * 4)));
-            for (let b = 0; b < 4; b++) {
-              const y = 8 + b * 15, isB = b === activeB;
-              inner += `<rect x="8" y="${y}" width="38" height="11" rx="2" fill="${isB ? col + '44' : '#dfe6f0'}" stroke="${isB ? col : 'none'}"/><text x="27" y="${y + 8.5}" font-size="8.5" font-weight="700" fill="#2f3b48" text-anchor="middle">B[${b}]</text>`;
-              for (let j = 0; j < 4; j++) {
-                const filled = j < (b === activeB ? chainLen : Math.max(0, chainLen - 1));
-                const isHot = isB && j === Math.max(0, chainLen - 1) && filled;
-                inner += `<rect x="${52 + j * 36}" y="${y}" width="30" height="11" rx="2" fill="${filled ? (isHot ? col + '55' : col + '22') : '#fff'}" stroke="${filled ? (isHot ? '#52606d' : col) : '#dfe6f0'}"/>`;
-                if (filled) inner += `<text x="${67 + j * 36}" y="${y + 8.5}" font-size="8" font-weight="700" fill="#2f3b48" text-anchor="middle">${keyPool[(b + j) % 9]}</text>`;
-              }
-            }
-            inner += `<text x="${W - 8}" y="38" font-size="9" font-weight="700" fill="#2f3b48" text-anchor="end">H=${model.H >= 1000 ? (model.H / 1000) + 'k' : model.H}</text><text x="${W - 8}" y="52" font-size="9" font-weight="700" fill="#52606d" text-anchor="end">X=${model.X}</text>`;
-          } else {
-            const hotLeaf = prog === 0 ? -1 : (tick % 3);
-            const activeLeaves = prog === 0 ? 0 : Math.max(1, Math.min(3, Math.ceil(fillRatio * 3)));
-            inner += `<rect x="78" y="8" width="94" height="16" rx="3" fill="${col}33" stroke="${col}"/><text x="125" y="19" font-size="9" font-weight="700" fill="#2f3b48" text-anchor="middle">${id} Root (${keyPool[0]}..${keyPool[8]})</text>`;
-            for (let k = 0; k < 3; k++) {
-              const lx = 12 + k * 78, filled = k < activeLeaves, isHot = k === hotLeaf && filled;
-              inner += `<line x1="125" y1="24" x2="${lx + 34}" y2="38" stroke="${isHot ? col : '#8fa6c8'}" stroke-width="${isHot ? 2 : 1}"/><rect x="${lx}" y="38" width="68" height="20" rx="3" fill="${isHot ? col + '33' : '#fff'}" stroke="${filled ? (isHot ? '#52606d' : col) : '#c5d6ed'}" stroke-width="${isHot ? 1.8 : 1}"/><text x="${lx + 34}" y="51" font-size="9" font-weight="700" fill="#2f3b48" text-anchor="middle">${filled ? (id === 'B+-tree' ? 'L[' + keyPool[k * 2] + ',' + keyPool[k * 2 + 1] + ']' : 'N4[' + keyPool[k * 2] + ']') : 'empty'}</text>`;
-            }
-          }
-          return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${inner}</svg>`;
-        }
+    // The buffer's structure with a few example keys. W is the width in SVG units: small cards get fewer keys, not smaller text.
+    function drawMiniBufferSvg(model, fillPct, W) {
+      const H = 74, id = model.activeBuf, col = model.color, prog = state.colProgress[model.colIdx] || 0, { pq, rq } = model.activePhase;
+      const text = (x, y, t, size = 10.5, anchor = "middle", fill = "#2f3b48") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
+      const line = (x1, y1, x2, y2, stroke = "#8fa6c8", w = 1.2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}"/>`;
+      const box = (x, y, w, h, hot, label, alert) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${alert ? (hot ? "#fecaca" : "#fee2e2") : col + (hot ? "55" : "1c")}" stroke="${alert ? (hot ? "#dc2626" : "#f87171") : hot ? "#52606d" : col}" stroke-width="${hot ? 1.8 : 1}"/>` + (label === "" ? "" : text(x + w / 2, y + h / 2 + 3.3, label));
+      const svg = (inner, caption) => `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${inner}${text(W / 2, 70.5, caption, 10.5, "middle", "#52606d")}</svg>`;
+      if (model.K === 0) {
+        return svg(`<rect x="4" y="6" width="${W - 8}" height="46" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4,2"/>` + text(W / 2, 25, "NO ROOM", 10) + text(W / 2, 42, `H &middot; p = ${Math.round(model.H * 8 / 1024).toLocaleString()} KB &ge; M`), "a flush for every write");
+      }
+      // Two-digit example keys in insert order. They change only when a flush starts a new buffer.
+      const key = i => 11 + (i * 19 + model.flushes * 7) % 88;
+      const shown = (most, least = 1) => prog === 0 ? 0 : Math.max(least, Math.round(Math.min(1, fillPct / 100) * most));
+      // The last inserted key, or the key that a query looks up.
+      const hotOf = keys => keys[(pq + rq > 0.35 ? Math.round(prog / 5) : keys.length - 1) % keys.length];
+      const byKey = (a, b) => a - b;
 
-        function drawLsmBushSvg(model) {
-          const n = Math.max(4, model.levels.length), W = 260, H = 8 + n * 18;
+      if (id.startsWith("V-")) {
+        const slots = Math.floor((W - 6) / 26), x0 = (W - slots * 26 + 4) / 2, keys = Array.from({ length: shown(slots) }, (_, i) => key(i)), hot = hotOf(keys);
+        const sorts = id === "V-Qsort" ? pq + rq > 0 : id === "V-Qscan" && rq > 0;
+        if (id === "V-Sorted") keys.sort(byKey);
+        return svg(Array.from({ length: slots }, (_, i) => i < keys.length ? box(x0 + i * 26, 16, 22, 26, keys[i] === hot, keys[i], sorts)
+          : `<rect x="${x0 + i * 26}" y="16" width="22" height="26" rx="3" fill="#fff" stroke="#c5d6ed"/>`).join(""), id === "V-Sorted" ? "sorted by key" : sorts ? `copied and sorted per ${id === "V-Qscan" ? "RQ" : "query"}` : "in insert order");
+      }
+      if (id === "Link-L") {
+        const most = Math.floor((W + 8) / 48), x0 = (W - most * 48 + 14) / 2, keys = Array.from({ length: shown(most, 3) }, (_, i) => key(i)), hot = hotOf(keys);
+        return svg(keys.sort(byKey).map((k, i) => (i ? line(x0 + i * 48 - 14, 25, x0 + i * 48, 25, "#52606d") + line(x0 + i * 48 - 14, 32, x0 + i * 48, 32) : "") + box(x0 + i * 48, 18, 34, 21, k === hot, k)).join(""), "sorted, doubly linked");
+      }
+      if (id.includes("Skip")) {
+        // Half of the nodes of a level also stand in the next one.
+        const most = Math.floor((W + 4) / 38), x0 = (W - most * 38 + 10) / 2, keys = Array.from({ length: shown(most, 3) }, (_, i) => key(i)), hot = hotOf(keys), height = k => k % 4 === 0 ? 3 : k % 2 === 0 ? 2 : 1;
+        keys.sort(byKey);
+        let inner = "";
+        for (let l = 0; l < 3; l++) {
+          const y = 44 - l * 17, at = keys.map((k, i) => i).filter(i => height(keys[i]) > l);
+          at.forEach((i, j) => { inner += (j ? line(x0 + at[j - 1] * 38 + 28, y + 6.5, x0 + i * 38, y + 6.5) : "") + box(x0 + i * 38, y, 28, 13, keys[i] === hot, l ? "" : keys[i]); });
+        }
+        return svg(inner, id === "InSkip-L" ? "sorted, starts from a splice" : "sorted, keys behind pointers");
+      }
+      if (id.startsWith("Hash-")) {
+        // The first digit is the prefix, and its remainder by four is the bucket.
+        const wide = W > 200, most = Math.floor((W - 40 - (wide ? 50 : 0)) / 31), rows = [[], [], [], []], keys = [];
+        for (let i = 0, n = shown(most * 3, 6); keys.length < n && i < 88; i++) { const k = key(i), row = rows[Math.floor(k / 10) % 4]; if (row.length < most) { row.push(k); keys.push(k); } }
+        const hot = hotOf(keys);
+        return svg(rows.map((row, b) => { const y = 2 + b * 14.5, on = row.includes(hot);
+          return `<rect x="4" y="${y}" width="30" height="12" rx="2" fill="${on ? col + "44" : "#dfe6f0"}" stroke="${on ? col : "none"}"/>` + text(19, y + 9, `B[${b}]`, 10) + row.sort(byKey).map((k, j) => line(34 + j * 31 + (j ? 1 : 0), y + 6, 40 + j * 31, y + 6) + box(40 + j * 31, y, 26, 12, k === hot, k)).join(""); }).join("")
+          + (wide ? text(W - 4, 26, `H=${model.H >= 1000 ? `${Number((model.H / 1000).toPrecision(3))}K` : model.H}`, 10.5, "end") + text(W - 4, 41, `X=${model.X}`, 10.5, "end") : ""), "sorted within each bucket");
+      }
+      // Trees: the root sends a key to one of three children.
+      const w = W > 200 ? 62 : 48, gap = W > 200 ? 16 : 7, x0 = (W - 3 * w - 2 * gap) / 2, tree = id === "B+-tree", kids = [];
+      let keys = [];
+      if (tree) {
+        keys = Array.from({ length: shown(6, 5) }, (_, i) => key(i));
+        const sorted = [...keys].sort(byKey);
+        for (let i = 0; i < sorted.length; i += 2) kids.push(sorted.slice(i, i + 2));
+      } else {
+        // ART branches on one byte of the key at a time, here on its digits.
+        for (let i = 0, n = shown(6, 5); keys.length < n && i < 88; i++) {
+          const k = key(i), kid = kids.find(c => Math.floor(c[0] / 10) === Math.floor(k / 10));
+          if (kid ? kid.length < 2 : kids.length < 3) { if (kid) kid.push(k); else kids.push([k]); keys.push(k); }
+        }
+        kids.forEach(c => c.sort(byKey)); kids.sort((a, b) => a[0] - b[0]);
+      }
+      const hot = hotOf(keys), root = !kids.length ? "" : tree ? kids.slice(1).map(c => c[0]).join(" | ") || "root" : `N4: ${kids.map(c => Math.floor(c[0] / 10)).join(" ")}`;
+      return svg(kids.map((c, i) => { const x = x0 + i * (w + gap), on = c.includes(hot);
+        return line(W / 2, 19, x + w / 2, 38, on ? col : "#8fa6c8", on ? 2 : 1) + (tree && i ? line(x - gap, 47, x, 47, "#52606d") : "") + box(x, 38, w, 18, on, c.join(tree ? " | " : "&ensp;")); }).join("")
+        + (root ? box((W - 64) / 2, 2, 64, 17, false, root) : ""), tree ? "sorted, chained leaves" : "one level per key byte");
+    }
+
+        function drawLsmBushSvg(model, W) {
+          const n = Math.max(4, model.levels.length), H = 8 + n * 18;
           const lvls = Array.from({ length: n }, (_, i) => i);
           const capWidths = lvls.map(i => 12 * Math.pow(model.T, i * 0.28)); // compressed, so that small levels stay visible
           const barLeft = 24, barRightLimit = W - 44, availW = barRightLimit - barLeft;
@@ -2345,7 +2363,7 @@
             const capW = Math.max(4, capWidths[lvl] * fitScale);
             const actW = Math.max(0, capWidths[lvl] * ratio * fitScale);
             const inCapW = Math.min(actW, capW);
-            out += `<text x="4" y="${y + 10}" font-size="9.5" font-weight="700" fill="#2f3b48">L${lvl}</text>`;
+            out += `<text x="4" y="${y + 11}" font-size="10.5" font-weight="700" fill="#2f3b48">L${lvl}</text>`;
             out += `<rect x="${barLeft}" y="${y + 1}" width="${capW.toFixed(1)}" height="12" rx="2" fill="none" stroke="#c5d6ed" stroke-dasharray="2,2"/>`;
             if (inCapW > 0.5) {
               out += `<rect x="${barLeft + 1}" y="${y + 2.5}" width="${Math.max(2, inCapW - 1).toFixed(1)}" height="9" rx="1.5" fill="${model.color}" fill-opacity="0.82"/>`;
@@ -2353,7 +2371,7 @@
             for (let tx = 8; tx < actW - 3; tx += 8) {
               out += `<line x1="${(barLeft + tx).toFixed(1)}" y1="${y + 2.5}" x2="${(barLeft + tx).toFixed(1)}" y2="${y + 11.5}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1"/>`;
             }
-            out += `<text x="${W - 4}" y="${y + 10}" font-size="9" font-family="monospace" font-weight="700" fill="#52606d" text-anchor="end">${Math.round(ratio * 100)}%</text>`;
+            out += `<text x="${W - 4}" y="${y + 11}" font-size="10.5" font-family="monospace" font-weight="700" fill="#52606d" text-anchor="end">${Math.round(ratio * 100)}%</text>`;
           });
           return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${out}</svg>`;
         }
@@ -2367,165 +2385,143 @@
         };
         window.hideTip = () => { tipEl.style.display = "none"; };
 
-        function fmtAxisTick(val, rawMax, isLog) {
-          const n = isLog ? Math.round(val) : val;
-          if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
-          if (n >= 1e4) return Math.round(n / 1e3) + "k";
-          if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "k";
-          if (isLog) return String(Math.round(n));
-          if (rawMax >= 100) return String(Math.round(n));
-          if (rawMax >= 10) return n.toFixed(1);
-          if (rawMax >= 0.1) return n.toFixed(2);
-          if (rawMax >= 0.01) return n.toFixed(3);
-          return n.toFixed(4);
-        }
-
         function fmtSvgMath(s) {
           return String(s)
             .replace(/([A-Za-z0-9]+)\^([A-Za-z0-9*-]+)/g, '$1<tspan baseline-shift="super" font-size="72%">$2</tspan>')
-            .replace(/\bp(95|99|100)\b/gi, 'p<tspan baseline-shift="sub" font-size="72%">$1</tspan>')
             .replace(/\blog_([a-z0-9]+)/gi, 'log<tspan baseline-shift="sub" font-size="72%">$1</tspan>')
             .replace(/->/g, '&rarr;');
         }
 
-        // Drawn close to the size on screen, so that the text keeps its size: four plots share a row in the scenarios, three otherwise.
-        const PLOT = { W: 420, H: 206 };
-        const plotCap = (text, tip) => tip ? `<p class="plot-cap help" onmousemove="showTip(event,'${tip}')" onmouseout="hideTip()">${text}</p>` : `<p class="plot-cap">${text}</p>`;
-        const frame = (title, W, H, svg, cap) => `<div class="plot-frame"><h5>${title}</h5><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg}</svg>${cap || ""}</div>`;
+        // Every plot has the same size and margins. They are drawn in screen pixels, so all text in them has the same size (12 px) on every screen.
+        const PLOT = { W: 377, H: 210, L: 62, R: 22, T: 23, B: 58 };
+        function fitPlots() {
+          const all = document.getElementById("tourGrid").clientWidth || 1224, cols = matchMedia("(max-width: 980px)").matches ? 1 : 3;
+          PLOT.W = Math.floor((all - 14 * (cols - 1)) / cols) - 22;
+        }
+        const refit = () => { clearTimeout(window.__fit); window.__fit = setTimeout(renderAll, 60); };
+        window.addEventListener("resize", refit);
+        // The cards have no width until step 3 is open.
+        new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== window.__colsW) { window.__colsW = w; refit(); } }).observe(document.getElementById("fourCols"));
+        const ruler = document.createElement("canvas").getContext("2d");
+        const textW = t => { ruler.font = `12px ${getComputedStyle(document.body).fontFamily}`; return ruler.measureText(t).width; };
+        const inkText = (x, y, t, anchor = "middle", more = "") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="#52606d" text-anchor="${anchor}"${more}>${t}</text>`;
+        const frame = (title, svg) => `<div class="plot-frame"><h5>${title}</h5><svg viewBox="0 0 ${PLOT.W} ${PLOT.H}" style="width:100%;height:auto;display:block;">${svg}</svg></div>`;
+        const valText = v => Number(v.toPrecision(v >= 1000 ? 4 : 3)).toLocaleString();
+        // Grid lines and tick labels at the values in ticks, the axis lines and both axis titles.
+        function plotAxes(ticks, yOf, label, yTitle, xTitle, xTitleAt) {
+          const { W, H, L, R, T, B } = PLOT, y0 = H - B;
+          const mid = (T + y0) / 2;
+          return ticks.map(t => `<line x1="${L}" y1="${yOf(t).toFixed(1)}" x2="${W - R}" y2="${yOf(t).toFixed(1)}" stroke="#eef3fa"/>` + inkText(L - 6, yOf(t) + 4, label(t), "end")).join("") +
+            `<path d="M${L},${T}V${y0}H${W - R}" fill="none" stroke="#c5d6ed"/>` +
+            inkText(11, mid, yTitle, "middle", ` font-weight="600" transform="rotate(-90 11 ${mid})"`) + (xTitle ? inkText((L + W - R) / 2, y0 + xTitleAt, xTitle, "middle", ` font-weight="600"`) : "");
+        }
+        const pow10 = v => `10<tspan baseline-shift="super" style="font-size:9px">${Math.round(Math.log10(v))}</tspan>`;
+        // Round ticks from 0 to at least top, all with the same number of decimals.
+        function linTicks(top) {
+          const mag = Math.pow(10, Math.floor(Math.log10(top / 4))), step = [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find(u => 4 * u * mag >= top * 0.9999 && (mag < 1 || Number.isInteger(u * mag))) * mag;
+          const ticks = [0, 1, 2, 3, 4].map(i => Number((i * step).toPrecision(6))), dec = Math.max(...ticks.map(t => (String(t).split(".")[1] || "").length));
+          return { ticks, label: t => t === 0 ? "0" : t.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }) };
+        }
+        // Names below the x axis, slanted if they are too long for their slot.
+        function slotNames(names, xOf, slot) {
+          const y0 = PLOT.H - PLOT.B, slant = Math.max(...names.map(textW)) > slot - 4;
+          return { svg: names.map((n, i) => slant ? inkText(xOf(i) + 4, y0 + 13, n, "end", ` transform="rotate(-35 ${(xOf(i) + 4).toFixed(1)} ${y0 + 13})"`) : inkText(xOf(i), y0 + 16, n)).join(""), titleAt: slant ? 54 : 36 };
+        }
 
-        function drawChartFrame(title, xLabels, seriesList, ySuffix = "", isLog = false, maxY = null, activeIdx = null, xTitle = "", yTitle = "", size = {}) {
-          const W = size.W || PLOT.W, H = size.H || PLOT.H, padL = 54, padR = size.padR || 16, padT = 14, padB = 40;
-          const allVals = seriesList.flatMap(s => s.vals).filter(v => isFinite(v));
-          const dataMax = maxY ?? (Math.max(0, ...allVals) || 1);
-          // Round the axis up to a "nice" value so ticks read 0, 0.25, 0.5, ... instead of fractions of the data max.
-          const niceStep = (() => { const raw = dataMax / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * mag; })();
-          const rawMax = isLog ? dataMax : Math.ceil(dataMax / niceStep - 1e-9) * niceStep;
-          const logMaxExp = Math.max(1, Math.ceil(Math.log10(Math.max(10, rawMax))));
-          const logMinExp = isLog ? Math.min(0, Math.floor(Math.log10(Math.min(1, ...allVals.filter(v => v > 0))) + 1e-9)) : 0;
-          const yOf = v => isLog
-            ? H - padB - ((Math.log10(Math.max(Math.pow(10, logMinExp), v)) - logMinExp) / (logMaxExp - logMinExp)) * (H - padT - padB)
-            : H - padB - (v / Math.max(1e-6, rawMax)) * (H - padT - padB);
-          const n = Math.max(1, xLabels.length - 1);
-          const xOf = i => padL + (i / n) * (W - padL - padR);
-          let svg = "";
-          if (activeIdx !== null && activeIdx >= 0 && activeIdx < xLabels.length) {
-            const ax = xOf(activeIdx), bandW = (W - padL - padR) / Math.max(2, n);
-            svg += `<rect x="${Math.max(padL, ax - bandW / 2).toFixed(1)}" y="${padT}" width="${bandW.toFixed(1)}" height="${H - padT - padB}" fill="#eef3fa" fill-opacity="0.7"/>`;
-            svg += `<line x1="${ax.toFixed(1)}" y1="${padT}" x2="${ax.toFixed(1)}" y2="${H - padB}" stroke="#4a6fa5" stroke-width="1" stroke-dasharray="3,2"/>`;
-          }
-          svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#c5d6ed"/><line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#c5d6ed"/>`;
-          if (isLog) {
-            const stepExp = logMaxExp - logMinExp > 5 ? 2 : 1;
-            for (let e = logMinExp + (stepExp === 2 && logMinExp % 2 ? 1 : 0); e <= logMaxExp; e += stepExp) {
-              const v = Math.pow(10, e), yy = yOf(v);
-              svg += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#eef3fa"/><text x="${padL - 5}" y="${(yy + 3).toFixed(1)}" font-size="10.5" fill="#52606d" text-anchor="end">10<tspan baseline-shift="super" font-size="72%">${e}</tspan></text>`;
-            }
-          } else {
-            for (let t = 0; t <= rawMax + niceStep / 2; t += niceStep) {
-              const yy = H - padB - (t / rawMax) * (H - padT - padB);
-              const valLbl = fmtAxisTick(t, rawMax, false);
-              svg += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#eef3fa"/><text x="${padL - 5}" y="${yy + 3}" font-size="10.5" fill="#52606d" text-anchor="end">${valLbl}</text>`;
-            }
-          }
-          xLabels.forEach((lb, i) => {
-            if (xLabels.length <= 9 || i % 2 === 0 || i === xLabels.length - 1) svg += `<text x="${xOf(i)}" y="${H - padB + 14}" font-size="10.5" fill="${activeIdx === i ? '#375a8c' : '#52606d'}" font-weight="${activeIdx === i ? '700' : '400'}" text-anchor="middle">${fmtSvgMath(lb)}</text>`;
-          });
-          const yMid = (padT + (H - padB)) / 2;
-          const xMid = (padL + (W - padR)) / 2;
-          const yLbl = fmtSvgMath(yTitle || (ySuffix ? ySuffix.trim() : "value"));
-          const xLbl = fmtSvgMath(xTitle || "parameter");
-          svg += `<text x="13" y="${yMid.toFixed(1)}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle" transform="rotate(-90 13 ${yMid.toFixed(1)})">${yLbl}</text>`;
-          svg += `<text x="${xMid.toFixed(1)}" y="${H - 5}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle">${xLbl}</text>`;
+        // 1, 2, 5, 10, ... around the values, or null if they span more than three decades.
+        function niceLogTicks(vals) {
+          const v = vals.filter(x => x > 0), lo = Math.min(...v), hi = Math.max(...v);
+          if (!v.length || hi / lo > 1000) return null;
+          const all = []; for (let e = -4; e < 10; e++) [1, 2, 5].forEach(k => all.push(Number(`${k}e${e}`)));
+          const from = all.findLastIndex(t => t <= lo * 0.95), to = all.findIndex(t => t >= hi * 1.05);
+          return all.slice(from, Math.max(to, from + 2) + 1);
+        }
+
+        // One line per buffer over the workload phases or another short list. A label "P1: inserts" takes two lines.
+        function drawChartFrame(title, xLabels, seriesList, { suffix = "", isLog = false, xTitle = "", yTitle = "" } = {}) {
+          const { W, H, L, R, T, B } = PLOT, y0 = H - B, vals = seriesList.flatMap(s => s.vals).filter(v => isFinite(v));
+          const logTicks = isLog ? niceLogTicks(vals) : null, lin = linTicks(Math.max(0, ...vals) || 1);
+          const exps = v => { const lo = Math.floor(Math.log10(Math.min(...v))), hi = Math.max(lo + 1, Math.ceil(Math.log10(Math.max(...v)))); return Array.from({ length: hi - lo + 1 }, (_, i) => 10 ** (lo + i)); };
+          const ticks = logTicks || (isLog ? exps(vals.filter(v => v > 0)) : lin.ticks), lo = ticks[0], hi = ticks.at(-1);
+          const yOf = v => y0 - (isLog ? Math.log(Math.max(lo, v) / lo) / Math.log(hi / lo) : v / hi) * (y0 - T), n = Math.max(1, xLabels.length - 1), xOf = i => L + i / n * (W - L - R);
+          const parts = xLabels.map(l => l.split(": ")), two = parts.every(q => q.length === 2 && Math.max(...q.map(textW)) <= (W - L - R) / n - 1);
+          let svg = plotAxes(ticks, yOf, logTicks ? v => v.toLocaleString() : isLog ? pow10 : lin.label, yTitle, xTitle, two ? 51 : 36);
+          parts.forEach((q, i) => { svg += inkText(xOf(i), y0 + 16, two || q.length === 2 ? q[0] : xLabels[i]) + (two ? inkText(xOf(i), y0 + 31, q[1]) : ""); });
           seriesList.forEach((s, idx) => {
-            if (!s.vals.some(v => isFinite(v))) return; // a buffer without room has no line
-            const dim = state.hoverCol !== null && state.hoverCol !== idx;
-            const sw = (state.hoverCol === idx) ? 3.2 : 2.1;
-            const op = dim ? 0.22 : 1.0;
-            const path = s.vals.map((v, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
-            svg += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${sw}" stroke-opacity="${op}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/>`;
+            if (!s.vals.some(v => isFinite(v))) return;
+            const op = state.hoverCol !== null && state.hoverCol !== idx ? 0.22 : 1;
+            svg += `<path d="${s.vals.map((v, i) => `${i ? "L" : "M"}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${s.color}" stroke-width="${state.hoverCol === idx ? 3.2 : 2.1}" stroke-opacity="${op}"/>`;
             s.vals.forEach((v, i) => {
-              const cleanTitle = String(title).replace(/<span[^>]*>|<\/span>/g, "").replace(/["']/g, "");
-              const tip = `<strong>${cleanTitle}</strong><br>${s.name} @ ${xLabels[i]}: <b>${v}${ySuffix}</b>`.replace(/["']/g, "");
+              const tip = `<strong>${title}</strong><br>${s.name} @ ${xLabels[i]}: <b>${v}${suffix}</b>`.replace(/["']/g, "");
               svg += `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="${state.hoverCol === idx ? 4 : 3.2}" fill="${s.color}" fill-opacity="${op}" onmousemove="showTip(event, '${tip}')" onmouseout="hideTip()" style="cursor:pointer"/>`;
             });
           });
-          return frame(title, W, H, svg, size.cap);
+          return frame(title, svg);
         }
 
         // One line per buffer over a continuous x axis, as in Fig. 4 of Mind the Buffer. f(model, x) is the y value.
         function drawCurveFrame(title, models, f, { x: [x0, x1], xLog = false, yLog = false, xTicks, xTitle, yTitle, tip }) {
-          const W = PLOT.W, H = PLOT.H, padL = 54, padR = 16, padT = 14, padB = 40, n = 48;
+          const { W, H, L, R, T, B } = PLOT, yb = H - B, n = 48;
           const xs = Array.from({ length: n + 1 }, (_, i) => xLog ? x0 * Math.pow(x1 / x0, i / n) : x0 + (x1 - x0) * i / n);
           const lines = models.map(m => xs.map(x => f(m, x))), vals = lines.flat().filter(v => isFinite(v) && v > 0);
           if (!vals.length) vals.push(1, 10);
-          const top = Math.max(...vals), mag = Math.pow(10, Math.floor(Math.log10(top / 4))), unit = [1, 2, 2.5, 5, 10].find(u => 4 * u * mag >= top) * mag;
-          const lo = yLog ? Math.floor(Math.log10(Math.min(...vals))) : 0, hi = yLog ? Math.max(lo + 1, Math.ceil(Math.log10(top))) : Math.ceil(top / unit - 1e-9) * unit;
-          const xOf = x => padL + (xLog ? Math.log(x / x0) / Math.log(x1 / x0) : (x - x0) / (x1 - x0)) * (W - padL - padR);
-          const yOf = v => H - padB - (((yLog ? Math.log10(v) : v) - lo) / (hi - lo)) * (H - padT - padB);
-          let svg = "";
-          for (let t = lo; t <= hi + 1e-9; t += yLog ? 1 : unit) {
-            const y = yOf(yLog ? Math.pow(10, t) : t).toFixed(1);
-            svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#eef3fa"/><text x="${padL - 5}" y="${Number(y) + 3}" font-size="10.5" fill="#52606d" text-anchor="end">${yLog ? `10<tspan baseline-shift="super" font-size="72%">${t}</tspan>` : Number(t.toPrecision(3)).toLocaleString()}</text>`;
-          }
-          svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#c5d6ed"/><line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#c5d6ed"/>`;
-          xTicks.forEach(x => { svg += `<text x="${xOf(x).toFixed(1)}" y="${H - padB + 14}" font-size="10.5" fill="#52606d" text-anchor="middle">${x}</text>`; });
-          const yMid = (padT + H - padB) / 2;
-          svg += `<text x="13" y="${yMid}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle" transform="rotate(-90 13 ${yMid})">${yTitle}</text><text x="${(padL + W - padR) / 2}" y="${H - 5}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle">${xTitle}</text>`;
+          const lin = linTicks(Math.max(...vals)), e0 = Math.floor(Math.log10(Math.min(...vals))), e1 = Math.max(e0 + 1, Math.ceil(Math.log10(Math.max(...vals))));
+          const ticks = yLog ? Array.from({ length: e1 - e0 + 1 }, (_, i) => 10 ** (e0 + i)) : lin.ticks;
+          const xOf = x => L + (xLog ? Math.log(x / x0) / Math.log(x1 / x0) : (x - x0) / (x1 - x0)) * (W - L - R);
+          const yOf = v => yb - (yLog ? (Math.log10(v) - e0) / (e1 - e0) : v / lin.ticks[4]) * (yb - T);
+          let svg = plotAxes(ticks, yOf, yLog ? pow10 : lin.label, yTitle, xTitle, 36) + xTicks.map(x => inkText(xOf(x), yb + 16, x)).join("");
+          const same = lines.map((a, j) => lines.map((_, k) => k).filter(k => k === j || a.every((v, i) => (v > 0 && isFinite(v)) === (lines[k][i] > 0 && isFinite(lines[k][i])) && (!(v > 0 && isFinite(v)) || Math.abs(yOf(v) - yOf(lines[k][i])) < 0.8))));
           models.forEach((m, j) => {
+            const names = same[j].map(k => models[k].name).join(", "), dash = same[j].length > 1 ? ` stroke-dasharray="7,${7 * (same[j].length - 1)}" stroke-dashoffset="${-7 * same[j].indexOf(j)}"` : "";
             // A buffer without room for one entry has no line there.
             const pts = xs.map((x, i) => [x, lines[j][i]]).filter(q => isFinite(q[1]) && q[1] > 0);
             const dim = state.hoverCol !== null && state.hoverCol !== j;
-            svg += `<polyline points="${pts.map(q => `${xOf(q[0]).toFixed(1)},${yOf(q[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${m.color}" stroke-width="${state.hoverCol === j ? 3.2 : 2.1}" stroke-opacity="${dim ? 0.22 : 1}"${m.dash ? ` stroke-dasharray="${m.dash}"` : ""}/>`;
-            pts.filter((_, i) => i % 4 === 0).forEach(q => { svg += `<circle cx="${xOf(q[0]).toFixed(1)}" cy="${yOf(q[1]).toFixed(1)}" r="6" fill="transparent" onmousemove="showTip(event,'<strong>${m.name}</strong><br>${tip(q[0], q[1])}')" onmouseout="hideTip()"/>`; });
+            svg += `<polyline points="${pts.map(q => `${xOf(q[0]).toFixed(1)},${yOf(q[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${m.color}" stroke-width="${state.hoverCol === j ? 3.2 : 2.1}" stroke-opacity="${dim ? 0.22 : 1}"${dash}/>`;
+            pts.filter((_, i) => i % 4 === 0).forEach(q => { svg += `<circle cx="${xOf(q[0]).toFixed(1)}" cy="${yOf(q[1]).toFixed(1)}" r="6" fill="transparent" onmousemove="showTip(event,'<strong>${names}</strong><br>${tip(q[0], q[1])}')" onmouseout="hideTip()"/>`; });
           });
-          return frame(title, W, H, svg, plotCap("analytical model"));
+          return frame(title, svg);
         }
 
-        // Grouped bars from zero.
-        function drawBarFrame(title, groups, seriesList, { suffix = "", yTitle = "", xTitle = "", W = PLOT.W, H = PLOT.H, legend = null, cap = "" } = {}) {
-          const padL = 54, padR = 16, padT = legend ? 32 : 18, padB = xTitle ? 40 : 22, vals = seriesList.flatMap(s => s.vals).filter(v => isFinite(v) && v > 0);
-          const hi = (m => { const p = Math.pow(10, Math.floor(Math.log10(m / 4))); return 4 * p * [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find(x => 4 * p * x >= m); })(Math.max(...vals) * 1.05);
-          const yOf = v => H - padB - (v / hi) * (H - padT - padB), y0 = yOf(0);
-          let svg = "";
-          for (let i = 0; i <= 4; i++) svg += `<line x1="${padL}" y1="${yOf(hi * i / 4)}" x2="${W - padR}" y2="${yOf(hi * i / 4)}" stroke="#eef3fa"/><text x="${padL - 5}" y="${yOf(hi * i / 4) + 3}" font-size="10.5" fill="#52606d" text-anchor="end">${fmtAxisTick(hi * i / 4, hi, false)}</text>`;
-          const gw = (W - padL - padR) / groups.length, bw = Math.min(44, gw * 0.8 / seriesList.length);
-          groups.forEach((g, i) => {
-            const x0 = padL + gw * (i + 0.5) - bw * seriesList.length / 2;
-            seriesList.forEach((s, j) => {
-              const v = s.vals[i], x = x0 + j * bw, tip = `onmousemove="showTip(event,'<strong>${g}</strong><br>${s.name}: <b>${v + suffix}</b>')" onmouseout="hideTip()"`;
-              if (!isFinite(v)) { svg += `<text x="${x + bw / 2}" y="${y0 - 5}" font-size="9.5" fill="#dc2626" text-anchor="middle">no room</text>`; return; }
-              const y = yOf(v), h = Math.max(2, Math.abs(y - y0));
-              svg += `<rect x="${(x + 2).toFixed(1)}" y="${(h === 2 ? y0 - 1 : Math.min(y, y0)).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.colors ? s.colors[i] : s.color}" fill-opacity="${s.opacity ?? 1}" ${tip}/>` + `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" font-size="10" fill="#52606d" text-anchor="middle">${(v >= 10 ? Math.round(v) : v).toLocaleString()}</text>`;
-            });
-            svg += `<text x="${padL + gw * (i + 0.5)}" y="${H - padB + 14}" font-size="10.5" fill="#52606d" text-anchor="middle">${g}</text>`;
-          });
-          svg += `<line x1="${padL}" y1="${y0}" x2="${W - padR}" y2="${y0}" stroke="#c5d6ed"/>`;
-          (legend || []).forEach(([text, opacity], i) => { const x = W - padR - 96 * (legend.length - i); svg += `<rect x="${x}" y="2" width="16" height="10" rx="2" fill="#52606d" fill-opacity="${opacity}"/><text x="${x + 21}" y="11" font-size="10.5" font-weight="600" fill="#52606d">${text}</text>`; });
-          svg += `<text x="13" y="${(padT + H - padB) / 2}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle" transform="rotate(-90 13 ${(padT + H - padB) / 2})">${yTitle}</text><text x="${(padL + W - padR) / 2}" y="${H - 5}" font-size="10" font-weight="600" fill="#52606d" text-anchor="middle">${xTitle}</text>`;
-          return frame(title, W, H, svg, cap);
+        // The two workloads of Scenario 1, above the plot.
+        const legendMarks = legend => (legend || []).map(([text, opacity], i) => { const x = PLOT.W - PLOT.R - 100 * (legend.length - i) + 12; return `<rect x="${x}" y="3" width="14" height="10" rx="2" fill="#52606d" fill-opacity="${opacity}"/>` + inkText(x + 19, 12.5, text, "start"); }).join("");
+
+        // Values by buffer, with one or two marks each: bars from zero, or dots on a log axis for latencies that differ by orders of
+        // magnitude, where a bar would have no meaningful length. Values that are too wide for their mark are written upwards.
+        function drawBarFrame(title, groups, seriesList, { suffix = "", yTitle = "", xTitle = "", legend = null, dots = false } = {}) {
+          const { W, H, L, R, T, B } = PLOT, y0 = H - B, ns = seriesList.length, gw = (W - L - R) / groups.length, bw = Math.min(46, gw * 0.92 / ns), xOf = i => L + gw * (i + 0.5);
+          const vals = seriesList.flatMap(s => s.vals).filter(v => isFinite(v) && v > 0), top = Math.max(...vals), up = Math.max(...vals.map(v => textW(valText(v)))) > Math.min(gw / ns, bw * 1.25) - 2;
+          const room = up ? 48 : 18; // pixels that the value above the highest mark needs
+          let ticks, yOf, label;
+          if (dots) {
+            const lo = Math.floor(Math.log10(Math.min(...vals))); let hi = Math.max(lo + 1, Math.ceil(Math.log10(top)));
+            while ((hi - Math.log10(top)) / (hi - lo) * (y0 - T) < room - (legend ? 0 : 10)) hi++;
+            ticks = Array.from({ length: hi - lo + 1 }, (_, i) => 10 ** (lo + i)); label = pow10; yOf = v => y0 - (Math.log10(v) - lo) / (hi - lo) * (y0 - T);
+          } else {
+            const lin = linTicks(top / (1 - (room - (legend ? 0 : 12)) / (y0 - T)));
+            ticks = lin.ticks; label = lin.label; yOf = v => y0 - v / ticks[4] * (y0 - T);
+          }
+          const names = slotNames(groups, xOf, gw);
+          let svg = plotAxes(ticks, yOf, label, yTitle, xTitle, names.titleAt) + names.svg + legendMarks(legend);
+          groups.forEach((g, i) => seriesList.forEach((s, j) => {
+            const v = s.vals[i], x = xOf(i) + (j - (ns - 1) / 2) * bw, y = yOf(v), tip = `onmousemove="showTip(event,'<strong>${s.names ? s.names[i] : g}</strong><br>${s.name}: <b>${v.toLocaleString() + suffix}</b>')" onmouseout="hideTip()"`, color = s.colors ? s.colors[i] : s.color;
+            const h = Math.max(2, y0 - y), ty = y - (dots ? 9 : 4);
+            svg += dots ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${color}" fill-opacity="${s.opacity ?? 1}" ${tip}/>`
+              : `<rect x="${(x - bw / 2 + 1).toFixed(1)}" y="${(y0 - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${color}" fill-opacity="${s.opacity ?? 1}" ${tip}/>`;
+            svg += up ? inkText(x + 4, ty, valText(v), "start", ` transform="rotate(-90 ${(x + 4).toFixed(1)} ${ty.toFixed(1)})"`) : inkText(x, ty, valText(v));
+          }));
+          return frame(title, svg);
         }
 
+        // Table 2 of Mind the Buffer: the cost of a put, a get and a long scan.
+        const OP_COST = {
+          "V-Qsort": ["1", "K log K", "K log K"], "V-Qscan": ["1", "K", "K log K"], "V-Sorted": ["K", "K", "K"], "Link-L": ["K", "K", "K"],
+          "Skip-L": ["log K", "log K", "log K"], "InSkip-L": ["log \u03b4", "log \u03b4", "log \u03b4"], "Hash-SL": ["log \u03ba", "log \u03ba", "K"], "Hash-LL": ["\u03ba", "\u03ba", "K"], "Hash-V": ["\u03ba", "log \u03ba", "K"],
+          "B+-tree": ["log K", "log K", "log K + K\u00b7s"], "ART": ["k", "k", "k + K\u00b7s"],
+        };
         function getOpBadge(model) {
-          const ph = model.activePhase, id = model.activeBuf;
           if (model.K === 0) return { cls: "op-slow", txt: "PUT, then flush" };
-          if (ph.rq > 0.3) {
-            if (id.startsWith("Hash-")) return { cls: "op-slow", txt: "SCAN SNAP + SORT" };
-            if (id === "V-Qsort" || id === "V-Qscan") return { cls: "op-slow", txt: "SCAN O(K log K)" };
-            if (id === "InSkip-L") return { cls: "op-fast", txt: "SCAN Splice O(log δ)" };
-            return { cls: "op-mid", txt: "SCAN Ordered" };
-          }
-          if (ph.pq >= 0.1 || (ph.pq > 0 && id === "V-Qsort")) {
-            if (id === "V-Qsort") return { cls: "op-slow", txt: "GET O(K log K) SORT" };
-            if (id === "V-Qscan") return { cls: "op-mid", txt: "GET Rev-Scan O(K)" };
-            if (id === "Hash-V" || id === "Hash-SL") return { cls: "op-fast", txt: "GET Bucket O(log κ)" };
-            if (id === "Hash-LL") return { cls: "op-fast", txt: "GET Bucket O(κ)" };
-            if (id === "InSkip-L") return { cls: "op-fast", txt: "GET Splice O(log δ)" };
-            return { cls: "op-fast", txt: "GET Ordered" };
-          }
-          if (id === "V-Qscan" || id === "V-Qsort") return { cls: "op-fast", txt: "PUT Append O(1)" };
-          if (id === "V-Sorted" || id === "Link-L") return { cls: "op-slow", txt: "PUT Shift/Scan O(K)" };
-          if (id.startsWith("Hash-")) return { cls: "op-fast", txt: "PUT Bucket" };
-          return { cls: "op-fast", txt: id === "InSkip-L" ? "PUT Splice O(log δ)" : "PUT Ordered" };
+          const { pq, rq } = model.activePhase, op = rq > 0.3 ? 2 : pq >= 0.1 || (pq > 0 && model.activeBuf === "V-Qsort") ? 1 : 0, cost = OP_COST[model.activeBuf][op];
+          return { cls: cost === "K log K" ? "op-slow" : cost === "K" ? "op-mid" : "op-fast", txt: `${["PUT", "GET", "SCAN"][op]} O(${cost})` };
         }
 
         function fmtCount(k) { return k >= 1e6 ? (k / 1e6).toFixed(1) + "M" : (k >= 1e3 ? Math.round(k / 1e3) + "K" : String(k)); }
@@ -2538,16 +2534,35 @@
         const PAIR_OPACITY = [1, 0.45];
         const drawPairFrame = (title, bufs, labels, kops, opts) => drawBarFrame(title, bufs, labels.map((l, i) => ({ name: l, colors: bufs.map(bufColor), opacity: PAIR_OPACITY[i], vals: kops.map(v => v[i]) })),
           { suffix: " Kops/s", yTitle: "throughput (Kops/s)", legend: labels.map((l, i) => [l, PAIR_OPACITY[i]]), ...opts });
+        // The metrics that the runs of a scenario have, as [key, name].
+        // Always nine, so that the plots fill three rows of three.
+        const OP_NAMES = { "insert": "insert latency", "point query": "PQ latency", "range query": "RQ latency" };
+        const metricsOf = run => {
+          const ops = Object.keys(OP_NAMES).filter(op => op in run.latency), lat = (stat, key = `${stat} `) => ops.map(op => [`${key}${op}`, `${stat} ${OP_NAMES[op]}`]);
+          return run.separate ? [["kops", "throughput"], ["flushes", "flush count"], ["moved", "data movement"], ...ops.flatMap((_, i) => [lat("p99")[i], lat("p95")[i], lat("mean", "")[i]])]
+            : [["kops", "throughput"], ["total", "total time"], ["moved", "data movement"], ...lat("p99"), ...lat("mean", "")];
+        };
+        const capital = t => /^p\d/.test(t) ? t : t[0].toUpperCase() + t.slice(1);
+
+        // One measured metric for the given buffers. Phases are a line, separate workloads are pairs, and one value per buffer is a bar.
+        function drawMetric(run, key, name, bufs) {
+          const tail = /^(p\d+) (.*)/.exec(key), of = tail ? run[tail[1]][tail[2]] : run[key] || run.latency[key], isLat = tail || key in run.latency, unit = { kops: "Kops/s", total: "s", flushes: "", moved: "GB" }[key] ?? "\u03bcs";
+          const yTitle = name + (unit ? ` (${unit})` : ""), suffix = unit ? ` ${unit}` : "";
+          const first = Object.values(of)[0], title = capital(name);
+          const at = Array.isArray(first) ? run.x.map((_, i) => i).filter(i => first[i] !== null) : null; // the workloads or phases with this operation
+          if (at && at.length > 1 && !run.separate) return drawChartFrame(title, at.map(i => run.x[i]), bufs.map(b => ({ name: b, color: bufColor(b), vals: at.map(i => of[b][i]) })), { suffix, isLog: key === "kops", xTitle: run.xTitle, yTitle });
+          const series = (at || [null]).map((p, k) => ({ name: p === null ? title : run.x[p], names: bufs, colors: bufs.map(bufColor), opacity: k ? PAIR_OPACITY[1] : 1, vals: bufs.map(b => p === null ? of[b] : of[b][p]) }));
+          const all = Object.values(of).flat().filter(v => v !== null), spread = Math.max(...all) / Math.min(...all);
+          const opts = { suffix, yTitle, legend: series.length > 1 ? series.map(s => [s.name, s.opacity]) : null, xTitle: at && at.length === 1 ? run.x[at[0]] : "buffer", dots: Boolean(isLat) && spread > 50 };
+          return drawBarFrame(title, bufs, series, opts);
+        }
+
         function renderSaved() {
-          const el = document.getElementById("savedResults"), area = document.getElementById("liveResultArea"), run = MEASURED[state.activeScenario];
+          const el = document.getElementById("savedResults"), area = document.getElementById("liveResultArea"), run = isChanged() ? null : MEASURED[state.base];
+          document.getElementById("expSetup").textContent = run ? `${run.setup}, ${run.runs}` : "";
           if (run) {
-            const names = Object.keys(run.kops), series = names.map(b => ({ name: b, color: bufColor(b), vals: run.kops[b] }));
-            const legend = run.separate ? "" : `<div class="legend-bar">${names.map(b => `<span class="leg-item"><span class="leg-swatch" style="background:${bufColor(b)};"></span>${b}</span>`).join("")}</div>`;
-            el.innerHTML = (run.separate
-              ? drawPairFrame("Throughput", names, run.x, names.map(b => run.kops[b]), { W: 1300, H: 250, cap: plotCap(`${run.setup}, ${run.runs}`) })
-              : `<div class="saved-2">${drawChartFrame("Throughput", run.x, series, " Kops/s", true, null, null, run.xTitle, "throughput (Kops/s)", { W: 860, H: 240, padR: 40 })}
-                ${drawBarFrame("Total time", [""], names.map(b => ({ name: b, color: bufColor(b), vals: [Math.round(run.total[b])] })), { suffix: " s", yTitle: "total time (s)", W: 430, H: 240 })}</div>`)
-              + (run.separate ? "" : `<div class="saved-foot">${legend}${plotCap(`${run.setup}, ${run.runs}`)}</div>`);
+            const chosen = state.cols.map(c => c.buf), bufs = Object.keys(run.kops).filter(b => chosen.includes(b)), list = metricsOf(run);
+            el.innerHTML = `<div class="plots-grid-3">${list.map(([key, name]) => drawMetric(run, key, name, bufs)).join("")}</div>`;
           } else el.innerHTML = `<p style="margin:0;">${state.activeScenario === null ? "There are no saved results for your own workload. Pick a scenario above to see its results." + (getGlobalCfg().M_mb < 0.0625 ? " RocksDB cannot use a buffer below 64 KB, so live runs use a larger one." : "") : "The RocksDB runs of this scenario have not finished yet."}</p>`;
           let live = null;
           try { live = JSON.parse(localStorage.getItem(liveKey())); } catch (_) { }
@@ -2559,36 +2574,27 @@
         }
 
         function renderAll() {
+          fitPlots();
           const cfg = getGlobalCfg();
-          const models = [0, 1, 2, 3].map(i => computeColModel(i, cfg));
-          // Same buffer in two columns keeps its buffer color; later copies are dashed and labeled by column.
-          models.forEach((m, i) => {
-            m.dup = models.slice(0, i).some(o => o.selected === m.selected);
-            m.label = m.dup ? `${m.selected} (Col ${i + 1})` : m.selected;
-          });
+          const models = state.cols.map((_, i) => computeColModel(i, cfg)), n = models.length;
+          const otherBufs = m => BUFFER_LIST.map(b => `<option ${b.id === m.selected ? "selected" : models.some(o => o.selected === b.id) ? "disabled" : ""}>${b.id}</option>`).join("");
 
           syncSelRow();
           // Without a RocksDB build, only the scenarios have measured results.
-          const canReal = state.backendLive || state.activeScenario !== null, btnReal = document.getElementById("btnModeReal");
+          const canReal = state.backendLive || (!isChanged() && Boolean(MEASURED[state.base])), btnReal = document.getElementById("btnModeReal");
           btnReal.disabled = !canReal;
-          btnReal.title = canReal ? "" : "Scenarios 1 and 2 have RocksDB results";
+          btnReal.title = canReal ? "" : "There are no RocksDB runs with these settings";
           if (!canReal && state.runMode === "real") { state.hasEvaluated = true; setRunMode("sim"); }
           // Always keep Step 1/2/4 headers, Step 2 Buffer selectors, and Tectonic spec in sync
           const presetSel = document.getElementById("inPreset"), p0 = state.phases[0];
           const workLbl = presetSel.value !== "custom" ? presetSel.options[presetSel.selectedIndex].text.split(" (")[0]
             : (state.phases.length > 1 ? `Custom, ${state.phases.length} phases` : `Custom, ${p0.w}% W / ${p0.pq}% PQ / ${p0.rq}% RQ`);
-          document.getElementById("hs-work-sum").textContent = `${workLbl} • E=${cfg.E}B`;
-          document.getElementById("hs-tune-sum").textContent = `${models.map(m => m.selected).join(", ")} • ${sizeText(cfg.M_mb)}`;
+          document.getElementById("hs-work-sum").textContent = `${state.runMode === "real" && state.activeScenario === 0 ? PAIR.map(p => p.label).join(", then ") : workLbl} • E=${cfg.E}B`;
+          document.getElementById("hs-tune-sum").textContent = `${n > 4 ? `${n} buffers` : models.map(m => m.selected).join(", ")} • ${sizeText(cfg.M_mb)}`;
           document.getElementById("hs-res-sum").textContent = state.runMode === "sim"
             ? (state.hasEvaluated ? `${state.phases.length > 1 ? `${models[0].activePhase.id} • ` : ""}${state.progress}%` : "Analytical sweep")
             : ("Measured on RocksDB");
-          const bufPickEl = document.getElementById("bufPickRow");
-          if (bufPickEl) {
-            bufPickEl.innerHTML = models.map(m => {
-              const opts = BUFFER_LIST.map(b => `<option value="${b.id}" ${b.id === m.selected ? 'selected' : ''}>${b.id}</option>`).join("");
-              return `<div class="ig" style="border-top:2.5px solid ${m.color};"><span class="ig-lbl" style="min-width:52px;">Col ${m.colIdx + 1}</span><select autocomplete="off" onchange="setColBuf(${m.colIdx}, this.value)">${opts}</select></div>`;
-            }).join("");
-          }
+          renderBufChips();
 
           document.getElementById("tectonicPre").textContent = JSON.stringify(buildTectonicSpecClient(specPhases(), cfg.E), null, 2);
 
@@ -2602,30 +2608,38 @@
 
           window.__colTips = [];
           window.__lsmTips = [];
-          document.getElementById("fourCols").innerHTML = models.map(m => {
-            const opts = BUFFER_LIST.map(b => `<option value="${b.id}" ${b.id === m.selected ? 'selected' : ''}>${b.id}</option>`).join("");
-            const activeBadge = m.selected === "Adapt" ? `<span style="font-size:0.92rem;background:#fff;border:1px solid ${m.color}55;padding:1px 6px;border-radius:3px;">&rarr; ${m.activeBuf}</span>` : "";
+          // Up to six cards in a row.
+          const colsEl = document.getElementById("fourCols"), small = n > 4;
+          colsEl.className = `cols-4 n${n}${small ? " compact" : ""}`;
+          colsEl.style.setProperty("--n", n <= 6 ? n : n <= 8 ? 4 : n <= 10 ? 5 : 6);
+          const flushText = m => `${m.flushes >= 1e6 ? fmtCount(m.flushes) : m.flushes.toLocaleString()} flush${m.flushes === 1 ? "" : "es"}`;
+          const cards = W => models.map(m => {
+            const activeBadge = m.selected === "Adapt" ? `<span style="background:#fff;white-space:nowrap;border:1px solid ${m.color}55;padding:1px 6px;border-radius:3px;">&rarr; ${m.activeBuf}</span>` : "";
             const opB = getOpBadge(m);
             const fillPct = m.K === 0 ? 100 : Math.round(m.fillFrac * 100);
             window.__colTips[m.colIdx] = `<strong>${m.selected}${m.selected === "Adapt" ? " (" + m.activeBuf + ")" : ""}</strong><br>Op: <b>${opB.txt}</b><br>Capacity K: <b>${m.K.toLocaleString()}</b> (${m.ohPct.toFixed(1)}% OH)<br>Fill: ${fillPct}% &bull; Flushes: <b>${m.flushes.toLocaleString()}</b>` + (m.kappa !== null ? `<br>&kappa; = ${m.kappa.toFixed(2)} entries/bucket` : "");
-            window.__lsmTips[m.colIdx] = `<strong>Disk levels (T=${cfg.T})</strong><br>Data movement: <b>${m.dataMovedGB.toFixed(1)} GB</b><br>Filled: ${m.levels.map((v, i) => `L${i} ${Math.round(v * 100)}%`).join(" &bull; ")}`;
+            window.__lsmTips[m.colIdx] = `<strong>Disk levels (T=${cfg.T})</strong><br>Data written: <b>${m.dataMovedGB.toFixed(1)} GB</b><br>Filled: ${m.levels.map((v, i) => `L${i} ${Math.round(v * 100)}%`).join(" &bull; ")}`;
             return `
       <div class="col-card" style="border-color:var(--border);border-top:3px solid ${m.color};">
-        <div class="col-banner" style="background:${m.color}16;"><select onchange="setColBuf(${m.colIdx}, this.value)">${opts}</select>${activeBadge}</div>
+        <div class="col-banner" style="background:${m.color}16;"><select aria-label="Buffer" onmousedown="stopPlay()" onchange="setColBuf(${m.colIdx}, this.value)">${otherBufs(m)}</select>${activeBadge}</div>
         <div class="viz-box" onmousemove="showTip(event,window.__colTips[${m.colIdx}])" onmouseout="hideTip()" style="cursor:help;">
           <div class="viz-title"><span>Buffer</span><span style="text-transform:none;letter-spacing:0;">${m.K === 0 ? 'no room for entries' : `${fmtCount(m.K)} entries &middot; ${m.ohPct.toFixed(0)}% metadata`}</span></div>
-          ${drawMiniBufferSvg(m, fillPct)}
+          ${drawMiniBufferSvg(m, fillPct, W)}
         </div>
         <div class="viz-box" onmousemove="showTip(event,window.__lsmTips[${m.colIdx}])" onmouseout="hideTip()" style="cursor:help;">
-          <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">${m.K === 0 && m.flushes > 0 ? 'a flush for every write' : `data movement ${m.dataMovedGB.toFixed(1)} GB`}</span></div>${drawLsmBushSvg(m)}
+          <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">${m.K === 0 && m.flushes > 0 ? 'a flush for every write' : `data written ${m.dataMovedGB.toFixed(1)} GB`}</span></div>${drawLsmBushSvg(m, W)}
         </div>
         <div class="col-details open">
           <div class="col-mini-scrub"><span>t=${state.colProgress[m.colIdx]}%</span><input type="range" min="0" max="100" value="${state.colProgress[m.colIdx]}" style="accent-color:${m.color};" oninput="setColProg(${m.colIdx}, this.value)" /></div>
-          <div class="op-meta-row"><span class="op-pill ${opB.cls}">${opB.txt}</span><span style="color:#52606d;font-weight:700;white-space:nowrap;">${m.flushes.toLocaleString()} flushes</span></div>
-          <div class="fill-row"><span>Fill ${fillPct}%</span><div class="fill-track"><div class="fill-bar" style="width:${fillPct}%;background:${m.K === 0 ? '#dc2626' : m.color};"></div></div></div>
+          <div class="op-meta-row"><span class="op-pill ${opB.cls}">${opB.txt}</span>${small ? "" : `<b class="flushes">${flushText(m)}</b>`}</div>
+          <div class="fill-row"><span>Fill ${fillPct}%</span><div class="fill-track"><div class="fill-bar" style="width:${fillPct}%;background:${m.K === 0 ? '#dc2626' : m.color};"></div></div>${small ? `<b class="flushes">${flushText(m)}</b>` : ""}</div>
         </div>
       </div>`;
           }).join("");
+          const draw = W => { colsEl.innerHTML = cards(W); const px = colsEl.querySelector(".viz-box svg").getBoundingClientRect().width; return px ? Math.round(px / (px < 200 ? 1.05 : 1.14)) : W; };
+          const guess = window.__cardW || (small ? 165 : 250);
+          window.__cardW = draw(guess);
+          if (Math.abs(window.__cardW - guess) > 1) window.__cardW = draw(window.__cardW);
 
           const blocked = m => m.K === 0 && m.flushes > 0 ? "No room" : "";
           const metricDefs = [
@@ -2635,11 +2649,11 @@
             [false, "Active Buffer Type", "<span class=\"math\">Live data structure at <i>t</i>%: <i>C</i>(<i>b</i>) = <i>P</i>&middot;<i>f</i><sub><i>P</i></sub> + <i>G</i>&middot;<i>f</i><sub><i>G</i></sub> + <i>S</i>&middot;<i>f</i><sub><i>S</i></sub></span>", m => m.activeBuf, null],
             [true, "Flush Count (at <span class=\"math\"><i>t</i></span>%)", "<span class=\"math\">Flush count = <i>N</i><sub><i>w</i></sub> / <i>K</i><sup><i>i</i></sup> &mdash; small <i>K</i><sup><i>i</i></sup> leads to frequent flushes</span>", m => m.flushes.toLocaleString(), "min"],
             [false, "Compaction Count", "L0 is merged into L1 once it has four files. Every other compaction moves one file of size <i>M</i> down a level", m => blocked(m) || m.compactions.toLocaleString(), "min"],
-            [true, "Data Movement (GB)", "Bytes written by flushes and leveled compaction.<br>Level <i>i</i> holds <i>M</i> &middot; <i>T</i><sup><i>i</i></sup>. Moving <i>x</i> bytes to the next level writes <i>x</i> &middot; (1 + size of the next level / size of this level)", m => blocked(m) || `${m.dataMovedGB.toFixed(1)} GB`, "min"],
+            [true, "Data Written (GB)", "Bytes written by flushes and leveled compaction.<br>Level <i>i</i> holds <i>M</i> &middot; <i>T</i><sup><i>i</i></sup>. Moving <i>x</i> bytes to the next level writes <i>x</i> &middot; (1 + size of the next level / size of this level)", m => blocked(m) || `${m.dataMovedGB.toFixed(1)} GB`, "min"],
           ];
           const visibleMetrics = state.showAllMetrics ? metricDefs : [];
           window.__metricTips = visibleMetrics.map(d => d[2]);
-          let tbl = `<thead><tr><th>Metric</th>${models.map((m, i) => `<th style="border-top:4px solid ${m.color};">Col ${i + 1}: ${m.selected}</th>`).join("")}</tr></thead><tbody>`;
+          let tbl = `<thead><tr><th>Metric</th>${models.map(m => `<th style="border-top:4px solid ${m.color};">${m.selected}</th>`).join("")}</tr></thead><tbody>`;
           visibleMetrics.forEach(([_core, label, _formula, fn, opt], mIdx) => {
             const valStrs = models.map(m => fn(m));
             const rawNums = valStrs.map(s => (s === "No room" ? (opt === "min" ? Infinity : -Infinity) : parseFloat(String(s).replace(/,/g, ""))));
@@ -2655,6 +2669,7 @@
             });
             tbl += `</tr>`;
           });
+          document.getElementById("statsTable").className = `booktabs${n > 6 ? " many" : ""}`;
           document.getElementById("statsTable").innerHTML = visibleMetrics.length ? tbl + `</tbody>` : "";
           const toggleMetricsBtn = document.getElementById("btnToggleAllMetrics");
           if (toggleMetricsBtn) {
@@ -2662,40 +2677,37 @@
               ? "&minus; Hide metrics table &#9652;" : "+ Show metrics table &#9662;";
           }
 
+          document.getElementById("plotsLegend").className = `legend-bar${n > 6 ? " many" : ""}`;
           document.getElementById("plotsLegend").innerHTML = models.map((m, i) => `
-    <div class="leg-item" style="opacity:${state.hoverCol === null || state.hoverCol === i ? 1 : 0.4};" onmouseenter="state.hoverCol=${i};renderAll();" onmouseleave="state.hoverCol=null;renderAll();"><span class="leg-swatch" style="${m.dup ? `background:repeating-linear-gradient(90deg, ${m.color} 0 5px, transparent 5px 8px);` : `background:${m.color};`}"></span><span>${m.label}${m.selected === 'Adapt' ? ' &rarr; ' + m.activeBuf : ''}</span></div>`).join("");
+    <div class="leg-item" style="opacity:${state.hoverCol === null || state.hoverCol === i ? 1 : 0.4};" onmouseenter="state.hoverCol=${i};renderAll();" onmouseleave="state.hoverCol=null;renderAll();"><span class="leg-swatch" style="background:${m.color};"></span><span>${m.selected}${m.selected === "Adapt" ? " &rarr; " + m.activeBuf : ""}</span></div>`).join("");
 
-          // Adapt has the line of the buffer it uses now, dashed so that both stay visible.
-          const curves = models.map(m => ({ ...m, name: m.selected === "Adapt" ? `Adapt (${m.activeBuf})` : m.label, dash: m.dup || m.selected === "Adapt" ? "5,4" : "" }));
+          // Adapt has the line of the buffer it uses now.
+          const curves = models.map(m => ({ ...m, name: m.selected === "Adapt" ? `Adapt (${m.activeBuf})` : m.selected }));
           const cap = (m, M, E) => calcBufCap(m.activeBuf, M, E, m.H, cfg.cBytes).k || NaN, num = v => Number(v.toPrecision(3)), MB = 1024 * 1024;
-          PLOT.W = state.activeScenario === null ? 420 : 310;
-          const plotA = drawCurveFrame("Metadata Overhead vs. Buffer Size", curves, (m, x) => (x * MB - cap(m, x * MB, cfg.E) * (cfg.E + cfg.cBytes)) / 1e6,
+          const plotA = drawCurveFrame("Metadata overhead vs. buffer size", curves, (m, x) => (x * MB - cap(m, x * MB, cfg.E) * (cfg.E + cfg.cBytes)) / 1e6,
             { x: [1, 64], xTicks: [1, 16, 32, 48, 64], xTitle: "buffer size (MB)", yTitle: "metadata overhead (&times;10&#8310; B)", tip: (x, y) => `${num(x)} MB buffer: <b>${num(y)} &times; 10&#8310; B</b>` });
-          const plotB = drawCurveFrame("Metadata Overhead vs. Entry Size", curves, (m, x) => { const M = m.M_mb * MB, { pe, fx } = calcBufCap(m.activeBuf, M, x, m.H, cfg.cBytes), data = (M - fx) / pe * (x + cfg.cBytes); return M > fx ? 100 * (M - data) / data : NaN; },
+          const plotB = drawCurveFrame("Metadata overhead vs. entry size", curves, (m, x) => { const M = m.M_mb * MB, { pe, fx } = calcBufCap(m.activeBuf, M, x, m.H, cfg.cBytes), data = (M - fx) / pe * (x + cfg.cBytes); return M > fx ? 100 * (M - data) / data : NaN; },
             { x: [4, 1024], xLog: true, yLog: true, xTicks: [4, 16, 64, 256, 1024], xTitle: "entry size (B)", yTitle: "overhead (% of entry data)", tip: (x, y) => `${Math.round(x)} B entries: <b>${num(y)}%</b>` });
           const many = Math.max(0, ...curves.map(m => 1e8 / cap(m, m.M_mb * MB, cfg.E)).filter(isFinite)) >= 1e5; // axis in millions
-          const plotC = drawCurveFrame("Flush Count vs. Entries Count", curves, (m, x) => x * (many ? 1 : 1e6) / cap(m, m.M_mb * MB, cfg.E),
+          const plotC = drawCurveFrame("Flush count vs. entries count", curves, (m, x) => x * (many ? 1 : 1e6) / cap(m, m.M_mb * MB, cfg.E),
             { x: [1, 100], xLog: true, xTicks: [1, 10, 100], xTitle: "entries count (M)", yTitle: many ? "flush count (&times;10&#8310;)" : "flush count", tip: (x, y) => `${num(x)}M entries: <b>${Math.ceil(many ? y * 1e6 : y).toLocaleString()} flushes</b>` });
 
           const isPair = state.activeScenario === 0;
           document.getElementById("pairBar").style.display = isPair ? "" : "none";
           document.querySelectorAll("#pairBar button").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.pair) === state.pair ? "true" : "false"));
-          const run = MEASURED[state.activeScenario], shown = run ? models.filter(m => m.selected in run.kops) : [];
-          const measured = shown.length ? { W: PLOT.W, H: PLOT.H, padR: 16, cap: plotCap(`RocksDB, ${run.runs}`, run.setup) } : null;
-          const plotRun = !measured ? "" : run.separate
-            ? drawPairFrame("Measured Throughput", shown.map(m => m.selected), run.x, shown.map(m => run.kops[m.selected]), measured)
-            : drawChartFrame("Measured Throughput", run.x.map(x => x.split(":")[0]), shown.map(m => ({ name: m.label, color: m.color, dash: m.dup ? "5,3" : "", vals: run.kops[m.selected] })), " Kops/s", true, null, models[0].phaseIdx, run.xTitle, "throughput (Kops/s)", measured);
-          document.getElementById("plotsTitle").textContent = measured ? "Plots" : "Analytical plots";
           if (state.runMode === "real") renderSaved();
-          const grid = document.getElementById("plotsGridCore3");
-          grid.classList.toggle("four", Boolean(measured));
-          grid.innerHTML = plotRun + plotA + plotB + plotC;
+          document.getElementById("plotsGridCore3").innerHTML = plotA + plotB + plotC;
         }
 
-        function resetKnobs(c) {
-          const v = { inN: 80000000, inE: 128, inH: 100000, inX: 6, inT: 6, inSel: 0.001, inC: 12 };
+        // Everything that decides the results of a run, to tell whether the visitor has changed it.
+        const inputNow = () => JSON.stringify([state.phases.map(p => [p.w, p.pq, p.rq, p.len]), getGlobalCfg().M_mb, ...["inN", "inE", "inH", "inX", "inT"].map(id => Number(document.getElementById(id).value))]);
+        const isChanged = () => inputNow() !== state.baseInput;
+        function setKnobs(c) {
+          const v = { inN: c.N ?? 80000000, inE: c.E, inH: c.H, inX: c.X, inT: c.T, inSel: 0.001, inC: 12 };
           for (const id in v) document.getElementById(id).value = v[id];
           setBufSize(c.M);
+          state.defaultBufs = c.b;
+          setBufs(c.b);
         }
 
         window.loadScenario = (idx, opts = {}) => {
@@ -2707,15 +2719,10 @@
           const c = DEMO_SCENARIOS[idx];
           state.mode = "comparative";
           loadPreset(c.preset);
-          resetKnobs(c);
-          document.getElementById("inE").value = c.E;
-          document.getElementById("inH").value = c.H;
-          document.getElementById("inX").value = c.X;
-          document.getElementById("inT").value = c.T ?? 6;
-          state.progress = c.prog;
-          document.getElementById("globalProg").value = c.prog;
-          state.colProgress = [c.prog, c.prog, c.prog, c.prog];
-          c.b.forEach((b, i) => { state.cols[i].buf = b; });
+          setKnobs(c);
+          state.base = idx;
+          state.baseInput = inputNow();
+          setProgress(c.prog);
           if (openRes) state.hasEvaluated = true;
           renderAll();
           renderTour();
@@ -2730,21 +2737,30 @@
 
         window.startTour = i => {
           if (state.runMode !== "sim") setRunMode("sim");
+          stopPlay();
           loadScenario(TOUR[i].sc);
-          startPlayFromZero();
+          if (SCENARIO_MODE === "real" && MEASURED[TOUR[i].sc]) setRunMode("real");
+          else startPlayFromZero();
           const pane = document.querySelector(".hsteps");
           if (pane) pane.scrollIntoView({ behavior: "smooth", block: "start" });
         };
         window.setPair = i => {
           state.pair = i;
           loadPreset(PAIR[i].preset);
+          state.baseInput = inputNow();
           renderAll();
           if (state.runMode === "sim") startPlayFromZero();
         };
         window.exploreFree = () => {
           stopPlay();
           setRunMode("sim");
-          if (state.activeScenario !== null) { loadScenario(0, { openRes: false }); ["InSkip-L", "V-Qscan", "Hash-V", "Adapt"].forEach((b, i) => { state.cols[i].buf = b; }); loadPreset("setup7"); setBufSize(START.M); document.getElementById("inE").value = START.E; document.getElementById("inH").value = START.H; }
+          if (state.activeScenario !== null || state.base === null) {
+            loadScenario(0, { openRes: false });
+            loadPreset(START.preset);
+            setKnobs(START);
+            state.base = "start";
+            state.baseInput = inputNow();
+          }
           clearScenarioActive();
           renderAll();
           openStep("work");
@@ -2758,9 +2774,35 @@
           if (scSel && scSel.querySelector('option[value=""]')) scSel.value = "";
         }
 
-        window.setColBuf = (i, val) => { clearScenarioActive(); state.cols[i].buf = val; renderAll(); };
+        // The buffers with finished runs of this workload, or null in analytical mode, where every buffer can be shown.
+        const runsOnly = () => state.runMode === "real" && MEASURED[state.base] && !isChanged() ? Object.keys(MEASURED[state.base].kops) : null;
+        const canShow = b => { const runs = runsOnly(); return !runs || runs.includes(b); };
+        function setBufs(bufs) { state.cols = bufs.map(buf => ({ buf })); setProgress(state.progress); }
+        function setProgress(p) {
+          state.progress = p;
+          document.getElementById("globalProg").value = p;
+          state.colProgress = state.cols.map(() => p);
+        }
+        window.toggleBuf = b => {
+          const bufs = state.cols.map(c => c.buf), next = bufs.includes(b) ? bufs.filter(x => x !== b) : [...bufs, b];
+          if (!next.some(canShow)) return; // the last buffer stays
+          setBufs(next); renderAll();
+        };
+        window.toggleAllBufs = () => {
+          const bufs = state.cols.map(c => c.buf), missing = BUFFER_LIST.map(b => b.id).filter(b => canShow(b) && !bufs.includes(b));
+          setBufs(missing.length ? [...bufs, ...missing] : state.defaultBufs); renderAll();
+        };
+        // The buttons that choose the buffers. They are also the legend of the measured plots.
+        function renderBufChips() {
+          const bufs = state.cols.map(c => c.buf), all = BUFFER_LIST.every(b => !canShow(b.id) || bufs.includes(b.id));
+          const html = BUFFER_LIST.map(({ id }) => `<button type="button" style="--c:${bufColor(id)};" aria-pressed="${bufs.includes(id) && canShow(id)}" ${canShow(id) ? "" : `disabled title="No RocksDB run of ${id}"`} onclick="toggleBuf('${id}')"><i></i>${id}</button>`).join("") +
+            `<button type="button" class="buf-all" onclick="toggleAllBufs()">${all ? `Show ${state.defaultBufs.length}` : "Show all"}</button>`;
+          // Unchanged buttons stay, so that a click is not lost during playback.
+          for (const el of [document.getElementById("bufPickRow"), document.getElementById("bufChips")]) if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+        }
+        window.setColBuf = (i, val) => { state.cols[i].buf = val; renderAll(); };
         window.setColProg = (i, val) => { state.colProgress[i] = parseInt(val, 10); renderAll(); };
-        window.setColParam = (i, key, val) => { clearScenarioActive(); state.cols[i][key] = val; renderAll(); };
+
 
 
         const onMixEdit = () => { clearScenarioActive(); document.getElementById("inPreset").value = "custom"; syncMixRows(); renderAll(); };
@@ -2813,23 +2855,18 @@
         }
         document.getElementById("globalProg").addEventListener("input", e => {
           stopPlay();
-          state.progress = parseInt(e.target.value, 10);
-          state.colProgress = [state.progress, state.progress, state.progress, state.progress];
+          setProgress(parseInt(e.target.value, 10));
           renderAll();
         });
         window.seekPhase = i => {
           stopPlay();
           const n = state.phases.length;
-          state.progress = i === n - 1 ? 100 : Math.ceil((i + 1) * 100 / n) - 1;
-          document.getElementById("globalProg").value = state.progress;
-          state.colProgress = [state.progress, state.progress, state.progress, state.progress];
+          setProgress(i === n - 1 ? 100 : Math.ceil((i + 1) * 100 / n) - 1);
           renderAll();
         };
         function startPlayFromZero() {
           stopPlay();
-          state.progress = 0;
-          document.getElementById("globalProg").value = 0;
-          state.colProgress = [0, 0, 0, 0];
+          setProgress(0);
           renderAll();
           document.getElementById("btnPlay").click();
         }
@@ -2839,34 +2876,20 @@
           if (state.progress >= 100) state.progress = 0;
           syncPlayBtn(true);
           state.timer = setInterval(() => {
-            state.progress = Math.min(100, state.progress + 5);
-            document.getElementById("globalProg").value = state.progress;
-            state.colProgress = [state.progress, state.progress, state.progress, state.progress];
+            setProgress(Math.min(100, state.progress + 5));
             renderAll();
             if (state.progress >= 100) stopPlay();
           }, 450);
         });
         document.getElementById("btnStep").addEventListener("click", () => {
           stopPlay();
-          state.progress = state.progress >= 100 ? 15 : Math.min(100, state.progress + 15);
-          document.getElementById("globalProg").value = state.progress;
-          state.colProgress = [state.progress, state.progress, state.progress, state.progress];
+          setProgress(state.progress >= 100 ? 15 : Math.min(100, state.progress + 15));
           renderAll();
         });
         document.getElementById("btnFinish").addEventListener("click", () => {
           stopPlay();
-          state.progress = 100; document.getElementById("globalProg").value = 100;
-          state.colProgress = [100, 100, 100, 100]; renderAll();
+          setProgress(100); renderAll();
         });
-
-        function drawMiniHBarSvg(items, maxVal) {
-          const W = 415, rowH = 21, H = items.length * rowH + 8;
-          const rows = items.map(([lbl, v, unit, col], i) => {
-            const y = 6 + i * rowH, bw = Math.max(6, (Math.abs(v) / Math.max(1e-6, maxVal)) * 144);
-            return `<text x="4" y="${y + 12}" font-size="10" font-weight="700" fill="#2f3b48">${lbl}</text><rect x="132" y="${y + 2}" width="148" height="12" rx="3" fill="#eef3fa"/><rect x="132" y="${y + 2}" width="${bw.toFixed(1)}" height="12" rx="3" fill="${col}"/><text x="411" y="${y + 12}" font-size="9.4" font-family="monospace" font-weight="700" fill="#2f3b48" text-anchor="end">${unit}</text>`;
-          }).join("");
-          return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${rows}</svg>`;
-        }
 
         // =========================================================================
         // LIVE ROCKSDB BACKEND BUTTON HANDLERS
@@ -2936,7 +2959,7 @@
               }
               const kops = runs[0].results.map((r, i) => runs.map(x => x.results[i].phases[0].throughput_kops));
               area.innerHTML = `<p style="margin:0 0 8px;color:var(--text);">Each buffer ran both workloads on a new database (${opBudget.toLocaleString()} operations, M=${sizeText(liveM)}, H=${liveH.toLocaleString()}).</p>` +
-                drawPairFrame("Throughput", bufs, PAIR.map(p => p.label), kops, { W: 1300, H: 250 }) +
+                `<div class="plots-grid-3" style="margin-bottom:14px;">${drawPairFrame("Throughput", bufs, PAIR.map(p => p.label), kops)}</div>` +
                 `<table class="booktabs"><thead><tr><th>Buffer</th>${PAIR.map(p => `<th>${p.label} (Kops/s)</th>`).join("")}<th>Slowdown</th></tr></thead><tbody>${bufs.map((b, i) =>
                   `<tr><td>${b}</td><td>${kops[i][0]}</td><td>${kops[i][1]}</td><td>${(kops[i][0] / kops[i][1]).toFixed(1)}&times;</td></tr>`).join("")}</tbody></table>`;
               keepLive(area);
@@ -2955,24 +2978,18 @@
             const liveLegend = `<div class="legend-bar" style="margin:8px 0 10px;border:1px solid var(--border);padding:5px 10px;">` +
               res.results.map((r, i) => `<span class="leg-item"><span class="leg-swatch" style="background:${bufColor(r.buffer)}"></span>${r.buffer}</span>`).join("") + `</div>`;
             const liveChartTput = drawChartFrame(
-              "Experimental Phase Throughput (RocksDB C++)",
+              "Throughput",
               phaseCols,
               res.results.map((r, i) => ({ name: r.buffer, color: bufColor(r.buffer), vals: r.phases.map(p => p.throughput_kops) })),
-              " Kops/s", false, null, null, "workload phase", "throughput (Kops/s)"
+              { suffix: " Kops/s", xTitle: "workload phase", yTitle: "throughput (Kops/s)" }
             );
             const liveChartP99 = drawChartFrame(
-              "Experimental Phase Tail p99 Latency (log)",
+              "p99 latency",
               phaseCols,
               res.results.map((r, i) => ({ name: r.buffer, color: bufColor(r.buffer), vals: r.phases.map(p => Math.max(1, p.p99_us)) })),
-              " &mu;s", true, null, null, "workload phase", "p99 latency (&mu;s)"
+              { suffix: " &mu;s", isLog: true, xTitle: "workload phase", yTitle: "p99 latency (&mu;s)" }
             );
-            const maxEntriesFlush = Math.max(1, ...res.results.map(r => r.avg_flush_entries || 0));
-            const liveCapCard = `<div class="plot-frame"><h5>Experimental Entries / Flush &amp; Flushes</h5>` +
-              drawMiniHBarSvg(
-                res.results.map((r, i) => [r.buffer, r.avg_flush_entries || 0, `${r.avg_flush_entries} (${r.flushes} flushes)`, bufColor(r.buffer)]),
-                maxEntriesFlush
-              ) +
-              `<div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Measured flush capacity &amp; flush count from <code>workload.log</code>.</div></div>`;
+            const liveCapCard = drawBarFrame("Entries per flush", res.results.map(r => r.buffer), [{ name: "entries per flush", colors: res.results.map(r => bufColor(r.buffer)), vals: res.results.map(r => r.avg_flush_entries || 0) }], { yTitle: "entries per flush", xTitle: "buffer" });
 
             area.innerHTML = `<div style="color:var(--text);font-weight:700;margin-bottom:6px;">Completed ${res.total_ops.toLocaleString()} ops via <code>${res.binary}</code> (low_pri=0, T=${cfg.T})${capNote}${res.preload_ops ? ` <span style="color:var(--muted);font-weight:400;">The first phase has no writes, so ${res.preload_ops.toLocaleString()} entries were loaded before it (not timed).</span>` : ""}</div>${adaptTrace}` +
               liveLegend +
@@ -2987,7 +3004,7 @@
           } catch (err) {
             renderLiveOfflineMessage(area);
           } finally {
-            btn.disabled = false; btn.textContent = "Run 4 Columns";
+            btn.disabled = false; btn.textContent = "Run selected buffers";
           }
         });
 
@@ -3004,9 +3021,9 @@
               "Experimental Write Scalability (working_version_mt)",
               tKeys.map(t => `${t}T`),
               res.results.map((r, i) => ({ name: r.buffer, color: bufColor(r.buffer), vals: tKeys.map(t => r.kops_by_threads[t] || 0) })),
-              " Kops/s", false, null, null, "# threads", "throughput (Kops/s)"
+              { suffix: " Kops/s", xTitle: "# threads", yTitle: "throughput (Kops/s)" }
             );
-            area.innerHTML = `<div class="grid-2"><div>${mtPlot}</div><div class="white-card" style="box-shadow:none;"><h3>Multi-Thread Throughput</h3><table class="booktabs"><thead><tr><th>Buffer</th><th>1T (Kops/s)</th><th>2T</th><th>4T</th><th>1 &rarr; 4T Gain</th></tr></thead><tbody>` +
+            area.innerHTML = `<div class="plots-grid-3">${mtPlot}<div class="white-card" style="box-shadow:none;"><h3>Multi-Thread Throughput</h3><table class="booktabs"><thead><tr><th>Buffer</th><th>1T (Kops/s)</th><th>2T</th><th>4T</th><th>1 &rarr; 4T Gain</th></tr></thead><tbody>` +
               res.results.map(r => {
                 const k1 = r.kops_by_threads["1"] ?? 0, k2 = r.kops_by_threads["2"] || 0, k4 = r.kops_by_threads["4"] || 0;
                 return `<tr><td>${r.buffer}</td><td>${k1}</td><td>${k2}</td><td>${k4}</td><td class="cell-best">${(k4 / Math.max(1, k1)).toFixed(2)}x</td></tr>`;
@@ -3055,7 +3072,6 @@
           state.activeStep = "work";
           state.showAllMetrics = false;
           state.hoverCol = null;
-          state.cols.forEach(c => { c.M = null; c.H = null; c.X = null; });
           document.getElementById("inN").value = "80000000";
           document.getElementById("inSel").value = "0.001";
           document.getElementById("inC").value = "12";

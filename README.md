@@ -33,7 +33,7 @@ Open the [live demo](https://ssd-brandeis.github.io/MBDemo/), or open `demo/stat
    ```sh
    python3 demo/server.py
    ```
-4. In step 3 (**Evaluate & inspect**), set **Results from** to **Experimental RocksDB** and run the workload.
+4. In step 3 (**Evaluation and Playback**), set **Results from** to **Experimental RocksDB** and run the workload.
 
 ## Citation
 
