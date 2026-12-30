@@ -1431,6 +1431,9 @@
     @media (max-width: 1120px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols-4.n1 { grid-template-columns: minmax(0, 1fr); } .cols-4.compact { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
     @media (max-width: 640px) { .cols-4:not(.compact) { grid-template-columns: minmax(0, 1fr); } .cols-4.n1 .col-card, .cols-4.n2 .col-card { display: flex; } }
     .cols-4.compact { gap: 8px; }
+    .col-mini-scrub input { appearance: none; height: 6px; border-radius: 3px; background: linear-gradient(90deg, currentColor var(--at), #dfe6f0 var(--at)); }
+    .col-mini-scrub input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+    .col-mini-scrub input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: currentColor; }
     .compact .col-card { padding: 6px; gap: 5px; }
     .col-banner { min-height: 42px; box-sizing: border-box; }
     .compact .col-banner { min-height: 0; height: 32px; padding: 3px 4px; font-size: 0.82rem; }
@@ -2226,9 +2229,11 @@
         const cap = i => M * Math.pow(globalCfg.T, i), lv = [0, 0];
         let files = 0, merged = 0, flushes = 0, compactions = 0, done = 0, ph = 0, next = 0; // ph is the phase in which the current buffer started
         const snap = at => {
+          const fillFrac = ((at - done) / fbs[ph]) % 1;
           return {
+            insertedN: at / E, heldN: fillFrac * fbs[ph] / E, // entries written so far, and those still in the buffer
             buf: bufs[ph], flushes, compactions: Math.round(compactions), dataMovedGB: (done + merged) / 1e9,
-            fillFrac: ((at - done) / fbs[ph]) % 1, levels: lv.map((v, i) => i ? v / cap(i) : files / 4),
+            fillFrac, levels: lv.map((v, i) => i ? v / cap(i) : files / 4),
           };
         };
         // A buffer without room for one entry flushes after every write.
@@ -2246,7 +2251,7 @@
             // The fullest level goes first, until every level is within its limit.
             let pick = -1, score = 1 + 1e-9;
             for (let i = 1; i < lv.length; i++) if (lv[i] / cap(i) > score) { pick = i; score = lv[i] / cap(i); }
-            if (files >= 4 && files / 4 >= score) pick = 0;
+            if (files >= 4 && files / 4 >= score - 1e-9) pick = 0;
             if (pick < 0) break;
             if (pick === 0) {
               const cost = lv[0] + lv[1];
@@ -2272,11 +2277,13 @@
       const kappa = activeBuf.startsWith("Hash-") ? (K > 0 ? K / effBuckets : 0) : null;
 
       const series = phases.map((phItem, i) => ({ label: phItem.id, picked: lsm[i === lastPh ? 100 : Math.ceil((i + 1) * 100 / phases.length) - 1].buf }));
-      return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, H, X, T: globalCfg.T, K, ohPct, kappa, ...now, series };
+      return { colIdx, color: bufColor(cState.buf), selected: cState.buf, activeBuf, activePhase: ph, phaseIdx, M_mb, E, cBytes, H, X, T: globalCfg.T, K, ohPct, kappa, ...now, series };
     }
 
+    // Example keys in insert order, from 10 to 49. Any window of 4c keys has c keys of each first digit.
+    const exampleKey = i => [3, 1, 4, 2][i % 4] * 10 + (Math.floor(i / 4) * 7 + [2, 8, 5, 1][i % 4]) % 10;
     // The buffer's structure with a few example keys. W is the width in SVG units: small cards get fewer keys, not smaller text.
-    function drawMiniBufferSvg(model, fillPct, W) {
+    function drawMiniBufferSvg(model, W) {
       const H = 74, id = model.activeBuf, col = model.color, prog = state.colProgress[model.colIdx] || 0, { pq, rq } = model.activePhase;
       const text = (x, y, t, size = 10.5, anchor = "middle", fill = "#2f3b48") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
       const line = (x1, y1, x2, y2, stroke = "#8fa6c8", w = 1.2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}"/>`;
@@ -2285,63 +2292,52 @@
       if (model.K === 0) {
         return svg(`<rect x="4" y="6" width="${W - 8}" height="46" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4,2"/>` + text(W / 2, 25, "NO ROOM", 10) + text(W / 2, 42, `H &middot; p = ${Math.round(model.H * 8 / 1024).toLocaleString()} KB &ge; M`), "a flush for every write");
       }
-      // Two-digit example keys in insert order. They change only when a flush starts a new buffer.
-      const key = i => 11 + (i * 19 + model.flushes * 7) % 88;
-      const shown = (most, least = 1) => prog === 0 ? 0 : Math.max(least, Math.round(Math.min(1, fillPct / 100) * most));
-      // The last inserted key, or the key that a query looks up.
-      const hotOf = keys => keys[(pq + rq > 0.35 ? Math.round(prog / 5) : keys.length - 1) % keys.length];
+      // All cards see the same stream of keys, and each shows the ones since its last flush. A full vector fills all slots.
+      const Kvec = calcBufCap("V-Qscan", model.M_mb * 1048576, model.E, model.H, model.cBytes).k, slots = Math.min(Math.floor((W - 6) / 26), Kvec), per = Kvec / slots;
+      const newest = Math.floor(model.insertedN / per), oldest = Math.min(newest, Math.floor((model.insertedN - model.heldN) / per + 1e-6) + 1);
+      const keys = model.heldN > 0 ? Array.from({ length: Math.min(slots, newest - oldest + 1) }, (_, i, n = Math.min(slots, newest - oldest + 1)) => exampleKey(newest - n + 1 + i)) : [];
+      // The last inserted key, or the key that a query looks up. A key that this buffer has already flushed is not marked.
+      const asked = pq >= 0.1 || rq > 0.3 ? exampleKey(Math.max(0, newest - Math.round(prog / 5) % 4)) : keys.at(-1), hot = keys.includes(asked) ? asked : null;
       const byKey = (a, b) => a - b;
 
       if (id.startsWith("V-")) {
-        const slots = Math.floor((W - 6) / 26), x0 = (W - slots * 26 + 4) / 2, keys = Array.from({ length: shown(slots) }, (_, i) => key(i)), hot = hotOf(keys);
+        const x0 = (W - slots * 26 + 4) / 2;
         const sorts = id === "V-Qsort" ? pq + rq > 0 : id === "V-Qscan" && rq > 0;
         if (id === "V-Sorted") keys.sort(byKey);
         return svg(Array.from({ length: slots }, (_, i) => i < keys.length ? box(x0 + i * 26, 16, 22, 26, keys[i] === hot, keys[i], sorts)
           : `<rect x="${x0 + i * 26}" y="16" width="22" height="26" rx="3" fill="#fff" stroke="#c5d6ed"/>`).join(""), id === "V-Sorted" ? "sorted by key" : sorts ? `copied and sorted per ${id === "V-Qscan" ? "RQ" : "query"}` : "in insert order");
       }
+      const x0 = (W - slots * 26 + 6) / 2;
       if (id === "Link-L") {
-        const most = Math.floor((W + 8) / 48), x0 = (W - most * 48 + 14) / 2, keys = Array.from({ length: shown(most, 3) }, (_, i) => key(i)), hot = hotOf(keys);
-        return svg(keys.sort(byKey).map((k, i) => (i ? line(x0 + i * 48 - 14, 25, x0 + i * 48, 25, "#52606d") + line(x0 + i * 48 - 14, 32, x0 + i * 48, 32) : "") + box(x0 + i * 48, 18, 34, 21, k === hot, k)).join(""), "sorted, doubly linked");
+        return svg(keys.sort(byKey).map((k, i) => (i ? line(x0 + i * 26 - 6, 25, x0 + i * 26, 25, "#52606d") + line(x0 + i * 26 - 6, 32, x0 + i * 26, 32) : "") + box(x0 + i * 26, 18, 20, 21, k === hot, k)).join(""), "sorted, doubly linked");
       }
       if (id.includes("Skip")) {
         // Half of the nodes of a level also stand in the next one.
-        const most = Math.floor((W + 4) / 38), x0 = (W - most * 38 + 10) / 2, keys = Array.from({ length: shown(most, 3) }, (_, i) => key(i)), hot = hotOf(keys), height = k => k % 4 === 0 ? 3 : k % 2 === 0 ? 2 : 1;
+        const height = k => k % 4 === 0 ? 3 : k % 2 === 0 ? 2 : 1;
         keys.sort(byKey);
         let inner = "";
         for (let l = 0; l < 3; l++) {
           const y = 44 - l * 17, at = keys.map((k, i) => i).filter(i => height(keys[i]) > l);
-          at.forEach((i, j) => { inner += (j ? line(x0 + at[j - 1] * 38 + 28, y + 6.5, x0 + i * 38, y + 6.5) : "") + box(x0 + i * 38, y, 28, 13, keys[i] === hot, l ? "" : keys[i]); });
+          at.forEach((i, j) => { inner += (j ? line(x0 + at[j - 1] * 26 + 20, y + 6.5, x0 + i * 26, y + 6.5) : "") + box(x0 + i * 26, y, 20, 13, keys[i] === hot, l ? "" : keys[i]); });
         }
         return svg(inner, id === "InSkip-L" ? "sorted, starts from a splice" : "sorted, keys behind pointers");
       }
       if (id.startsWith("Hash-")) {
         // The first digit is the prefix, and its remainder by four is the bucket.
-        const wide = W > 200, most = Math.floor((W - 40 - (wide ? 50 : 0)) / 31), rows = [[], [], [], []], keys = [];
-        for (let i = 0, n = shown(most * 3, 6); keys.length < n && i < 88; i++) { const k = key(i), row = rows[Math.floor(k / 10) % 4]; if (row.length < most) { row.push(k); keys.push(k); } }
-        const hot = hotOf(keys);
+        const wide = W > 200, rows = [0, 1, 2, 3].map(b => keys.filter(k => Math.floor(k / 10) % 4 === b));
         return svg(rows.map((row, b) => { const y = 2 + b * 14.5, on = row.includes(hot);
-          return `<rect x="4" y="${y}" width="30" height="12" rx="2" fill="${on ? col + "44" : "#dfe6f0"}" stroke="${on ? col : "none"}"/>` + text(19, y + 9, `B[${b}]`, 10) + row.sort(byKey).map((k, j) => line(34 + j * 31 + (j ? 1 : 0), y + 6, 40 + j * 31, y + 6) + box(40 + j * 31, y, 26, 12, k === hot, k)).join(""); }).join("")
+          return `<rect x="4" y="${y}" width="30" height="12" rx="2" fill="${on ? col + "44" : "#dfe6f0"}" stroke="${on ? col : "none"}"/>` + text(19, y + 9, `B[${b}]`, 10) + row.sort(byKey).map((k, j) => (j && id === "Hash-V" ? "" : line(34 + j * 31 + (j ? 1 : 0), y + 6, 40 + j * 31, y + 6)) + box(40 + j * (id === "Hash-V" ? 26 : 31), y, 26, 12, k === hot, k)).join(""); }).join("")
           + (wide ? text(W - 4, 26, `H=${model.H >= 1000 ? `${Number((model.H / 1000).toPrecision(3))}K` : model.H}`, 10.5, "end") + text(W - 4, 41, `X=${model.X}`, 10.5, "end") : ""), "sorted within each bucket");
       }
-      // Trees: the root sends a key to one of three children.
-      const w = W > 200 ? 62 : 48, gap = W > 200 ? 16 : 7, x0 = (W - 3 * w - 2 * gap) / 2, tree = id === "B+-tree", kids = [];
-      let keys = [];
-      if (tree) {
-        keys = Array.from({ length: shown(6, 5) }, (_, i) => key(i));
-        const sorted = [...keys].sort(byKey);
-        for (let i = 0; i < sorted.length; i += 2) kids.push(sorted.slice(i, i + 2));
-      } else {
-        // ART branches on one byte of the key at a time, here on its digits.
-        for (let i = 0, n = shown(6, 5); keys.length < n && i < 88; i++) {
-          const k = key(i), kid = kids.find(c => Math.floor(c[0] / 10) === Math.floor(k / 10));
-          if (kid ? kid.length < 2 : kids.length < 3) { if (kid) kid.push(k); else kids.push([k]); keys.push(k); }
-        }
-        kids.forEach(c => c.sort(byKey)); kids.sort((a, b) => a[0] - b[0]);
-      }
-      const hot = hotOf(keys), root = !kids.length ? "" : tree ? kids.slice(1).map(c => c[0]).join(" | ") || "root" : `N4: ${kids.map(c => Math.floor(c[0] / 10)).join(" ")}`;
-      return svg(kids.map((c, i) => { const x = x0 + i * (w + gap), on = c.includes(hot);
-        return line(W / 2, 19, x + w / 2, 38, on ? col : "#8fa6c8", on ? 2 : 1) + (tree && i ? line(x - gap, 47, x, 47, "#52606d") : "") + box(x, 38, w, 18, on, c.join(tree ? " | " : "&ensp;")); }).join("")
-        + (root ? box((W - 64) / 2, 2, 64, 17, false, root) : ""), tree ? "sorted, chained leaves" : "one level per key byte");
+      // Trees: the root sends a key to one of up to four children.
+      const tree = id === "B+-tree", most = Math.ceil(slots / 4), kw = Math.min(19, (W - 37) / (4 * most)), w = most * kw + 6, gap = Math.min(14, (W - 4 - 4 * w) / 3), sorted = [...keys].sort(byKey);
+      // ART branches on one byte of the key at a time, here on its digits.
+      const nk = Math.ceil(keys.length / most), kids = (tree ? Array.from({ length: nk }, (_, i) => sorted.slice(Math.round(i * keys.length / nk), Math.round((i + 1) * keys.length / nk))) : [1, 2, 3, 4].map(d => sorted.filter(k => Math.floor(k / 10) === d))).filter(c => c.length);
+      const kx = (W - kids.length * w - (kids.length - 1) * gap) / 2, root = kids.length < 2 ? "" : tree ? kids.slice(1).map(c => c[0]).join(" | ") : `N4: ${kids.map(c => Math.floor(c[0] / 10)).join(" ")}`;
+      return svg(kids.map((c, i) => { const x = kx + i * (w + gap), on = c.includes(hot), from = x + (w - c.length * kw) / 2;
+        return (root ? line(W / 2, 19, x + w / 2, 38, on ? col : "#8fa6c8", on ? 2 : 1) : "") + (tree && i ? line(x - gap, 47, x, 47, "#52606d") : "") + box(x, 38, w, 18, false, "")
+          + c.map((k, j) => k === hot ? box(from + j * kw + 0.5, 40, kw - 1, 14, true, k) : text(from + (j + 0.5) * kw, 50.3, k)).join(""); }).join("")
+        + (root ? box((W - 76) / 2, 2, 76, 17, false, root) : ""), tree ? "sorted, chained leaves" : "one level per key byte");
     }
 
         function drawLsmBushSvg(model, W) {
@@ -2618,13 +2614,13 @@
         <div class="col-banner" style="background:${m.color}16;"><select aria-label="Buffer" onmousedown="stopPlay()" onchange="setColBuf(${m.colIdx}, this.value)">${otherBufs(m)}</select>${activeBadge}</div>
         <div class="viz-box" onmousemove="showTip(event,window.__colTips[${m.colIdx}])" onmouseout="hideTip()" style="cursor:help;">
           <div class="viz-title"><span>Buffer</span><span style="text-transform:none;letter-spacing:0;">${m.K === 0 ? 'no room for entries' : `${fmtCount(m.K)} entries &middot; ${m.ohPct.toFixed(0)}% metadata`}</span></div>
-          ${drawMiniBufferSvg(m, fillPct, W)}
+          ${drawMiniBufferSvg(m, W)}
         </div>
         <div class="viz-box" onmousemove="showTip(event,window.__lsmTips[${m.colIdx}])" onmouseout="hideTip()" style="cursor:help;">
           <div class="viz-title"><span>Disk levels</span><span style="text-transform:none;letter-spacing:0;color:var(--text)">${m.K === 0 && m.flushes > 0 ? 'a flush for every write' : `data written ${m.dataMovedGB.toFixed(1)} GB`}</span></div>${drawLsmBushSvg(m, W)}
         </div>
         <div class="col-details open">
-          <div class="col-mini-scrub"><span>t=${state.colProgress[m.colIdx]}%</span><input type="range" min="0" max="100" value="${state.colProgress[m.colIdx]}" style="accent-color:${m.color};" oninput="setColProg(${m.colIdx}, this.value)" /></div>
+          <div class="col-mini-scrub"><span>t=${state.colProgress[m.colIdx]}%</span><input type="range" min="0" max="100" value="${state.colProgress[m.colIdx]}" style="color:${m.color};--at:${state.colProgress[m.colIdx]}%;" oninput="setColProg(${m.colIdx}, this.value)" /></div>
           <div class="op-meta-row"><span class="op-pill ${opB.cls}">${opB.txt}</span>${small ? "" : `<b class="flushes">${flushText(m)}</b>`}</div>
           <div class="fill-row"><span>Fill ${fillPct}%</span><div class="fill-track"><div class="fill-bar" style="width:${fillPct}%;background:${m.K === 0 ? '#dc2626' : m.color};"></div></div>${small ? `<b class="flushes">${flushText(m)}</b>` : ""}</div>
         </div>
