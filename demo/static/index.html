@@ -53,7 +53,7 @@
       z-index: 40;
       background: #ffffff;
       color: var(--text);
-      padding: 12px 28px;
+      padding: 7px 28px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -76,12 +76,6 @@
       color: var(--text);
     }
 
-    .brand span {
-      font-size: 1rem;
-      color: var(--muted);
-      font-weight: 400;
-    }
-    @media (max-width: 600px) { .brand span { display: none; } }
 
     .status-pill[hidden] { display: none; }
     .status-pill {
@@ -138,7 +132,8 @@
 
     .ov-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 8px; }
     .ov-head h2 { margin: 0; }
-    .ov-head .ov-kicker { margin: 0; }
+    .ov-head .ov-kicker { margin: 0; text-decoration: none; }
+    .ov-head .ov-kicker:hover { text-decoration: underline; }
     .overview p { margin: 0 0 14px; color: #000; font-size: 1.01rem; line-height: 1.6; }
 
     .ov-ds-grid {
@@ -1545,7 +1540,6 @@
   <header class="topbar">
     <div class="brand">
       <h1>BufferBench</h1>
-      <span>Dissecting the LSM-Buffer Design Space</span>
     </div>
     <div class="status-pill" id="enginePill" style="cursor:help;" hidden onmousemove="showTip(event,'<strong>Engine Status</strong><br>Runs analytical models in-browser, and connects to local C++ binaries (<code>working_version</code> &amp; <code>working_version_mt</code>) when served via <code>demo/server.py</code>.')" onmouseout="hideTip()">
       <span class="dot-ok" id="engineDot"></span>
@@ -1557,10 +1551,10 @@
     <!-- Concise Conceptual Overview (aligned with Mind the Buffer; no raw experimental numbers) -->
     <section class="overview" aria-labelledby="ovTitle">
       <div class="ov-head">
-        <h2 id="ovTitle">LSM buffer is an important design decision</h2>
-        <div class="ov-kicker"><i>Mind the Buffer</i>, published at VLDB’27</div>
+        <h2 id="ovTitle">Mind the Buffer: Dissecting the LSM-Buffer Design Space</h2>
+        <a class="ov-kicker" href="https://www.vldb.org/pvldb/vol20/p784-chen.pdf" target="_blank" rel="noopener">Published at VLDB’27</a>
       </div>
-      <p>Every write and read in an LSM system passes through its in-memory <strong>buffer</strong>. However, the choice of buffer is often neglected. <strong>The same buffer can go from one of the fastest to the slowest when the workload changes.</strong> No single buffer is best for every workload, and <strong>the choice should depend on the workload.</strong></p>
+      <p>The <strong>LSM buffer</strong> is an important design decision, since every write and read passes through it. However, it is often neglected. <strong>The same buffer can go from one of the fastest to the slowest when the workload changes.</strong> No single buffer is best for every workload, and <strong>the choice should depend on the workload.</strong></p>
       <div aria-label="The buffer families">
           <div class="ov-ds-grid">
             <div class="ov-ds-item">

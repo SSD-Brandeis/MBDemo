@@ -1,7 +1,7 @@
 # BufferBench: Interactive Demo
 
 An interactive demo of *[Mind the Buffer: Dissecting the LSM-Buffer Design Space](https://www.vldb.org/pvldb/vol20/p784-chen.pdf)*
-(PVLDB 2026).
+(VLDB’27).
 
 **Live demo:** https://ssd-brandeis.github.io/MBDemo/
 
